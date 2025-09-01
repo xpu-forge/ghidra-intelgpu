@@ -1,0 +1,13 @@
+# ============================================================================
+# Intel GPU Processor Module - Xe2 (Battlemage / Lunar Lake)
+# Main Sleigh Specification
+#
+# Target: Intel Arc B580/B570 (Battlemage), Lunar Lake iGPU
+# Instruction encoding: 128-bit (16 bytes), with 64-bit compacted form
+# Architecture: Xe2-LPG / Xe2-HPG
+# ============================================================================
+
+@include "intelgpu_base.sinc"
+@include "intelgpu_alu.sinc"
+@include "intelgpu_flow.sinc"
+@include "intelgpu_memory.sinc"

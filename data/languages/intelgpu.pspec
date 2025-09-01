@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<processor_spec>
+
+  <programcounter register="ip"/>
+
+  <context_data>
+    <tracked_set space="global">
+      <set name="contextreg" val="0"/>
+    </tracked_set>
+  </context_data>
+
+  <register_data>
+    <register name="f0_0" group="Flag"/>
+    <register name="f0_1" group="Flag"/>
+    <register name="f1_0" group="Flag"/>
+    <register name="f1_1" group="Flag"/>
+    <register name="ce0" group="Special"/>
+    <register name="sr0" group="Special"/>
+    <register name="cr0" group="Special"/>
+    <register name="n0" group="Special"/>
+    <register name="ip" group="Special"/>
+    <register name="tdr0" group="Special"/>
+    <register name="tm0" group="Special"/>
+    <register name="dbg0" group="Special"/>
+  </register_data>
+
+</processor_spec>

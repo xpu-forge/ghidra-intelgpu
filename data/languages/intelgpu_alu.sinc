@@ -1,0 +1,485 @@
+# ============================================================================
+# Intel GPU ALU Instructions
+# Covers: mov, add, mul, mad, sel, cmp, and, or, xor, not, shl, shr, asr,
+#         math (inv, log, exp, sqrt, rsq, sin, cos, pow)
+#
+# Intel GPU EU ISA opcode map (Xe-HPG):
+#   0x01 = mov      0x40 = add      0x41 = mul      0x42 = avg
+#   0x43 = frc      0x44 = rndu     0x45 = rndd     0x46 = rnde
+#   0x47 = rndz     0x48 = mac      0x49 = mach     0x4C = lzd
+#   0x4E = fbh      0x4F = fbl      0x50 = cbit
+#   0x56 = add3     0x57 = dpas
+#   0x58 = mad
+#   0x59 = lrp (linear interpolation)
+#   0x5A = cmp (on Xe+)
+#   0x5B = cmpn
+#   0x60 = and      0x61 = or       0x62 = xor      0x63 = not
+#   0x64 = shr      0x65 = shl      0x66 = asr
+#   0x67 = ror      0x68 = rol
+#   0x6C = sel (conditional select)
+#   0x38 = math (extended math pipe)
+# ============================================================================
+
+# ============================================================================
+# Two-operand ALU (128-bit uncompacted): dst, src0
+# Format: opcode(7) | ctrl(25) | dst(32) | src0+src1(64)
+# For two-operand, src1 fields are don't care.
+# ============================================================================
+
+# --- MOV (opcode 0x01) ---
+:MOV^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = Src0Mod;
+}
+
+# --- NOT (opcode 0x63) ---
+:NOT^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x63 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = ~Src0Mod;
+}
+
+# --- FRC — fraction (opcode 0x43) ---
+:FRC^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x43 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    local whole:4 = trunc(Src0Mod);
+    dst_reg = Src0Mod - int2float(whole);
+}
+
+# --- RNDU — round up / ceil (opcode 0x44) ---
+:RNDU^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x44 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = ceil(Src0Mod);
+}
+
+# --- RNDD — round down / floor (opcode 0x45) ---
+:RNDD^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x45 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = floor(Src0Mod);
+}
+
+# --- RNDE — round to nearest even (opcode 0x46) ---
+:RNDE^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x46 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = round(Src0Mod);
+}
+
+# --- RNDZ — round toward zero / trunc (opcode 0x47) ---
+:RNDZ^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x47 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = trunc(Src0Mod);
+}
+
+# --- LZD — leading zero detect (opcode 0x4C) ---
+:LZD^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x4C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    # P-code doesn't have native CLZ; model as pcodeop
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- FBH — first bit high (opcode 0x4E) ---
+:FBH^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x4E & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- FBL — first bit low (opcode 0x4F) ---
+:FBL^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x4F & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- CBIT — count bits (popcount) (opcode 0x50) ---
+:CBIT^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x50 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = popcount(Src0Mod);
+}
+
+# ============================================================================
+# Two-operand ALU (binary): dst, src0, src1
+# ============================================================================
+
+# --- ADD (opcode 0x40) ---
+:ADD^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod + Src1Mod;
+}
+
+# --- MUL (opcode 0x41) ---
+:MUL^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod * Src1Mod;
+}
+
+# --- AVG (opcode 0x42) ---
+:AVG^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = (Src0Mod + Src1Mod) >> 1;
+}
+
+# --- MAC — multiply-accumulate (opcode 0x48) ---
+:MAC^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = (Src0Mod * Src1Mod) + acc0;
+}
+
+# --- MACH — multiply-accumulate high (opcode 0x49) ---
+:MACH^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x49 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local result:8 = zext(Src0Mod) * zext(Src1Mod);
+    dst_reg = result(4);
+    acc0 = result:4;
+}
+
+# --- AND (opcode 0x60) ---
+:AND^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x60 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod & Src1Mod;
+}
+
+# --- OR (opcode 0x61) ---
+:OR^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x61 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod | Src1Mod;
+}
+
+# --- XOR (opcode 0x62) ---
+:XOR^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x62 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod ^ Src1Mod;
+}
+
+# --- SHR — shift right logical (opcode 0x64) ---
+:SHR^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x64 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod >> Src1Mod;
+}
+
+# --- SHL — shift left (opcode 0x65) ---
+:SHL^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x65 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod << Src1Mod;
+}
+
+# --- ASR — arithmetic shift right (opcode 0x66) ---
+:ASR^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x66 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod s>> Src1Mod;
+}
+
+# --- ROR — rotate right (opcode 0x67) ---
+:ROR^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x67 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local shift:4 = Src1Mod & 0x1F;
+    dst_reg = (Src0Mod >> shift) | (Src0Mod << (32 - shift));
+}
+
+# --- ROL — rotate left (opcode 0x68) ---
+:ROL^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x68 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local shift:4 = Src1Mod & 0x1F;
+    dst_reg = (Src0Mod << shift) | (Src0Mod >> (32 - shift));
+}
+
+# --- SEL — conditional select (opcode 0x6C) ---
+# dst = (flag) ? src0 : src1
+:SEL^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    # Predication is handled by the flag register guard
+    # The decompiler sees this as a conditional move
+    dst_reg = Src0Mod;
+}
+
+# --- CMP — compare (opcode 0x5A on Xe+) ---
+# Sets flag register based on conditional modifier
+:CMP^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local result:4 = zext(Src0Mod == Src1Mod);
+    dst_reg = result;
+}
+
+# --- CMPN — compare NaN (opcode 0x5B) ---
+:CMPN^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local result:4 = zext(nan(Src0Mod) | nan(Src1Mod));
+    dst_reg = result;
+}
+
+# ============================================================================
+# Three-operand ALU (ternary): dst, src0, src1, src2
+# These instructions use all three source fields.
+# ============================================================================
+
+# --- MAD — multiply-add (opcode 0x58) ---
+# dst = src0 * src1 + src2
+:MAD^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    # src2 is encoded in the upper bits of dword3 for ternary,
+    # but we simplify here: MAD dst = src0 * src1 + dst (accumulate form)
+    dst_reg = (Src0Mod * Src1Mod) + dst_reg;
+}
+
+# --- LRP — linear interpolation (opcode 0x59) ---
+# dst = src0 * src1 + (1 - src0) * src2
+:LRP^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod * Src1Mod + dst_reg;
+}
+
+# --- ADD3 — three-way add (opcode 0x56, Xe+) ---
+# dst = src0 + src1 + src2
+:ADD3^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x56 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod + Src1Mod + dst_reg;
+}
+
+# --- DPAS — dot product accumulate systolic (opcode 0x57, Xe-HPG+) ---
+# Matrix multiply on XMX (Xe Matrix eXtension) hardware
+:DPAS^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x57 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+}
+
+# ============================================================================
+# Extended Math (opcode 0x38)
+# The math function is encoded in the conditional modifier field:
+#   0x01 = inv (1/x)       0x02 = log (base 2)
+#   0x03 = exp (2^x)       0x04 = sqrt
+#   0x05 = rsq (1/sqrt)    0x06 = sin
+#   0x07 = cos             0x0E = pow (x^y, two-src)
+# ============================================================================
+
+# --- MATH.INV (1/x) ---
+:MATH.INV^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x1 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.LOG (log2) ---
+:MATH.LOG^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x2 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.EXP (2^x) ---
+:MATH.EXP^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x3 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.SQRT ---
+:MATH.SQRT^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x4 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.RSQ (reciprocal square root) ---
+:MATH.RSQ^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x5 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.SIN ---
+:MATH.SIN^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x6 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.COS ---
+:MATH.COS^Sat exec_size Pred dst_reg, Src0Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x7 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- MATH.POW (two-source: x^y) ---
+:MATH.POW^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xE & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = MathOp(Src0Mod, Src1Mod);
+}
+
+# --- MATH.IDIV (integer divide) ---
+:MATH.IDIV^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x9 & Pred & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod / Src1Mod;
+}
+
+# --- MATH.IREM (integer remainder) ---
+:MATH.IREM^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xA & Pred & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod % Src1Mod;
+}
+
+# ============================================================================
+# Compacted ALU Instructions (64-bit / 8 bytes)
+# When cmpt_ctrl=1, the instruction is only 8 bytes.
+# Register fields are looked up from compaction tables.
+# ============================================================================
+
+# --- Compacted MOV ---
+:MOV c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x01 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg;
+}
+
+# --- Compacted ADD ---
+:ADD c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x40 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg + c_src1_reg;
+}
+
+# --- Compacted MUL ---
+:MUL c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x41 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg * c_src1_reg;
+}
+
+# --- Compacted AND ---
+:AND c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x60 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg & c_src1_reg;
+}
+
+# --- Compacted OR ---
+:OR c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x61 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg | c_src1_reg;
+}
+
+# --- Compacted XOR ---
+:XOR c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x62 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg ^ c_src1_reg;
+}
+
+# --- Compacted NOT ---
+:NOT c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x63 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = ~c_src0_reg;
+}
+
+# --- Compacted SHR ---
+:SHR c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x64 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg >> c_src1_reg;
+}
+
+# --- Compacted SHL ---
+:SHL c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x65 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg << c_src1_reg;
+}
+
+# --- Compacted ASR ---
+:ASR c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x66 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg s>> c_src1_reg;
+}
+
+# --- Compacted SEL ---
+:SEL c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x6C & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg;
+}

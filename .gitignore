@@ -1,0 +1,11 @@
+build/
+dist/
+.gradle/
+*.class
+*.sla
+*.log
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+*.zip

@@ -1,0 +1,13 @@
+# ============================================================================
+# Intel GPU Processor Module - Gen12 / Xe-LP (Tiger Lake, DG1)
+# Main Sleigh Specification
+#
+# Target: Intel Iris Xe (Tiger Lake), DG1
+# Instruction encoding: 128-bit (16 bytes), with 64-bit compacted form
+# Architecture: Gen12 / Xe-LP (Xe Low Power)
+# ============================================================================
+
+@include "intelgpu_base.sinc"
+@include "intelgpu_alu.sinc"
+@include "intelgpu_flow.sinc"
+@include "intelgpu_memory.sinc"

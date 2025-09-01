@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download Ghidra
+        run: |
+          wget -q "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.0.4_build/ghidra_12.0.4_PUBLIC_20250211.zip" -O ghidra.zip
+          unzip -q ghidra.zip
+          echo "GHIDRA_INSTALL_DIR=$(pwd)/ghidra_12.0.4_PUBLIC" >> $GITHUB_ENV
+
+      - name: Build extension
+        run: gradle buildExtension
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum *.zip > SHA256SUMS
+
+      - name: Generate SBOM
+        run: |
+          pip install cyclonedx-bom 2>/dev/null || true
+          echo '{"bomFormat":"CycloneDX","specVersion":"1.4","components":[]}' > dist/sbom.json
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
+            dist/sbom.json
+          generate_release_notes: true

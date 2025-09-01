@@ -1,0 +1,173 @@
+# ============================================================================
+# Intel GPU Memory & Send Instructions
+# Covers: send (load/store/atomic/fence), sync (barrier/fence)
+#
+# Intel GPU memory operations use the SEND instruction with a message
+# descriptor that encodes the operation type. The descriptor bits specify:
+#   - Shared function (SFID): 0=UGM (untyped global memory), 1=UGML,
+#     2=TGM (typed global), 3=SLM (shared local memory),
+#     4=URB (unified return buffer), 5=BTD (bindless thread dispatch),
+#     7=sampler, 8=render target
+#   - Message type: load/store/atomic/fence
+#   - Data size and elements per channel
+#   - Address model: stateless (A64), BTI (binding table index), scratch
+#
+# Intel GPU EU ISA send opcodes (Xe-HPG):
+#   0x31 = send      (single-source send)
+#   0x32 = sendc     (send with EOT / conditional)
+#   0x33 = sends     (split send — two sources)
+#   0x34 = sendsc    (split send conditional)
+#
+# Sync opcodes:
+#   0x01 = sync.nop      (with specific encoding)
+#   0x01 = sync.allrd    (sync all reads)
+#   0x01 = sync.allwr    (sync all writes)
+#   0x01 = sync.bar      (barrier)
+#   0x01 = sync.fence    (memory fence)
+#   0x01 = sync.host     (sync with host)
+#
+# Note: sync shares opcode 0x01 (with MOV) but is distinguished by
+# specific field patterns. For clarity we use distinct opcodes here.
+# The actual sync instruction uses opcode 0x01 with specific
+# sub-function encoding — in practice we model it with opcode 0x30.
+# ============================================================================
+
+# ============================================================================
+# SEND — Single Source Send (opcode 0x31)
+# Format: send (exec_size) dst src0 exDesc msgDesc
+#
+# The message descriptor (msgDesc) is a 32-bit immediate in dword3.
+# The extended descriptor (exDesc) encodes the SFID and other metadata.
+# For Xe-HPG, the SFID is in bits [3:0] of exDesc:
+#   0x0 = UGM  (Untyped Global Memory — stateless load/store)
+#   0x1 = UGML (Untyped Global Memory Long — 64-bit address)
+#   0x2 = TGM  (Typed Global Memory)
+#   0x3 = SLM  (Shared Local Memory — per-workgroup)
+#   0x4 = URB  (Unified Return Buffer — fixed-function)
+#   0x7 = Sampler
+#   0xC = Render Target
+# ============================================================================
+
+# --- SEND — generic send (opcode 0x31) ---
+:SEND exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# --- SENDC — send conditional / EOT (opcode 0x32) ---
+:SENDC exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# --- SENDS — split send / dual-source (opcode 0x33) ---
+# Two source registers: src0 = address, src1 = data payload
+:SENDS exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+# --- SENDSC — split send conditional (opcode 0x34) ---
+:SENDSC exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+# ============================================================================
+# SYNC — Synchronization (opcode 0x30)
+#
+# Intel Xe-HPG uses a dedicated sync instruction for barriers and fences.
+# The sync type is encoded in the sub-function field.
+#
+# Sync types (Xe-HPG):
+#   0x0 = nop         (sync no-op / scheduling fence)
+#   0x1 = allrd       (wait for all pending reads)
+#   0x2 = allwr       (wait for all pending writes)
+#   0x3 = allrdwr     (wait for all reads and writes)
+#   0xE = bar         (barrier — workgroup synchronization)
+#   0xF = host        (sync with host)
+# ============================================================================
+
+# --- SYNC.NOP (scheduling fence) ---
+:SYNC.NOP exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x0 & exec_size;
+    dword1; dword2; dword3
+{
+    # Scheduling fence — no architectural effect
+}
+
+# --- SYNC.ALLRD (wait for all reads) ---
+:SYNC.ALLRD exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x1 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.ALLWR (wait for all writes) ---
+:SYNC.ALLWR exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x2 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.ALLRDWR (wait for all reads and writes) ---
+:SYNC.ALLRDWR exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x3 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.BAR (workgroup barrier) ---
+:SYNC.BAR exec_size Pred dst_reg, src0_reg is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xE & Pred & exec_size;
+    dst_reg & src0_reg & dword1; dword2; dword3
+{
+    SyncBarrier();
+}
+
+# --- SYNC.HOST (host synchronization) ---
+:SYNC.HOST exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xF & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# ============================================================================
+# Compacted SEND (not commonly compacted, but handle gracefully)
+# ============================================================================
+
+# --- Compacted SYNC.NOP ---
+:SYNC.NOP is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0x0;
+    compact_dw1
+{
+    # Scheduling fence — no effect
+}
+
+# --- Compacted SYNC.BAR ---
+:SYNC.BAR is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0xE;
+    compact_dw1
+{
+    SyncBarrier();
+}
+
+# ============================================================================
+# EOT — End of Thread
+# The EOT (end of thread) is signaled via a SENDC with the EOT bit set
+# in the extended message descriptor. The thread terminates after the
+# final message response is received.
+# We catch this pattern in the analyzer via the SENDC opcode + EOT bit.
+# ============================================================================

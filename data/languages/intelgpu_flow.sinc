@@ -1,0 +1,273 @@
+# ============================================================================
+# Intel GPU Control Flow Instructions
+# Covers: if/else/endif, while/break/cont, call/ret, halt, nop, jmpi,
+#         goto, join, wait
+#
+# Intel GPU EU ISA control flow opcodes (Xe-HPG):
+#   0x00 = nop       (no operation)
+#   0x20 = jmpi      (jump immediate — IP-relative)
+#   0x21 = brd       (branch divergent)
+#   0x22 = if        (structured if — push mask)
+#   0x23 = brc       (branch convergent)
+#   0x24 = else      (structured else — flip mask)
+#   0x25 = endif     (structured endif — pop mask)
+#   0x26 = while     (structured while loop back-edge)
+#   0x27 = break     (break out of while)
+#   0x28 = cont      (continue to while header)
+#   0x29 = halt      (terminate thread)
+#   0x2A = calla     (call absolute — indirect)
+#   0x2B = call      (call relative — IP-relative)
+#   0x2C = ret       (return from call)
+#   0x2D = goto      (unstructured goto)
+#   0x2E = join      (join point for goto)
+#   0x2F = wait      (wait on notification register)
+# ============================================================================
+
+# ============================================================================
+# Branch target computation
+# Intel GPU branches encode a signed 16-bit (or 32-bit) IP-relative offset
+# in units of 8 bytes (64-bit instruction slots). The target is:
+#   target = IP + (offset * 16)  for 128-bit encoding
+# We encode the offset in the imm32 field of dword3.
+# ============================================================================
+
+# Relative branch target from imm32 field (signed, in instruction units)
+BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *[ram]:8 reloc; }
+
+# ============================================================================
+# NOP (opcode 0x00)
+# ============================================================================
+
+# Uncompacted NOP (128-bit)
+:NOP is opcode=0x00 & cmpt_ctrl=0; dword1; dword2; dword3
+{
+    # Scheduling hint — no architectural effect
+}
+
+# Compacted NOP (64-bit)
+:NOP is c_opcode=0x00 & c_cmpt_ctrl=1; compact_dw1
+{
+    # Scheduling hint — no architectural effect
+}
+
+# ============================================================================
+# JMPI — Jump Immediate (opcode 0x20)
+# IP-relative unconditional jump. Offset in src1 (immediate).
+# ============================================================================
+
+:JMPI Pred BrTarget is
+    opcode=0x20 & cmpt_ctrl=0 & Pred;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# BRD — Branch Divergent (opcode 0x21)
+# Unconditional branch used for divergent control flow.
+# ============================================================================
+
+:BRD Pred BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & Pred;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# IF — Structured If (opcode 0x22)
+# Pushes execution mask, branches to else/endif if predicate is false.
+# The JIP (join IP) field points to the else or endif.
+# ============================================================================
+
+:IF^CondMod exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 == 0) goto BrTarget;
+}
+
+# ============================================================================
+# BRC — Branch Convergent (opcode 0x23)
+# ============================================================================
+
+:BRC Pred BrTarget is
+    opcode=0x23 & cmpt_ctrl=0 & Pred;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# ELSE — Structured Else (opcode 0x24)
+# Flips execution mask, branches to endif for threads that took the if path.
+# ============================================================================
+
+:ELSE exec_size Pred BrTarget is
+    opcode=0x24 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# ENDIF — Structured Endif (opcode 0x25)
+# Pops execution mask — restores pre-if mask.
+# ============================================================================
+
+:ENDIF exec_size Pred is
+    opcode=0x25 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; dword3
+{
+    # Execution mask pop — no visible architectural effect in P-code
+}
+
+# ============================================================================
+# WHILE — Structured While (opcode 0x26)
+# Loop back-edge. Jumps to loop header if any channels are still active.
+# ============================================================================
+
+:WHILE exec_size Pred BrTarget is
+    opcode=0x26 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# BREAK — Break from While (opcode 0x27)
+# Deactivates lanes and optionally branches to while end.
+# ============================================================================
+
+:BREAK exec_size Pred BrTarget is
+    opcode=0x27 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# CONT — Continue to While Header (opcode 0x28)
+# Deactivates lanes until next while iteration.
+# ============================================================================
+
+:CONT exec_size Pred BrTarget is
+    opcode=0x28 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# HALT — Terminate Thread (opcode 0x29)
+# Permanently deactivates all lanes. Thread terminates when all channels halt.
+# ============================================================================
+
+:HALT exec_size Pred is
+    opcode=0x29 & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; dword3
+{
+    return [ip];
+}
+
+# ============================================================================
+# CALLA — Call Absolute / Indirect (opcode 0x2A)
+# Call to absolute address in source register.
+# ============================================================================
+
+:CALLA exec_size Pred src0_reg is
+    opcode=0x2A & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; src0_reg & dword2; dword3
+{
+    call [src0_reg];
+}
+
+# ============================================================================
+# CALL — Call Relative (opcode 0x2B)
+# IP-relative call. Pushes return address onto call stack.
+# ============================================================================
+
+:CALL exec_size Pred BrTarget is
+    opcode=0x2B & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    call BrTarget;
+}
+
+# ============================================================================
+# RET — Return (opcode 0x2C)
+# Return from subroutine call.
+# ============================================================================
+
+:RET exec_size Pred is
+    opcode=0x2C & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; dword3
+{
+    return [ip];
+}
+
+# ============================================================================
+# GOTO — Unstructured Goto (opcode 0x2D)
+# Used for unstructured control flow (e.g., early returns, complex branches).
+# ============================================================================
+
+:GOTO exec_size Pred BrTarget is
+    opcode=0x2D & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# JOIN — Join Point (opcode 0x2E)
+# Convergence point for unstructured goto.
+# ============================================================================
+
+:JOIN exec_size Pred is
+    opcode=0x2E & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; dword2; dword3
+{
+    # Join point — execution mask management
+}
+
+# ============================================================================
+# WAIT — Wait on Notification Register (opcode 0x2F)
+# Stalls thread until notification register is signaled.
+# ============================================================================
+
+:WAIT exec_size Pred src0_reg is
+    opcode=0x2F & cmpt_ctrl=0 & Pred & exec_size;
+    dword1; src0_reg & dword2; dword3
+{
+    WaitReg(src0_reg);
+}
+
+# ============================================================================
+# Compacted Control Flow (64-bit)
+# Only NOP and some branches can be compacted.
+# ============================================================================
+
+# Compacted JMPI
+:JMPI c_src0_reg is
+    c_opcode=0x20 & c_cmpt_ctrl=1;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    local target:8 = zext(c_src0_reg);
+    goto [target];
+}
+
+# Compacted HALT
+:HALT is
+    c_opcode=0x29 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    return [ip];
+}
+
+# Compacted RET
+:RET is
+    c_opcode=0x2C & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    return [ip];
+}

@@ -1,0 +1,9 @@
+.git
+.github
+build
+dist
+*.zip
+*.class
+__pycache__
+.pytest_cache
+.gradle

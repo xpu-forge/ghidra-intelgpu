@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language_definitions>
+
+  <language processor="IntelGPU"
+           endian="little"
+           size="64"
+           variant="Gen9"
+           version="1.0"
+           slafile="intelgpu_gen9.sla"
+           processorspec="intelgpu.pspec"
+           id="IntelGPU:LE:64:Gen9">
+    <description>Intel Gen9 GPU (Skylake: HD 530, Iris 540/550)</description>
+    <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
+  </language>
+
+  <language processor="IntelGPU"
+           endian="little"
+           size="64"
+           variant="Gen12"
+           version="1.0"
+           slafile="intelgpu_gen12.sla"
+           processorspec="intelgpu.pspec"
+           id="IntelGPU:LE:64:Gen12">
+    <description>Intel Gen12 / Xe-LP GPU (Tiger Lake, DG1)</description>
+    <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
+  </language>
+
+  <language processor="IntelGPU"
+           endian="little"
+           size="64"
+           variant="XeHPG"
+           version="1.0"
+           slafile="intelgpu_xe_hpg.sla"
+           processorspec="intelgpu.pspec"
+           id="IntelGPU:LE:64:XeHPG">
+    <description>Intel Xe-HPG GPU (Arc A770/A750/A580, DG2 Alchemist)</description>
+    <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
+  </language>
+
+  <language processor="IntelGPU"
+           endian="little"
+           size="64"
+           variant="XeHPC"
+           version="1.0"
+           slafile="intelgpu_xe_hpc.sla"
+           processorspec="intelgpu.pspec"
+           id="IntelGPU:LE:64:XeHPC">
+    <description>Intel Xe-HPC GPU (Ponte Vecchio, Data Center GPU Max)</description>
+    <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
+  </language>
+
+  <language processor="IntelGPU"
+           endian="little"
+           size="64"
+           variant="Xe2"
+           version="1.0"
+           slafile="intelgpu_xe2.sla"
+           processorspec="intelgpu.pspec"
+           id="IntelGPU:LE:64:Xe2">
+    <description>Intel Xe2 GPU (Battlemage: Arc B580/B570, Lunar Lake)</description>
+    <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
+  </language>
+
+</language_definitions>

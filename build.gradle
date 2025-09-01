@@ -1,0 +1,24 @@
+// Intel GPU Processor Module for Ghidra
+// Uses Ghidra's official extension build infrastructure.
+//
+// Usage:
+//   export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.0.4_PUBLIC
+//   gradle buildExtension
+//
+// The output ZIP can be installed via File > Install Extensions in Ghidra.
+
+// Apply Ghidra's extension build script which provides:
+// - Correct classpath for Ghidra APIs
+// - buildExtension task that creates an installable ZIP
+// - Proper Java version settings from Ghidra's application.properties
+apply from: new File(buildscript.sourceFile.parentFile, "ghidra.gradle").getCanonicalPath()
+
+jar {
+    manifest {
+        attributes(
+            'Specification-Title': project.name,
+            'Specification-Version': project.ext.ghidra_version,
+            'Specification-Vendor': 'Ghidra'
+        )
+    }
+}
