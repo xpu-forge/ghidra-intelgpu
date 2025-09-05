@@ -165,6 +165,182 @@
 }
 
 # ============================================================================
+# Typed SEND variants — distinguished by dst_type for response data type
+# ============================================================================
+
+# SEND with :ud response (most common — untyped global memory)
+:SEND.ud exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=4 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SEND with :d response
+:SEND.d exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=5 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SEND with :f response (sampler, typed surfaces)
+:SEND.f exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=9 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SEND with :hf response (half-float surfaces)
+:SEND.hf exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=8 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SEND with :uq response (64-bit address responses)
+:SEND.uq exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=6 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SENDS typed variants
+:SENDS.ud exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=4 & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+:SENDS.d exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=5 & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+:SENDS.f exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=9 & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+# SENDC typed variants (EOT)
+:SENDC.ud exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=4 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+:SENDC.f exec_size Pred dst_reg, src0_reg, imm32 is
+    opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=9 & dword1; dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, imm32:4);
+}
+
+# SENDSC typed variants
+:SENDSC.ud exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=4 & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+:SENDSC.f exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+    opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
+    dst_reg & src0_reg & dst_type=9 & dword1; Src1Mod & dword2; imm32 & dword3
+{
+    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+}
+
+# ============================================================================
+# Additional SYNC variants
+# ============================================================================
+
+# --- SYNC.FLUSH (flush caches) ---
+:SYNC.FLUSH exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x4 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.STORE (sync stores only) ---
+:SYNC.STORE exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x5 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.LOAD (sync loads only) ---
+:SYNC.LOAD exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x6 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.PIPE (pipeline sync) ---
+:SYNC.PIPE exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x7 & exec_size;
+    dword1; dword2; dword3
+{
+    SyncFence();
+}
+
+# --- SYNC.BAR with no operands (simplified barrier) ---
+:SYNC.BAR exec_size is
+    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xE & exec_size;
+    dword1; dword2; dword3
+{
+    SyncBarrier();
+}
+
+# --- Compacted SYNC variants ---
+:SYNC.ALLRD is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0x1;
+    compact_dw1
+{
+    SyncFence();
+}
+
+:SYNC.ALLWR is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0x2;
+    compact_dw1
+{
+    SyncFence();
+}
+
+:SYNC.ALLRDWR is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0x3;
+    compact_dw1
+{
+    SyncFence();
+}
+
+:SYNC.FLUSH is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0x4;
+    compact_dw1
+{
+    SyncFence();
+}
+
+:SYNC.HOST is
+    c_opcode=0x30 & c_cmpt_ctrl=1 & c_cond_mod=0xF;
+    compact_dw1
+{
+    SyncFence();
+}
+
+# ============================================================================
 # EOT — End of Thread
 # The EOT (end of thread) is signaled via a SENDC with the EOT bit set
 # in the extended message descriptor. The thread terminates after the

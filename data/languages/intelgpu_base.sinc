@@ -320,6 +320,96 @@ Src1Mod: "-"^src1_reg             is src1_mod=2 & src1_reg         { local tmp =
 Src1Mod: "-|"^src1_reg^"|"        is src1_mod=3 & src1_reg         { local tmp = -abs(src1_reg); export tmp; }
 
 # ============================================================================
+# Data Type Suffix Display
+# ============================================================================
+# Intel GPU instructions encode data type in dst_type and src_type fields.
+# Type encoding (5 bits):
+#   0=:ub  1=:b  2=:uw  3=:w  4=:ud  5=:d  6=:uq  7=:q
+#   8=:hf  9=:f  10=:df 11=:nf 12=:bf 13=:v 14=:uv 15=:vf
+
+DstType: ":ub"  is dst_type=0   { }
+DstType: ":b"   is dst_type=1   { }
+DstType: ":uw"  is dst_type=2   { }
+DstType: ":w"   is dst_type=3   { }
+DstType: ":ud"  is dst_type=4   { }
+DstType: ":d"   is dst_type=5   { }
+DstType: ":uq"  is dst_type=6   { }
+DstType: ":q"   is dst_type=7   { }
+DstType: ":hf"  is dst_type=8   { }
+DstType: ":f"   is dst_type=9   { }
+DstType: ":df"  is dst_type=10  { }
+DstType: ":nf"  is dst_type=11  { }
+DstType: ":bf"  is dst_type=12  { }
+DstType: ":v"   is dst_type=13  { }
+DstType: ":uv"  is dst_type=14  { }
+DstType: ":vf"  is dst_type=15  { }
+DstType: ""     is dst_type=16  { }
+DstType: ""     is dst_type=17  { }
+DstType: ""     is dst_type=18  { }
+DstType: ""     is dst_type=19  { }
+DstType: ""     is dst_type=20  { }
+DstType: ""     is dst_type=21  { }
+DstType: ""     is dst_type=22  { }
+DstType: ""     is dst_type=23  { }
+DstType: ""     is dst_type=24  { }
+DstType: ""     is dst_type=25  { }
+DstType: ""     is dst_type=26  { }
+DstType: ""     is dst_type=27  { }
+DstType: ""     is dst_type=28  { }
+DstType: ""     is dst_type=29  { }
+DstType: ""     is dst_type=30  { }
+DstType: ""     is dst_type=31  { }
+
+Src0Type: ":ub"  is src0_type=0   { }
+Src0Type: ":b"   is src0_type=1   { }
+Src0Type: ":uw"  is src0_type=2   { }
+Src0Type: ":w"   is src0_type=3   { }
+Src0Type: ":ud"  is src0_type=4   { }
+Src0Type: ":d"   is src0_type=5   { }
+Src0Type: ":uq"  is src0_type=6   { }
+Src0Type: ":q"   is src0_type=7   { }
+Src0Type: ":hf"  is src0_type=8   { }
+Src0Type: ":f"   is src0_type=9   { }
+Src0Type: ":df"  is src0_type=10  { }
+Src0Type: ":nf"  is src0_type=11  { }
+Src0Type: ":bf"  is src0_type=12  { }
+Src0Type: ":v"   is src0_type=13  { }
+Src0Type: ":uv"  is src0_type=14  { }
+Src0Type: ":vf"  is src0_type=15  { }
+Src0Type: ""     is src0_type=16  { }
+Src0Type: ""     is src0_type=17  { }
+Src0Type: ""     is src0_type=18  { }
+Src0Type: ""     is src0_type=19  { }
+Src0Type: ""     is src0_type=20  { }
+
+Src1Type: ":ub"  is src1_type=0   { }
+Src1Type: ":b"   is src1_type=1   { }
+Src1Type: ":uw"  is src1_type=2   { }
+Src1Type: ":w"   is src1_type=3   { }
+Src1Type: ":ud"  is src1_type=4   { }
+Src1Type: ":d"   is src1_type=5   { }
+Src1Type: ":uq"  is src1_type=6   { }
+Src1Type: ":q"   is src1_type=7   { }
+Src1Type: ":hf"  is src1_type=8   { }
+Src1Type: ":f"   is src1_type=9   { }
+Src1Type: ":df"  is src1_type=10  { }
+Src1Type: ":nf"  is src1_type=11  { }
+Src1Type: ":bf"  is src1_type=12  { }
+Src1Type: ":v"   is src1_type=13  { }
+Src1Type: ":uv"  is src1_type=14  { }
+Src1Type: ":vf"  is src1_type=15  { }
+Src1Type: ""     is src1_type=16  { }
+Src1Type: ""     is src1_type=17  { }
+
+# ============================================================================
+# Immediate Operand (32-bit literal in src1 position)
+# ============================================================================
+# When src1 is an immediate value, dword3 contains the 32-bit literal.
+# The Imm32 subtable displays the immediate value.
+
+Imm32Val: "#"^imm32  is imm32  { local tmp:4 = imm32; export tmp; }
+
+# ============================================================================
 # P-code operations for GPU-specific semantics
 # ============================================================================
 
@@ -331,3 +421,8 @@ define pcodeop DpasOp;           # dot product accumulate systolic
 define pcodeop RegionRead;       # region-based register access
 define pcodeop RegionWrite;      # region-based register write
 define pcodeop WaitReg;          # wait on notification register
+define pcodeop BitFieldInsert;   # BFI: bit field insert
+define pcodeop BitFieldExtract;  # BFE: bit field extract
+define pcodeop Dp4a;             # DP4A: dot product 4-element accumulate
+define pcodeop PlaneEq;          # PLN: plane equation evaluation
+define pcodeop LineEq;           # LINE: line equation evaluation

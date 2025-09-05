@@ -247,6 +247,155 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *[ram]:8
 # Only NOP and some branches can be compacted.
 # ============================================================================
 
+# ============================================================================
+# Conditional IF variants (distinguished by cond_mod for different conditions)
+# ============================================================================
+
+:IF.z exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 == 0) goto BrTarget;
+}
+
+:IF.nz exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 != 0) goto BrTarget;
+}
+
+:IF.g exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=3 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 s> 0) goto BrTarget;
+}
+
+:IF.ge exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=4 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 s>= 0) goto BrTarget;
+}
+
+:IF.l exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=5 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 s< 0) goto BrTarget;
+}
+
+:IF.le exec_size Pred BrTarget is
+    opcode=0x22 & cmpt_ctrl=0 & cond_mod=6 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 s<= 0) goto BrTarget;
+}
+
+# ============================================================================
+# Predicated branch variants (different predicate flags)
+# ============================================================================
+
+:BRD "(f0.0)" BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=1 & pred_inv=0;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 != 0) goto BrTarget;
+}
+
+:BRD "(!f0.0)" BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=1 & pred_inv=1;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_0 == 0) goto BrTarget;
+}
+
+:BRD "(f0.1)" BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=2 & pred_inv=0;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f0_1 != 0) goto BrTarget;
+}
+
+:BRD "(f1.0)" BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=3 & pred_inv=0;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f1_0 != 0) goto BrTarget;
+}
+
+:BRD "(f1.1)" BrTarget is
+    opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=4 & pred_inv=0;
+    dword1; dword2; BrTarget & dword3
+{
+    if (f1_1 != 0) goto BrTarget;
+}
+
+# Predicated WHILE variants
+:WHILE.z exec_size Pred BrTarget is
+    opcode=0x26 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+:WHILE.nz exec_size Pred BrTarget is
+    opcode=0x26 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# Predicated BREAK variants
+:BREAK.z exec_size Pred BrTarget is
+    opcode=0x27 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+:BREAK.nz exec_size Pred BrTarget is
+    opcode=0x27 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# Predicated CONT variants
+:CONT.z exec_size Pred BrTarget is
+    opcode=0x28 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+:CONT.nz exec_size Pred BrTarget is
+    opcode=0x28 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# Predicated GOTO variants
+:GOTO.z exec_size Pred BrTarget is
+    opcode=0x2D & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+:GOTO.nz exec_size Pred BrTarget is
+    opcode=0x2D & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
+    dword1; dword2; BrTarget & dword3
+{
+    goto BrTarget;
+}
+
+# ============================================================================
+# Compacted Control Flow (64-bit)
+# ============================================================================
+
 # Compacted JMPI
 :JMPI c_src0_reg is
     c_opcode=0x20 & c_cmpt_ctrl=1;
@@ -254,6 +403,62 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *[ram]:8
 {
     local target:8 = zext(c_src0_reg);
     goto [target];
+}
+
+# Compacted BRD
+:BRD is
+    c_opcode=0x21 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Branch divergent — target from compaction table
+}
+
+# Compacted IF
+:IF is
+    c_opcode=0x22 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Structured if
+}
+
+# Compacted ELSE
+:ELSE is
+    c_opcode=0x24 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Structured else
+}
+
+# Compacted ENDIF
+:ENDIF is
+    c_opcode=0x25 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Structured endif — pop mask
+}
+
+# Compacted WHILE
+:WHILE is
+    c_opcode=0x26 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # While loop back-edge
+}
+
+# Compacted BREAK
+:BREAK is
+    c_opcode=0x27 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Break from while
+}
+
+# Compacted CONT
+:CONT is
+    c_opcode=0x28 & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Continue to while header
 }
 
 # Compacted HALT
@@ -264,10 +469,34 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *[ram]:8
     return [ip];
 }
 
+# Compacted CALL
+:CALL is
+    c_opcode=0x2B & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Call — target from compaction table
+}
+
 # Compacted RET
 :RET is
     c_opcode=0x2C & c_cmpt_ctrl=1;
     compact_dw1
 {
     return [ip];
+}
+
+# Compacted GOTO
+:GOTO is
+    c_opcode=0x2D & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Unstructured goto
+}
+
+# Compacted JOIN
+:JOIN is
+    c_opcode=0x2E & c_cmpt_ctrl=1;
+    compact_dw1
+{
+    # Join point
 }

@@ -9,5 +9,8 @@
 
 @include "intelgpu_base.sinc"
 @include "intelgpu_alu.sinc"
+@include "intelgpu_float.sinc"
+@include "intelgpu_int.sinc"
 @include "intelgpu_flow.sinc"
 @include "intelgpu_memory.sinc"
+@include "intelgpu_misc.sinc"

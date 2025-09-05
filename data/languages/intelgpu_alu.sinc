@@ -483,3 +483,222 @@
 {
     c_dst_reg = c_src0_reg;
 }
+
+# ============================================================================
+# Immediate Operand Forms (src1 = 32-bit immediate literal)
+# These match when src1 is an immediate value instead of a register.
+# Distinguished by src1_rf=1 (immediate mode) in the encoding.
+# ============================================================================
+
+# --- MOV immediate ---
+:MOV^Sat^CondMod exec_size Pred dst_reg, Imm32Val is
+    opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; dword2; Imm32Val & dword3
+{
+    dst_reg = Imm32Val;
+}
+
+# --- ADD immediate ---
+:ADD^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod + Imm32Val;
+}
+
+# --- MUL immediate ---
+:MUL^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod * Imm32Val;
+}
+
+# --- AND immediate ---
+:AND^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x60 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod & Imm32Val;
+}
+
+# --- OR immediate ---
+:OR^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x61 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod | Imm32Val;
+}
+
+# --- XOR immediate ---
+:XOR^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x62 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod ^ Imm32Val;
+}
+
+# --- SHR immediate ---
+:SHR^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x64 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod >> Imm32Val;
+}
+
+# --- SHL immediate ---
+:SHL^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x65 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod << Imm32Val;
+}
+
+# --- ASR immediate ---
+:ASR^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x66 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod s>> Imm32Val;
+}
+
+# --- CMP immediate ---
+:CMP^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    local result:4 = zext(Src0Mod == Imm32Val);
+    dst_reg = result;
+}
+
+# --- SEL immediate ---
+:SEL^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod;
+}
+
+# --- MAC immediate ---
+:MAC^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = (Src0Mod * Imm32Val) + acc0;
+}
+
+# ============================================================================
+# Additional ALU instructions not in the original set
+# ============================================================================
+
+# --- ADDC — Add with Carry (opcode 0x4A) ---
+:ADDC^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x4A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local result:8 = zext(Src0Mod) + zext(Src1Mod);
+    dst_reg = result:4;
+    acc0 = result(4);
+}
+
+# --- SUBB — Subtract with Borrow (opcode 0x4B) ---
+:SUBB^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x4B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    local result:8 = zext(Src0Mod) - zext(Src1Mod);
+    dst_reg = result:4;
+    acc0 = result(4);
+}
+
+# --- BFI — Bit Field Insert (opcode 0x51) ---
+:BFI^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x51 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = BitFieldInsert(Src0Mod, Src1Mod, dst_reg);
+}
+
+# --- BFE — Bit Field Extract (opcode 0x52) ---
+:BFE^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x52 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = BitFieldExtract(Src0Mod, Src1Mod, dst_reg);
+}
+
+# --- BFREV — Bit Field Reverse (opcode 0x53) ---
+:BFREV^CondMod exec_size Pred dst_reg, Src0Mod is
+    opcode=0x53 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; dword3
+{
+    dst_reg = MathOp(Src0Mod);
+}
+
+# --- DP4A — Dot Product 4-element Accumulate (opcode 0x54) ---
+:DP4A^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x54 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Dp4a(dst_reg, Src0Mod, Src1Mod);
+}
+
+# --- ADD3 immediate form ---
+:ADD3^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+    opcode=0x56 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Imm32Val & dword3
+{
+    dst_reg = Src0Mod + Imm32Val + dst_reg;
+}
+
+# --- MADM — Multiply-Add Modified (opcode 0x5C) ---
+:MADM^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x5C & cmpt_ctrl=0 & Pred & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = MathOp(Src0Mod, Src1Mod, acc0);
+}
+
+# --- Compacted ADDC ---
+:ADDC c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x4A & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    local result:8 = zext(c_src0_reg) + zext(c_src1_reg);
+    c_dst_reg = result:4;
+    acc0 = result(4);
+}
+
+# --- Compacted SUBB ---
+:SUBB c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x4B & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    local result:8 = zext(c_src0_reg) - zext(c_src1_reg);
+    c_dst_reg = result:4;
+    acc0 = result(4);
+}
+
+# --- Compacted DP4A ---
+:DP4A c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x54 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = Dp4a(c_dst_reg, c_src0_reg, c_src1_reg);
+}
+
+# --- Compacted MAD ---
+:MAD c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x58 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = (c_src0_reg * c_src1_reg) + c_dst_reg;
+}
+
+# --- Compacted DPAS ---
+:DPAS c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x57 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
+}
