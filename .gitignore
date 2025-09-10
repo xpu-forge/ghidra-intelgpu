@@ -9,3 +9,8 @@ __pycache__/
 *.pyc
 .DS_Store
 *.zip
+.idea/
+*.iml
+.vscode/
+*.swp
+*.bak
