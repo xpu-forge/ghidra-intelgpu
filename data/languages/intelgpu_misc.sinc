@@ -533,7 +533,109 @@
 
 
 # ============================================================================
-# 14. Compacted misc forms (64-bit / 8-byte instructions)
+# 14. BFN — Bitwise Function (opcode 0x70, Xe+)
+# Three-source bitwise operation using an 8-bit truth table LUT.
+# Replaces sequences of AND/OR/XOR/NOT. Very common in real binaries
+# (~4.6% of all instructions in the test corpus).
+# ============================================================================
+
+:BFN^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod;
+}
+
+:BFN.d^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dst_type=5 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod;
+}
+
+:BFN.ud^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dst_type=4 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod;
+}
+
+:BFN.uw^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & dst_type=2 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = Src0Mod;
+}
+
+# Compacted BFN
+:BFN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x70 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = c_src0_reg;
+}
+
+# ============================================================================
+# 15. SRND — Stochastic Rounding (opcode 0x4D, Xe2+)
+# Stochastic rounding for reduced-precision AI/ML training.
+# ============================================================================
+
+:SRND^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = MathOp(Src0Mod, Src1Mod);
+}
+
+:SRND.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dst_type=8 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = MathOp(Src0Mod, Src1Mod);
+}
+
+:SRND.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dst_type=12 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = MathOp(Src0Mod, Src1Mod);
+}
+
+# ============================================================================
+# 16. DPASW — DPAS Wide (opcode 0x72, Xe-HPC+)
+# Wider variant of DPAS for larger systolic array configurations.
+# ============================================================================
+
+:DPASW^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+}
+
+:DPASW.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dst_type=8 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+}
+
+:DPASW.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+    opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & dst_type=12 & dword1; Src0Mod & dword2; Src1Mod & dword3
+{
+    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+}
+
+:DPASW c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x72 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & compact_dw1
+{
+    c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
+}
+
+# ============================================================================
+# 17. Compacted misc forms (64-bit / 8-byte instructions)
 #     cmpt_ctrl=1 indicates compacted encoding; uses compact_dw0 + compact_dw1
 # ============================================================================
 

@@ -65,4 +65,7 @@ opcode_hex,opcode_dec,mnemonic,category,operands,description
 0x6A,106,PLN,misc,"dst, src0, src1",Plane equation
 0x6B,107,LINE,misc,"dst, src0, src1",Line equation
 0x6C,108,SEL,alu,"dst, src0, src1",Conditional select
+0x70,112,BFN,misc,"dst, src0, src1",Bitwise function (3-source LUT, Xe+)
+0x72,114,DPASW,alu,"dst, src0, src1",DPAS Wide (larger systolic array, Xe-HPC+)
+0x4D,77,SRND,misc,"dst, src0, src1",Stochastic rounding (Xe2+)
 0x7F,127,ILLEGAL,misc,none,Illegal instruction

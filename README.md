@@ -2,26 +2,31 @@
 
 A Ghidra processor module for disassembling and decompiling Intel GPU machine code from ELF compute kernels produced by the Intel oneAPI / Level Zero / OpenCL toolchain.
 
-Supports **5 GPU architecture families** spanning Gen9 through Xe2:
+Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **503 instruction constructors**, a production-grade ELF loader, and a comprehensive test corpus of real `ocloc`-compiled GPU binaries.
 
-| Generation | Variant | GPUs | Architecture |
-|------------|---------|------|--------------|
-| Gen9 | Skylake GT2 | HD 530, Iris 540/550 | Gen9 |
-| Gen12 / Xe-LP | Tiger Lake, DG1 | Iris Xe, DG1 | Gen12 |
-| Xe-HPG | Alchemist (DG2) | Arc A770/A750/A580 | Xe-HPG |
-| Xe-HPC | Ponte Vecchio | Data Center GPU Max | Xe-HPC |
-| Xe2 | Battlemage / Lunar Lake | Arc B580/B570 | Xe2-LPG / Xe2-HPG |
+| Generation | Sleigh Variant | GPUs | Architecture | Year |
+|------------|---------------|------|--------------|------|
+| Gen9 | Gen9 | HD 530, Iris 540/550, UHD 620/630 | Skylake / Kaby Lake / Coffee Lake | 2015–2018 |
+| Gen12 / Xe-LP | Gen12 | Iris Xe (Tiger Lake), DG1 | Tiger Lake / DG1 | 2020–2021 |
+| Xe-HPG | XeHPG | Arc A770/A750/A580 | DG2 / Alchemist | 2022 |
+| Xe-HPC | XeHPC | Data Center GPU Max 1100/1550 | Ponte Vecchio | 2023 |
+| Xe-LPG | XeHPG | Meteor Lake iGPU | Meteor Lake | 2023 |
+| Xe2 | Xe2 | Arc B580/B570, Lunar Lake iGPU | Battlemage / Lunar Lake | 2024 |
 
 ## Features
 
-- **ZE Binary ELF loading** — drag and drop Intel GPU ELF files (EM_INTELGT / e_machine 205) into Ghidra; no preprocessing needed
-- **128-bit instruction decoding** — handles both 128-bit uncompacted and 64-bit compacted instruction encodings
-- **Full register file** — 128 GRFs (r0–r127, 32 bytes each), flag registers (f0.0, f0.1, f1.0, f1.1), accumulators, and architectural registers
-- **Per-instruction predication** — flag register guards (f0/f1) modeled for clean decompiler output
-- **Decompiler output** — produces readable C-like pseudocode with GPU register names and memory annotations
-- **Send message decoding** — SEND/SENDS instructions decoded to show memory operation type (UGM, SLM, URB, Sampler)
-- **GPU analysis scripts** — post-analysis scripts for divergence, memory patterns, matrix operations (DPAS/XMX), and more
-- **Auto-architecture detection** — GFXCORE_FAMILY from ELF flags selects the correct Sleigh language variant
+- **ZE Binary ELF loading** — drag-and-drop Intel GPU ELF files (EM_INTELGT / e_machine 0xCD / 205) into Ghidra with automatic architecture detection from ELF flags
+- **503 instruction constructors** across 7 Sleigh files — ALU, float (f/hf/df/bf), integer (d/ud/w/uw/b/ub/q/uq), control flow, memory (send/sync), and miscellaneous (DPAS, PLN, BFI, type conversions)
+- **Dual-width instruction decoding** — 128-bit uncompacted and 64-bit compacted encodings, distinguished by bit 29 of DWORD 0
+- **Full register file** — 128 GRFs (r0–r127, 32 bytes each), 64-bit pairs (r0_64–r63_64), flag registers (f0.0/f0.1/f1.0/f1.1), accumulators (acc0/acc1), address register (a0), and architectural registers (cr0, sr0, ip)
+- **Per-instruction predication** — flag register guards modeled with opaque P-code to prevent decompiler branch elimination
+- **Type-suffixed instructions** — `ADD.f`, `MUL.ud`, `MOV.hf`, `DPAS.bf` etc. showing the data type from the instruction encoding
+- **Send message decoding** — SEND/SENDS/SENDC with SFID decode (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence)
+- **XMX matrix operations** — DPAS (Dot Product Accumulate Systolic) with type variants (hf/bf/ub/b/u4/s4) for Xe Matrix eXtension hardware
+- **Structured control flow** — IF/ELSE/ENDIF, WHILE/BREAK/CONT with conditional variants (.z/.nz/.g/.ge/.l/.le), plus unstructured GOTO/JOIN
+- **12 analysis scripts** — divergence, cross-lane ops, memory patterns, tensor/matrix ops, parameter inference, and utility scripts
+- **Production test corpus** — 100+ real `ocloc`-compiled ZE Binary ELFs across 5 GPU targets (Gen12, Xe-HPG, Xe-HPC, Xe-LPG, Xe2) plus synthetic validation binaries
+- **Python analysis tools** — opcode frequency analysis, decode coverage tracking, ZE Binary section extraction, and CI test runner
 
 ## Installation
 
@@ -42,42 +47,68 @@ export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.0.4_PUBLIC
 gradle buildExtension
 ```
 
-This produces `dist/ghidra_<version>_ghidra-intelgpu.zip`.
+This produces `dist/ghidra_<version>_ghidra-intelgpu.zip`. Install via **File → Install Extensions**.
 
-Then install in Ghidra via **File → Install Extensions**.
+### Verify Sleigh compilation
+
+```bash
+$GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
+```
 
 ## Usage
 
-### GUI
+### Loading a ZE Binary in the GUI
 
-1. **File → Import File** and select an Intel GPU ELF binary (`.bin` or ZE Binary)
-2. Ghidra auto-detects it as an Intel GPU binary via the EM_INTELGT ELF machine type
-3. Click **Analyze** to disassemble
-4. Open the **Decompiler** window to see C-like output
+1. **File → Import File** and select an Intel GPU ELF binary (`.bin` from `ocloc` or Level Zero)
+2. Ghidra auto-detects EM_INTELGT (205) and selects the correct architecture variant
+3. Click **Analyze** — the `IntelGpuAnalyzer` runs automatically:
+   - Force-disassembles all executable blocks at 8-byte boundaries
+   - Parses `.ze_info` sections for kernel metadata (SIMD size, GRF count, SLM size, arguments)
+   - Annotates SEND messages with decoded descriptors
+   - Marks barriers, control flow, and matrix operations
+4. Open the **Decompiler** window to see C-like pseudocode
 
-### Headless
+### Headless analysis
 
 ```bash
-analyzeHeadless /path/to/project ProjectName \
-    -import kernel.bin \
-    -processor "IntelGPU:LE:64:XeHPG" -cspec zebin
+$GHIDRA_INSTALL_DIR/support/analyzeHeadless /tmp/project Test \
+    -import test/kernels/saxpy_dg2_saxpy.bin \
+    -processor "IntelGPU:LE:64:XeHPG" -cspec zebin \
+    -scriptPath scripts \
+    -postScript AnalyzeGPU.java \
+    -postScript DecompToFile.java
 ```
 
 ### Compiling test kernels
 
-With Docker (Intel oneAPI):
+**With ocloc (recommended — produces real GPU machine code):**
 
 ```bash
-docker run --rm -v $(pwd)/test/sycl:/workspace \
+# Install ocloc from Intel compute-runtime package
+# Ubuntu/Debian: apt install intel-ocloc
+# Or use Docker:
+
+docker run --rm --platform linux/amd64 \
+    -v $(pwd)/test:/workspace \
     intel/oneapi-basekit:latest \
-    bash -c 'cd /workspace && icpx -fsycl -fsycl-targets=spir64_gen \
-    -Xs "-device dg2" kernel.cpp -o kernel.bin'
+    bash -c 'apt-get update -qq && apt-get install -y -qq intel-ocloc && \
+    ocloc compile -file /workspace/sycl/saxpy.cl -device dg2 \
+    -out_dir /workspace/kernels'
 ```
 
-Or with ocloc (offline compiler):
+**Multi-target compilation:**
 
 ```bash
-ocloc compile -file kernel.cl -device dg2 -out_dir .
+# Compile for all supported targets
+for target in tgllp dg2 pvc mtl bmg; do
+    ocloc compile -file kernel.cl -device $target -out_dir kernels/
+done
+```
+
+**With icpx (SYCL/DPC++ compiler):**
+
+```bash
+icpx -fsycl -fsycl-targets=spir64_gen -Xs "-device dg2" kernel.cpp -o kernel.bin
 ```
 
 ### Validating against iga64
@@ -85,48 +116,96 @@ ocloc compile -file kernel.cl -device dg2 -out_dir .
 Use Intel's GPU assembler/disassembler as ground truth:
 
 ```bash
-iga64 -d -p xe-hpg kernel.bin
+# Install iga64 from Intel Graphics Compiler (IGC)
+iga64 -d -p xe-hpg kernel.bin          # Disassemble Xe-HPG binary
+iga64 -d -p gen12 kernel_tgllp.bin     # Disassemble Gen12 binary
 ```
 
-## Supported Architectures
-
-| Sleigh Spec | Generation | GPU Targets | Example GPUs |
-|---|---|---|---|
-| Gen9 | Gen9 | Skylake, Kaby Lake, Coffee Lake | HD 530, UHD 620/630, Iris 540/550 |
-| Gen12 | Gen12 / Xe-LP | Tiger Lake, DG1, Alder Lake | Iris Xe, DG1 |
-| XeHPG | Xe-HPG | DG2 / Alchemist, Meteor Lake | Arc A770/A750/A580, Arc iGPU |
-| XeHPC | Xe-HPC | Ponte Vecchio | Data Center GPU Max 1100/1550 |
-| Xe2 | Xe2-LPG / Xe2-HPG | Lunar Lake, Battlemage | Arc B580/B570 |
-
-## Intel GPU ISA Overview
+## Architecture Details
 
 ### Instruction Encoding
-- **128-bit (16 bytes)** uncompacted instructions — three-operand with region descriptors
-- **64-bit (8 bytes)** compacted instructions — reduced field encoding via compaction tables
-- **Compaction bit** at bit 29 of DWORD 0 distinguishes the two formats
+
+Intel GPU instructions are either **128-bit (16 bytes)** or **64-bit compacted (8 bytes)**. Bit 29 of DWORD 0 (`cmpt_ctrl`) distinguishes the two:
+
+```
+128-bit (uncompacted):
+┌─────────────┬─────────────┬─────────────┬─────────────┐
+│   DWORD 0   │   DWORD 1   │   DWORD 2   │   DWORD 3   │
+│ Opcode+Ctrl │  Dst+Src0   │ Src0+Src1   │ Src1/Imm32  │
+└─────────────┴─────────────┴─────────────┴─────────────┘
+  [6:0] opcode    [7:0] dst_reg  [0:0] src0_rf   [0:31] imm32
+  [11:8] exec_sz  [15:19] type   [5:6] src0_mod  [2:3] src1_mod
+  [15:13] pred    [24:31] src0   [21:28] src1     [13:17] src1_type
+  [19:16] cmod
+  [24] saturate
+  [29] compact=0
+
+64-bit (compacted):
+┌─────────────┬─────────────┐
+│   DWORD 0   │   DWORD 1   │
+│ Opcode+Ctrl │  Dst+Src0+1 │
+└─────────────┴─────────────┘
+  [29] compact=1
+```
 
 ### Register File
-- **128 GRFs** (r0–r127): 32 bytes each = 4KB per thread
-- **Flag registers**: f0.0, f0.1, f1.0, f1.1 (predication)
-- **Accumulators**: acc0, acc1 (MAC/MACH results)
-- **Architectural**: a0 (address), cr0 (control), sr0 (state), ip (instruction pointer)
+
+| Register Set | Range | Size | Description |
+|---|---|---|---|
+| GRF | r0–r127 | 32 bytes each | General register file (4KB per thread) |
+| GRF pairs | r0_64–r63_64 | 64 bits | For DF/Q operations |
+| Flag | f0.0, f0.1, f1.0, f1.1 | 16 bits each | Predication |
+| Accumulator | acc0, acc1 | 32 bits | MAC/MACH results |
+| Address | a0 | 32 bits | Indirect addressing |
+| Control | cr0 | 32 bits | Rounding mode, denorm control |
+| State | sr0 | 32 bits | Thread info (ID, etc.) |
+| IP | ip | 64 bits | Instruction pointer |
+
+### Data Types
+
+| Code | Type | Size | Description |
+|---|---|---|---|
+| :ub | unsigned byte | 1B | 8-bit unsigned integer |
+| :b | signed byte | 1B | 8-bit signed integer |
+| :uw | unsigned word | 2B | 16-bit unsigned integer |
+| :w | signed word | 2B | 16-bit signed integer |
+| :ud | unsigned dword | 4B | 32-bit unsigned integer |
+| :d | signed dword | 4B | 32-bit signed integer |
+| :uq | unsigned qword | 8B | 64-bit unsigned integer |
+| :q | signed qword | 8B | 64-bit signed integer |
+| :hf | half float | 2B | IEEE 754 FP16 |
+| :f | float | 4B | IEEE 754 FP32 |
+| :df | double float | 8B | IEEE 754 FP64 |
+| :bf | bfloat16 | 2B | Brain floating point |
 
 ### Memory Model
-- **Stateless (A64)**: 64-bit virtual address, global memory
-- **SLM (Shared Local Memory)**: per-workgroup scratchpad (like CUDA shared memory)
-- **BTI (Binding Table Index)**: surface-based memory access
-- **Scratch**: per-thread spill area
-- **URB (Unified Return Buffer)**: fixed-function pipeline interface
 
-### Key Instructions
-| Category | Instructions |
-|---|---|
-| ALU | mov, add, mul, mad, sel, cmp, and, or, xor, shl, shr, asr |
-| Math | math.inv, math.log, math.exp, math.sqrt, math.rsq, math.sin, math.cos |
-| Control | if/else/endif, while/break/cont, call/ret, goto/join, halt |
-| Memory | send, sends, sendc (load/store/atomic/fence via message descriptors) |
-| Sync | sync.bar (barrier), sync.allrd, sync.allwr, sync.fence |
-| Matrix | dpas (Dot Product Accumulate Systolic — Xe Matrix eXtension) |
+| Space | SFID | Address | Description | CUDA Equivalent |
+|---|---|---|---|---|
+| Stateless (A64) | UGM (0) | 64-bit VA | Global memory | Global memory |
+| SLM | SLM (3) | 32-bit local | Per-workgroup scratchpad | `__shared__` |
+| BTI | UGM (0) | Surface index | Binding table surfaces | Texture memory |
+| Scratch | UGM (0) | Per-thread | Register spill area | Local memory |
+| URB | URB (4) | Fixed-function | Pipeline interface | N/A |
+| Sampler | Sampler (7) | Coordinates | Texture sampling | `tex2D()` |
+
+### Opcode Map (67 instructions)
+
+See [docs/opcodes.csv](docs/opcodes.csv) for the complete reference. Key categories:
+
+| Range | Category | Examples |
+|---|---|---|
+| 0x00 | Control | NOP |
+| 0x01 | ALU | MOV |
+| 0x03–0x0A | Special | MOVI, SMOV |
+| 0x20–0x2F | Flow | JMPI, IF, ELSE, ENDIF, WHILE, BREAK, CALL, RET, HALT |
+| 0x30 | Sync | SYNC.BAR, SYNC.ALLRD, SYNC.ALLWR, SYNC.FENCE |
+| 0x31–0x34 | Memory | SEND, SENDC, SENDS, SENDSC |
+| 0x38 | Math | INV, LOG, EXP, SQRT, RSQ, SIN, COS, POW, FDIV |
+| 0x40–0x50 | Integer ALU | ADD, MUL, AVG, FRC, RND*, MAC, MACH, ADDC, SUBB, LZD, CBIT |
+| 0x51–0x5C | Advanced | BFI, BFE, BFREV, DP4A, ADD3, DPAS, MAD, LRP, CMP, MADM |
+| 0x60–0x6C | Logic/Shift | AND, OR, XOR, NOT, SHR, SHL, ASR, ROR, ROL, DIM, PLN, LINE, SEL |
+| 0x7F | Debug | ILLEGAL |
 
 ## Analysis Scripts
 
@@ -134,22 +213,117 @@ Run via **Script Manager** in the Ghidra GUI or with `-postScript` in headless m
 
 | Script | Description |
 |---|---|
-| AnalyzeGPU.java | Master runner — invokes all analysis scripts |
-| AnnotateDivergence.java | Marks structured control flow (if/while) and flag predication |
-| AnnotateShuffles.java | Identifies cross-lane operations via region descriptors |
-| AnalyzeMemoryPatterns.java | Classifies send messages by memory space (UGM/SLM/URB) |
-| AnnotateTensorOps.java | Finds and groups DPAS (XMX matrix) operations |
-| InferParamTypes.java | Infers kernel parameter types from ze_info metadata |
-| DumpUnknown.java | Lists all undecoded instructions for coverage analysis |
-| DisassembleAll.java | Force-disassembles at 8-byte boundaries |
+| **AnalyzeGPU.java** | Master runner — invokes all analysis scripts in sequence |
+| **AnnotateDivergence.java** | Marks IF/ELSE/ENDIF/WHILE/BREAK/GOTO/JOIN and flag predication |
+| **AnnotateShuffles.java** | Identifies cross-lane operations via region descriptors and SLM patterns |
+| **AnalyzeMemoryPatterns.java** | Classifies SEND by SFID: UGM (global), SLM (shared), URB, Sampler |
+| **AnnotateTensorOps.java** | Finds and groups DPAS (XMX matrix) instruction sequences into tiles |
+| **InferParamTypes.java** | Infers kernel parameter types from .ze_info metadata and usage patterns |
+| **DumpUnknown.java** | Lists all undecoded instructions with hex bytes for coverage analysis |
+| **DisassembleAll.java** | Force-disassembles all executable blocks at 8-byte boundaries |
+| **DisassembleEntry.java** | Creates functions from symbol table entries |
+| **DecompToFile.java** | Exports decompiler output to `/tmp/ghidra_decompile_intelgpu.txt` |
+| **DecompileTest.java** | Prints instruction frequency, function list, and decompiler output |
+| **PrintDisassembly.java** | Prints full disassembly listing with annotations |
+
+## Python Tools
+
+| Script | Description |
+|---|---|
+| `scripts/decode_coverage.py` | Measure % of instructions decoded vs unknown across test binaries |
+| `scripts/opcode_frequency.py` | Analyze opcode frequency distribution per target |
+| `scripts/extract_ze_kernels.py` | Extract kernel sections from ZE Binary ELFs |
+| `scripts/dump_ze_sections.py` | Dump all sections from a ZE Binary for debugging |
+| `scripts/analyze_encodings.py` | Parse iga64 disassembly to build encoding database |
+| `scripts/generate_test_corpus.py` | Generate synthetic ZE Binary test ELFs |
+| `scripts/generate_sbom.py` | CycloneDX SBOM generation |
+| `scripts/ci_test.sh` | CI test runner (Sleigh validation + Python tests + coverage) |
+
+## Test Corpus
+
+The test corpus includes **100+ binary files** compiled with `ocloc` from real OpenCL kernels:
+
+| Kernel | Description | Category |
+|---|---|---|
+| saxpy | y = a*x + y | Basic ALU |
+| matmul | Matrix multiplication (naive) | Compute-bound |
+| reduce | Tree reduction with SLM | Shared memory |
+| conv2d | 3x3 convolution | Stencil |
+| transpose | SLM-tiled matrix transpose | Memory pattern |
+| bitwise | AND/OR/XOR/SHL/SHR/popcount | Bit manipulation |
+| math_funcs | sin/cos/exp/log/sqrt/rsqrt | Math pipe |
+| atomic_hist | Atomic histogram | Atomics |
+| gemm_naive | GEMM (alpha*A*B + beta*C) | Production compute |
+| gemm_tiled | Tiled GEMM with SLM | Production compute |
+| softmax | Softmax with reduction | DNN |
+| layernorm | Layer normalization | DNN |
+| batch_norm | Batch normalization | DNN |
+| relu_forward | ReLU/GELU/Sigmoid activations | DNN |
+| fft_radix2 | Radix-2 FFT butterfly | Signal processing |
+| im2col | Image to column (convolution prep) | DNN |
+| adam_update | Adam optimizer step | DNN training |
+| embedding_lookup | Embedding table lookup | NLP |
+
+Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc (Xe-HPC), mtl (Xe-LPG), bmg (Xe2).
+
+## Comparison with Related Projects
+
+| Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/cwright7101/ghidra-cuda) | [ghidra-amdgpu](https://github.com/cwright7101/ghidra-amdgpu) |
+|---|---|---|---|
+| ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
+| Sleigh constructors | **503** | 288 | ~350 |
+| Architecture variants | **5** | 1 (sm_80) | 6 |
+| ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
+| Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |
+| Test binaries | 100+ (real ocloc) | 68 (cubins) | 82 (code objects) |
+| Matrix ops | DPAS (XMX) | Tensor Core (HMMA) | MFMA (CDNA) |
+
+## Building the Test Corpus
+
+### Docker (recommended)
+
+```bash
+docker run --rm --platform linux/amd64 \
+    -v $(pwd)/test:/workspace \
+    intel/oneapi-basekit:latest \
+    bash -c 'apt-get update -qq && apt-get install -y -qq intel-ocloc && \
+    bash /workspace/sycl/compile_all.sh /workspace/kernels'
+```
+
+### Capturing kernels from real applications
+
+Set these environment variables to dump ZE Binary ELFs from any Level Zero / OpenCL application:
+
+```bash
+# Intel compute-runtime debug dump
+export NEOReadDebugKeys=1
+export DumpZEBin=1                    # Full ZE Binary ELF files
+export DumpKernels=1                  # Kernel source + binary
+
+# IGC shader dumps
+export IGC_ShaderDumpEnable=1         # All compilation artifacts
+export IGC_DumpToCustomDir=/tmp/igc   # Output directory
+```
+
+Then run any Intel GPU workload (oneMKL, oneDNN, SYCL application, OpenCL benchmark). The dumped `.elf` files can be loaded directly into Ghidra.
 
 ## References
 
+### Intel Documentation
 - [Intel GPU ISA Reference (Xe)](https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/)
-- [Programmer's Reference Manual Volume 4: GPU](https://01.org/linuxgraphics)
-- [IGC (Intel Graphics Compiler) source](https://github.com/intel/intel-graphics-compiler)
-- [ZE Binary format spec](https://github.com/intel/intel-graphics-compiler/blob/master/documentation/visa/ZEBinary.md)
-- [Level Zero specification](https://spec.oneapi.io/level-zero/latest/)
+- [Programmer's Reference Manual — Execution Units](https://01.org/linuxgraphics)
+- [ZE Binary Format Specification](https://github.com/intel/intel-graphics-compiler/tree/master/IGC/ZEBinWriter/zebin/spec)
+- [Level Zero Specification](https://spec.oneapi.io/level-zero/latest/)
+
+### Intel Open Source
+- [Intel Graphics Compiler (IGC)](https://github.com/intel/intel-graphics-compiler) — compiler source, ZE Binary writer, vISA
+- [Intel Compute Runtime (NEO)](https://github.com/intel/compute-runtime) — OpenCL/L0 runtime, `ocloc`, built-in kernels
+- [Intel GPU Tools (iga64)](https://github.com/intel/intel-graphics-compiler) — GPU assembler/disassembler
+- [OpenCL Intercept Layer](https://github.com/intel/opencl-intercept-layer) — runtime ISA extraction
+
+### Related Projects
+- [ghidra-cuda](https://github.com/cwright7101/ghidra-cuda) — NVIDIA SASS disassembler for Ghidra
+- [ghidra-amdgpu](https://github.com/cwright7101/ghidra-amdgpu) — AMD GPU (RDNA/CDNA) disassembler for Ghidra
 
 ## License
 
