@@ -167,6 +167,7 @@ define token dword0(32)
 
 # --- Token 1: DWORD 1 (destination + src0 reg) ---
 define token dword1(32)
+    dw1_full    = (0,31)      # full word (for pattern matching don't-care)
     dst_reg     = (0,7)
     dst_rf      = (8,8)
     dst_subreg  = (9,12)
@@ -178,6 +179,7 @@ define token dword1(32)
 
 # --- Token 2: DWORD 2 (source operands) ---
 define token dword2(32)
+    dw2_full    = (0,31)      # full word (for pattern matching don't-care)
     src0_rf     = (0,0)
     src0_subreg = (1,4)
     src0_mod    = (5,6)       # 0=none, 1=abs, 2=negate, 3=abs+negate
@@ -192,6 +194,7 @@ define token dword2(32)
 
 # --- Token 3: DWORD 3 (src1 continued / src2 / immediate) ---
 define token dword3(32)
+    dw3_full    = (0,31)      # full word (for pattern matching don't-care)
     src1_subreg_hi = (0,1)    # high 2 bits of src1 subreg
     src1_mod    = (2,3)       # 0=none, 1=abs, 2=negate, 3=abs+negate
     src1_vstride = (4,7)
@@ -218,6 +221,7 @@ define token compact_dw0(32)
 ;
 
 define token compact_dw1(32)
+    c_dw1_full   = (0,31)    # full word (for pattern matching)
     c_dst_reg    = (0,7)
     c_src0_reg   = (8,15)
     c_src1_reg   = (16,23)
