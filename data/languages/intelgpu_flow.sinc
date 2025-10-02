@@ -32,7 +32,7 @@
 # ============================================================================
 
 # Relative branch target from imm32 field (signed, in instruction units)
-BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *[ram]:8 reloc; }
+BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 reloc; }
 
 # ============================================================================
 # NOP (opcode 0x00)
