@@ -39,7 +39,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # ============================================================================
 
 # Uncompacted NOP (128-bit)
-:NOP is opcode=0x00 & cmpt_ctrl=0; dw1_full; dw2_full; dw3_full
+:NOP is opcode=0x00 & cmpt_ctrl=0; dw1_full; src1_reg & dw2_full; dw3_full
 {
     # Scheduling hint — no architectural effect
 }
@@ -57,7 +57,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :JMPI Pred BrTarget is
     opcode=0x20 & cmpt_ctrl=0 & Pred;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -69,7 +69,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :BRD Pred BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & Pred;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -82,7 +82,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :IF^CondMod exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 == 0) goto BrTarget;
 }
@@ -93,7 +93,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :BRC Pred BrTarget is
     opcode=0x23 & cmpt_ctrl=0 & Pred;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -105,7 +105,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :ELSE exec_size Pred BrTarget is
     opcode=0x24 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -117,7 +117,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :ENDIF exec_size Pred is
     opcode=0x25 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     # Execution mask pop — no visible architectural effect in P-code
 }
@@ -129,7 +129,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :WHILE exec_size Pred BrTarget is
     opcode=0x26 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -141,7 +141,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :BREAK exec_size Pred BrTarget is
     opcode=0x27 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -153,7 +153,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :CONT exec_size Pred BrTarget is
     opcode=0x28 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -165,7 +165,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :HALT exec_size Pred is
     opcode=0x29 & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     return [ip];
 }
@@ -177,7 +177,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :CALLA exec_size Pred src0_reg is
     opcode=0x2A & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; src0_reg & dw2_full; dw3_full
+    src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
     call [src0_reg];
 }
@@ -189,7 +189,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :CALL exec_size Pred BrTarget is
     opcode=0x2B & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     call BrTarget;
 }
@@ -201,7 +201,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :RET exec_size Pred is
     opcode=0x2C & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     return [ip];
 }
@@ -213,7 +213,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :GOTO exec_size Pred BrTarget is
     opcode=0x2D & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -225,7 +225,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :JOIN exec_size Pred is
     opcode=0x2E & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     # Join point — execution mask management
 }
@@ -237,7 +237,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :WAIT exec_size Pred src0_reg is
     opcode=0x2F & cmpt_ctrl=0 & Pred & exec_size;
-    dw1_full; src0_reg & dw2_full; dw3_full
+    src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
     WaitReg(src0_reg);
 }
@@ -253,42 +253,42 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :IF.z exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 == 0) goto BrTarget;
 }
 
 :IF.nz exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 != 0) goto BrTarget;
 }
 
 :IF.g exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=3 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 s> 0) goto BrTarget;
 }
 
 :IF.ge exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=4 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 s>= 0) goto BrTarget;
 }
 
 :IF.l exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=5 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 s< 0) goto BrTarget;
 }
 
 :IF.le exec_size Pred BrTarget is
     opcode=0x22 & cmpt_ctrl=0 & cond_mod=6 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 s<= 0) goto BrTarget;
 }
@@ -299,35 +299,35 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 
 :BRD "(f0.0)" BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=1 & pred_inv=0;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 != 0) goto BrTarget;
 }
 
 :BRD "(!f0.0)" BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=1 & pred_inv=1;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_0 == 0) goto BrTarget;
 }
 
 :BRD "(f0.1)" BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=2 & pred_inv=0;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f0_1 != 0) goto BrTarget;
 }
 
 :BRD "(f1.0)" BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=3 & pred_inv=0;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f1_0 != 0) goto BrTarget;
 }
 
 :BRD "(f1.1)" BrTarget is
     opcode=0x21 & cmpt_ctrl=0 & pred_ctrl=4 & pred_inv=0;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     if (f1_1 != 0) goto BrTarget;
 }
@@ -335,14 +335,14 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # Predicated WHILE variants
 :WHILE.z exec_size Pred BrTarget is
     opcode=0x26 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
 
 :WHILE.nz exec_size Pred BrTarget is
     opcode=0x26 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -350,14 +350,14 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # Predicated BREAK variants
 :BREAK.z exec_size Pred BrTarget is
     opcode=0x27 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
 
 :BREAK.nz exec_size Pred BrTarget is
     opcode=0x27 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -365,14 +365,14 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # Predicated CONT variants
 :CONT.z exec_size Pred BrTarget is
     opcode=0x28 & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
 
 :CONT.nz exec_size Pred BrTarget is
     opcode=0x28 & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
@@ -380,14 +380,14 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # Predicated GOTO variants
 :GOTO.z exec_size Pred BrTarget is
     opcode=0x2D & cmpt_ctrl=0 & cond_mod=1 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }
 
 :GOTO.nz exec_size Pred BrTarget is
     opcode=0x2D & cmpt_ctrl=0 & cond_mod=2 & Pred & exec_size;
-    dw1_full; dw2_full; BrTarget & dw3_full
+    dw1_full; src1_reg & dw2_full; BrTarget & dw3_full
 {
     goto BrTarget;
 }

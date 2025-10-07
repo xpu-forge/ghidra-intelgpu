@@ -312,16 +312,11 @@ CondMod: ".un"  is cond_mod=9                      { }
 Sat: ""         is saturate=0                      { }
 Sat: ".sat"     is saturate=1                      { }
 
-# Source modifier (negate/abs)
-Src0Mod: src0_reg                 is src0_mod=0 & src0_reg         { export src0_reg; }
-Src0Mod: "|"^src0_reg^"|"         is src0_mod=1 & src0_reg         { local tmp = abs(src0_reg); export tmp; }
-Src0Mod: "-"^src0_reg             is src0_mod=2 & src0_reg         { local tmp = -src0_reg; export tmp; }
-Src0Mod: "-|"^src0_reg^"|"        is src0_mod=3 & src0_reg         { local tmp = -abs(src0_reg); export tmp; }
-
-Src1Mod: src1_reg                 is src1_mod=0 & src1_reg         { export src1_reg; }
-Src1Mod: "|"^src1_reg^"|"         is src1_mod=1 & src1_reg         { local tmp = abs(src1_reg); export tmp; }
-Src1Mod: "-"^src1_reg             is src1_mod=2 & src1_reg         { local tmp = -src1_reg; export tmp; }
-Src1Mod: "-|"^src1_reg^"|"        is src1_mod=3 & src1_reg         { local tmp = -abs(src1_reg); export tmp; }
+# Source operands
+# Note: src0_reg is in dword1 (token 1), src0_mod is in dword2 (token 2),
+# src1_reg is in dword2 (token 2), src1_mod is in dword3 (token 3).
+# Sleigh subtables cannot span multiple tokens, so we reference src registers
+# directly in parent constructors rather than through subtables.
 
 # ============================================================================
 # Data Type Suffix Display

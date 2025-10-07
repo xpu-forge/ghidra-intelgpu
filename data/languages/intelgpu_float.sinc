@@ -29,35 +29,35 @@
 # ============================================================================
 
 # --- MOV.f (float32) ---
-:MOV.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- MOV.hf (float16) ---
-:MOV.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- MOV.df (float64) ---
-:MOV.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- MOV.bf (bfloat16) ---
-:MOV.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # ============================================================================
@@ -65,39 +65,39 @@
 # ============================================================================
 
 # --- FRC.f ---
-:FRC.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:FRC.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x43 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local whole:4 = trunc(Src0Mod);
-    dst_reg = Src0Mod f- int2float(whole);
+    local whole:4 = trunc(src0_reg);
+    dst_reg = src0_reg f- int2float(whole);
 }
 
 # --- FRC.hf ---
-:FRC.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:FRC.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x43 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local whole:4 = trunc(Src0Mod);
-    dst_reg = Src0Mod f- int2float(whole);
+    local whole:4 = trunc(src0_reg);
+    dst_reg = src0_reg f- int2float(whole);
 }
 
 # --- FRC.df ---
-:FRC.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:FRC.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x43 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local whole:4 = trunc(Src0Mod);
-    dst_reg = Src0Mod f- int2float(whole);
+    local whole:4 = trunc(src0_reg);
+    dst_reg = src0_reg f- int2float(whole);
 }
 
 # --- FRC.bf ---
-:FRC.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:FRC.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x43 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local whole:4 = trunc(Src0Mod);
-    dst_reg = Src0Mod f- int2float(whole);
+    local whole:4 = trunc(src0_reg);
+    dst_reg = src0_reg f- int2float(whole);
 }
 
 # ============================================================================
@@ -105,35 +105,35 @@
 # ============================================================================
 
 # --- RNDU.f ---
-:RNDU.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDU.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x44 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = ceil(Src0Mod);
+    dst_reg = ceil(src0_reg);
 }
 
 # --- RNDU.hf ---
-:RNDU.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDU.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x44 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = ceil(Src0Mod);
+    dst_reg = ceil(src0_reg);
 }
 
 # --- RNDU.df ---
-:RNDU.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDU.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x44 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = ceil(Src0Mod);
+    dst_reg = ceil(src0_reg);
 }
 
 # --- RNDU.bf ---
-:RNDU.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDU.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x44 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = ceil(Src0Mod);
+    dst_reg = ceil(src0_reg);
 }
 
 # ============================================================================
@@ -141,35 +141,35 @@
 # ============================================================================
 
 # --- RNDD.f ---
-:RNDD.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDD.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x45 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = floor(Src0Mod);
+    dst_reg = floor(src0_reg);
 }
 
 # --- RNDD.hf ---
-:RNDD.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDD.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x45 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = floor(Src0Mod);
+    dst_reg = floor(src0_reg);
 }
 
 # --- RNDD.df ---
-:RNDD.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDD.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x45 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = floor(Src0Mod);
+    dst_reg = floor(src0_reg);
 }
 
 # --- RNDD.bf ---
-:RNDD.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDD.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x45 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = floor(Src0Mod);
+    dst_reg = floor(src0_reg);
 }
 
 # ============================================================================
@@ -177,35 +177,35 @@
 # ============================================================================
 
 # --- RNDE.f ---
-:RNDE.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDE.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x46 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = round(Src0Mod);
+    dst_reg = round(src0_reg);
 }
 
 # --- RNDE.hf ---
-:RNDE.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDE.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x46 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = round(Src0Mod);
+    dst_reg = round(src0_reg);
 }
 
 # --- RNDE.df ---
-:RNDE.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDE.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x46 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = round(Src0Mod);
+    dst_reg = round(src0_reg);
 }
 
 # --- RNDE.bf ---
-:RNDE.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDE.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x46 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = round(Src0Mod);
+    dst_reg = round(src0_reg);
 }
 
 # ============================================================================
@@ -213,35 +213,35 @@
 # ============================================================================
 
 # --- RNDZ.f ---
-:RNDZ.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDZ.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x47 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # --- RNDZ.hf ---
-:RNDZ.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDZ.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x47 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # --- RNDZ.df ---
-:RNDZ.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDZ.df^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x47 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # --- RNDZ.bf ---
-:RNDZ.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:RNDZ.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x47 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # ############################################################################
@@ -256,67 +256,67 @@
 # ============================================================================
 
 # --- ADD.f register ---
-:ADD.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:ADD.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f+ Src1Mod;
+    dst_reg = src0_reg f+ src1_reg;
 }
 
 # --- ADD.f immediate ---
-:ADD.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:ADD.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f+ Imm32Val;
+    dst_reg = src0_reg f+ Imm32Val;
 }
 
 # --- ADD.hf register ---
-:ADD.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:ADD.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f+ Src1Mod;
+    dst_reg = src0_reg f+ src1_reg;
 }
 
 # --- ADD.hf immediate ---
-:ADD.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:ADD.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f+ Imm32Val;
+    dst_reg = src0_reg f+ Imm32Val;
 }
 
 # --- ADD.df register ---
-:ADD.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:ADD.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f+ Src1Mod;
+    dst_reg = src0_reg f+ src1_reg;
 }
 
 # --- ADD.df immediate ---
-:ADD.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:ADD.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f+ Imm32Val;
+    dst_reg = src0_reg f+ Imm32Val;
 }
 
 # --- ADD.bf register ---
-:ADD.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:ADD.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f+ Src1Mod;
+    dst_reg = src0_reg f+ src1_reg;
 }
 
 # --- ADD.bf immediate ---
-:ADD.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:ADD.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f+ Imm32Val;
+    dst_reg = src0_reg f+ Imm32Val;
 }
 
 # ============================================================================
@@ -324,67 +324,67 @@
 # ============================================================================
 
 # --- MUL.f register ---
-:MUL.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MUL.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f* Src1Mod;
+    dst_reg = src0_reg f* src1_reg;
 }
 
 # --- MUL.f immediate ---
-:MUL.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MUL.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f* Imm32Val;
+    dst_reg = src0_reg f* Imm32Val;
 }
 
 # --- MUL.hf register ---
-:MUL.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MUL.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f* Src1Mod;
+    dst_reg = src0_reg f* src1_reg;
 }
 
 # --- MUL.hf immediate ---
-:MUL.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MUL.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f* Imm32Val;
+    dst_reg = src0_reg f* Imm32Val;
 }
 
 # --- MUL.df register ---
-:MUL.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MUL.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f* Src1Mod;
+    dst_reg = src0_reg f* src1_reg;
 }
 
 # --- MUL.df immediate ---
-:MUL.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MUL.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f* Imm32Val;
+    dst_reg = src0_reg f* Imm32Val;
 }
 
 # --- MUL.bf register ---
-:MUL.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MUL.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f* Src1Mod;
+    dst_reg = src0_reg f* src1_reg;
 }
 
 # --- MUL.bf immediate ---
-:MUL.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MUL.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod f* Imm32Val;
+    dst_reg = src0_reg f* Imm32Val;
 }
 
 # ============================================================================
@@ -392,75 +392,75 @@
 # ============================================================================
 
 # --- AVG.f register ---
-:AVG.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:AVG.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Src1Mod) f/ two;
+    dst_reg = (src0_reg f+ src1_reg) f/ two;
 }
 
 # --- AVG.f immediate ---
-:AVG.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:AVG.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Imm32Val) f/ two;
+    dst_reg = (src0_reg f+ Imm32Val) f/ two;
 }
 
 # --- AVG.hf register ---
-:AVG.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:AVG.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Src1Mod) f/ two;
+    dst_reg = (src0_reg f+ src1_reg) f/ two;
 }
 
 # --- AVG.hf immediate ---
-:AVG.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:AVG.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Imm32Val) f/ two;
+    dst_reg = (src0_reg f+ Imm32Val) f/ two;
 }
 
 # --- AVG.df register ---
-:AVG.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:AVG.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Src1Mod) f/ two;
+    dst_reg = (src0_reg f+ src1_reg) f/ two;
 }
 
 # --- AVG.df immediate ---
-:AVG.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:AVG.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Imm32Val) f/ two;
+    dst_reg = (src0_reg f+ Imm32Val) f/ two;
 }
 
 # --- AVG.bf register ---
-:AVG.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:AVG.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Src1Mod) f/ two;
+    dst_reg = (src0_reg f+ src1_reg) f/ two;
 }
 
 # --- AVG.bf immediate ---
-:AVG.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:AVG.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x42 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
     local two:4 = int2float(2:4);
-    dst_reg = (Src0Mod f+ Imm32Val) f/ two;
+    dst_reg = (src0_reg f+ Imm32Val) f/ two;
 }
 
 # ============================================================================
@@ -468,67 +468,67 @@
 # ============================================================================
 
 # --- MAC.f register ---
-:MAC.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAC.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ int2float(acc0);
+    dst_reg = (src0_reg f* src1_reg) f+ int2float(acc0);
 }
 
 # --- MAC.f immediate ---
-:MAC.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAC.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ int2float(acc0);
+    dst_reg = (src0_reg f* Imm32Val) f+ int2float(acc0);
 }
 
 # --- MAC.hf register ---
-:MAC.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAC.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ int2float(acc0);
+    dst_reg = (src0_reg f* src1_reg) f+ int2float(acc0);
 }
 
 # --- MAC.hf immediate ---
-:MAC.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAC.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ int2float(acc0);
+    dst_reg = (src0_reg f* Imm32Val) f+ int2float(acc0);
 }
 
 # --- MAC.df register ---
-:MAC.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAC.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ int2float(acc0);
+    dst_reg = (src0_reg f* src1_reg) f+ int2float(acc0);
 }
 
 # --- MAC.df immediate ---
-:MAC.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAC.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ int2float(acc0);
+    dst_reg = (src0_reg f* Imm32Val) f+ int2float(acc0);
 }
 
 # --- MAC.bf register ---
-:MAC.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAC.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ int2float(acc0);
+    dst_reg = (src0_reg f* src1_reg) f+ int2float(acc0);
 }
 
 # --- MAC.bf immediate ---
-:MAC.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAC.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ int2float(acc0);
+    dst_reg = (src0_reg f* Imm32Val) f+ int2float(acc0);
 }
 
 # ============================================================================
@@ -536,67 +536,67 @@
 # ============================================================================
 
 # --- SEL.f register ---
-:SEL.f^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SEL.f^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.f immediate ---
-:SEL.f^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:SEL.f^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.hf register ---
-:SEL.hf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SEL.hf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.hf immediate ---
-:SEL.hf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:SEL.hf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.df register ---
-:SEL.df^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SEL.df^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.df immediate ---
-:SEL.df^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:SEL.df^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.bf register ---
-:SEL.bf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SEL.bf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # --- SEL.bf immediate ---
-:SEL.bf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:SEL.bf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # ============================================================================
@@ -604,74 +604,74 @@
 # ============================================================================
 
 # --- CMP.f register ---
-:CMP.f^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMP.f^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(Src0Mod f== Src1Mod);
+    local result:4 = zext(src0_reg f== src1_reg);
     dst_reg = result;
 }
 
 # --- CMP.f immediate ---
-:CMP.f^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMP.f^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(Src0Mod f== Imm32Val);
+    local result:4 = zext(src0_reg f== Imm32Val);
     dst_reg = result;
 }
 
 # --- CMP.hf register ---
-:CMP.hf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMP.hf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(Src0Mod f== Src1Mod);
+    local result:4 = zext(src0_reg f== src1_reg);
     dst_reg = result;
 }
 
 # --- CMP.hf immediate ---
-:CMP.hf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMP.hf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(Src0Mod f== Imm32Val);
+    local result:4 = zext(src0_reg f== Imm32Val);
     dst_reg = result;
 }
 
 # --- CMP.df register ---
-:CMP.df^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMP.df^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(Src0Mod f== Src1Mod);
+    local result:4 = zext(src0_reg f== src1_reg);
     dst_reg = result;
 }
 
 # --- CMP.df immediate ---
-:CMP.df^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMP.df^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(Src0Mod f== Imm32Val);
+    local result:4 = zext(src0_reg f== Imm32Val);
     dst_reg = result;
 }
 
 # --- CMP.bf register ---
-:CMP.bf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMP.bf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(Src0Mod f== Src1Mod);
+    local result:4 = zext(src0_reg f== src1_reg);
     dst_reg = result;
 }
 
 # --- CMP.bf immediate ---
-:CMP.bf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMP.bf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(Src0Mod f== Imm32Val);
+    local result:4 = zext(src0_reg f== Imm32Val);
     dst_reg = result;
 }
 
@@ -680,74 +680,74 @@
 # ============================================================================
 
 # --- CMPN.f register ---
-:CMPN.f^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMPN.f^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Src1Mod));
+    local result:4 = zext(nan(src0_reg) | nan(src1_reg));
     dst_reg = result;
 }
 
 # --- CMPN.f immediate ---
-:CMPN.f^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMPN.f^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Imm32Val));
+    local result:4 = zext(nan(src0_reg) | nan(Imm32Val));
     dst_reg = result;
 }
 
 # --- CMPN.hf register ---
-:CMPN.hf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMPN.hf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Src1Mod));
+    local result:4 = zext(nan(src0_reg) | nan(src1_reg));
     dst_reg = result;
 }
 
 # --- CMPN.hf immediate ---
-:CMPN.hf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMPN.hf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Imm32Val));
+    local result:4 = zext(nan(src0_reg) | nan(Imm32Val));
     dst_reg = result;
 }
 
 # --- CMPN.df register ---
-:CMPN.df^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMPN.df^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Src1Mod));
+    local result:4 = zext(nan(src0_reg) | nan(src1_reg));
     dst_reg = result;
 }
 
 # --- CMPN.df immediate ---
-:CMPN.df^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMPN.df^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Imm32Val));
+    local result:4 = zext(nan(src0_reg) | nan(Imm32Val));
     dst_reg = result;
 }
 
 # --- CMPN.bf register ---
-:CMPN.bf^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:CMPN.bf^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Src1Mod));
+    local result:4 = zext(nan(src0_reg) | nan(src1_reg));
     dst_reg = result;
 }
 
 # --- CMPN.bf immediate ---
-:CMPN.bf^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:CMPN.bf^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x5B & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local result:4 = zext(nan(Src0Mod) | nan(Imm32Val));
+    local result:4 = zext(nan(src0_reg) | nan(Imm32Val));
     dst_reg = result;
 }
 
@@ -756,67 +756,67 @@
 # ============================================================================
 
 # --- MAD.f register ---
-:MAD.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAD.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- MAD.f immediate ---
-:MAD.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAD.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- MAD.hf register ---
-:MAD.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAD.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- MAD.hf immediate ---
-:MAD.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAD.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- MAD.df register ---
-:MAD.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAD.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- MAD.df immediate ---
-:MAD.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAD.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- MAD.bf register ---
-:MAD.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MAD.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- MAD.bf immediate ---
-:MAD.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:MAD.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x58 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # ============================================================================
@@ -825,67 +825,67 @@
 # ============================================================================
 
 # --- LRP.f register ---
-:LRP.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LRP.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- LRP.f immediate ---
-:LRP.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LRP.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- LRP.hf register ---
-:LRP.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LRP.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- LRP.hf immediate ---
-:LRP.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LRP.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- LRP.df register ---
-:LRP.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LRP.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- LRP.df immediate ---
-:LRP.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LRP.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # --- LRP.bf register ---
-:LRP.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LRP.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = (Src0Mod f* Src1Mod) f+ dst_reg;
+    dst_reg = (src0_reg f* src1_reg) f+ dst_reg;
 }
 
 # --- LRP.bf immediate ---
-:LRP.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LRP.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x59 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = (Src0Mod f* Imm32Val) f+ dst_reg;
+    dst_reg = (src0_reg f* Imm32Val) f+ dst_reg;
 }
 
 # ============================================================================
@@ -893,11 +893,11 @@
 # ============================================================================
 
 # --- DIM.f register ---
-:DIM.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -909,11 +909,11 @@
 }
 
 # --- DIM.f immediate ---
-:DIM.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:DIM.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local diff:4 = Src0Mod f- Imm32Val;
+    local diff:4 = src0_reg f- Imm32Val;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -925,11 +925,11 @@
 }
 
 # --- DIM.hf register ---
-:DIM.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -941,11 +941,11 @@
 }
 
 # --- DIM.hf immediate ---
-:DIM.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:DIM.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local diff:4 = Src0Mod f- Imm32Val;
+    local diff:4 = src0_reg f- Imm32Val;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -957,11 +957,11 @@
 }
 
 # --- DIM.df register ---
-:DIM.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -973,11 +973,11 @@
 }
 
 # --- DIM.df immediate ---
-:DIM.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:DIM.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local diff:4 = Src0Mod f- Imm32Val;
+    local diff:4 = src0_reg f- Imm32Val;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -989,11 +989,11 @@
 }
 
 # --- DIM.bf register ---
-:DIM.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -1005,11 +1005,11 @@
 }
 
 # --- DIM.bf immediate ---
-:DIM.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:DIM.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x69 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    local diff:4 = Src0Mod f- Imm32Val;
+    local diff:4 = src0_reg f- Imm32Val;
     local zero:4 = int2float(0:4);
     local cmp:1 = (diff f> zero);
     if (cmp) goto <pos>;
@@ -1033,35 +1033,35 @@
 # ============================================================================
 
 # --- PLN.f ---
-:PLN.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # --- PLN.hf ---
-:PLN.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # --- PLN.df ---
-:PLN.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # --- PLN.bf ---
-:PLN.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # ============================================================================
@@ -1070,35 +1070,35 @@
 # ============================================================================
 
 # --- LINE.f ---
-:LINE.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # --- LINE.hf ---
-:LINE.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # --- LINE.df ---
-:LINE.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # --- LINE.bf ---
-:LINE.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # ============================================================================
@@ -1106,35 +1106,35 @@
 # ============================================================================
 
 # --- PLN.f immediate ---
-:PLN.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:PLN.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Imm32Val);
+    dst_reg = PlaneEq(src0_reg, Imm32Val);
 }
 
 # --- PLN.hf immediate ---
-:PLN.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:PLN.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Imm32Val);
+    dst_reg = PlaneEq(src0_reg, Imm32Val);
 }
 
 # --- PLN.df immediate ---
-:PLN.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:PLN.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Imm32Val);
+    dst_reg = PlaneEq(src0_reg, Imm32Val);
 }
 
 # --- PLN.bf immediate ---
-:PLN.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:PLN.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6A & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Imm32Val);
+    dst_reg = PlaneEq(src0_reg, Imm32Val);
 }
 
 # ============================================================================
@@ -1142,35 +1142,35 @@
 # ============================================================================
 
 # --- LINE.f immediate ---
-:LINE.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LINE.f^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Imm32Val);
+    dst_reg = LineEq(src0_reg, Imm32Val);
 }
 
 # --- LINE.hf immediate ---
-:LINE.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LINE.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Imm32Val);
+    dst_reg = LineEq(src0_reg, Imm32Val);
 }
 
 # --- LINE.df immediate ---
-:LINE.df^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LINE.df^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Imm32Val);
+    dst_reg = LineEq(src0_reg, Imm32Val);
 }
 
 # --- LINE.bf immediate ---
-:LINE.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Imm32Val is
+:LINE.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
     opcode=0x6B & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Imm32Val & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Imm32Val);
+    dst_reg = LineEq(src0_reg, Imm32Val);
 }
 
 # ############################################################################

@@ -51,7 +51,7 @@
 # --- SEND — generic send (opcode 0x31) ---
 :SEND exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
@@ -59,26 +59,26 @@
 # --- SENDC — send conditional / EOT (opcode 0x32) ---
 :SENDC exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
 
 # --- SENDS — split send / dual-source (opcode 0x33) ---
 # Two source registers: src0 = address, src1 = data payload
-:SENDS exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDS exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
 # --- SENDSC — split send conditional (opcode 0x34) ---
-:SENDSC exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDSC exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
 # ============================================================================
@@ -99,7 +99,7 @@
 # --- SYNC.NOP (scheduling fence) ---
 :SYNC.NOP exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x0 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     # Scheduling fence — no architectural effect
 }
@@ -107,7 +107,7 @@
 # --- SYNC.ALLRD (wait for all reads) ---
 :SYNC.ALLRD exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x1 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -115,7 +115,7 @@
 # --- SYNC.ALLWR (wait for all writes) ---
 :SYNC.ALLWR exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x2 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -123,7 +123,7 @@
 # --- SYNC.ALLRDWR (wait for all reads and writes) ---
 :SYNC.ALLRDWR exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x3 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -131,7 +131,7 @@
 # --- SYNC.BAR (workgroup barrier) ---
 :SYNC.BAR exec_size Pred dst_reg, src0_reg is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xE & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; dw2_full; dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncBarrier();
 }
@@ -139,7 +139,7 @@
 # --- SYNC.HOST (host synchronization) ---
 :SYNC.HOST exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xF & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -171,7 +171,7 @@
 # SEND with :ud response (most common — untyped global memory)
 :SEND.ud exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
@@ -179,7 +179,7 @@
 # SEND with :d response
 :SEND.d exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=5 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
@@ -187,7 +187,7 @@
 # SEND with :f response (sampler, typed surfaces)
 :SEND.f exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
@@ -195,7 +195,7 @@
 # SEND with :hf response (half-float surfaces)
 :SEND.hf exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=8 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
@@ -203,61 +203,61 @@
 # SEND with :uq response (64-bit address responses)
 :SEND.uq exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=6 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=6 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
 
 # SENDS typed variants
-:SENDS.ud exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDS.ud exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
-:SENDS.d exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDS.d exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=5 & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
-:SENDS.f exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDS.f exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
 # SENDC typed variants (EOT)
 :SENDC.ud exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
 
 :SENDC.f exec_size Pred dst_reg, src0_reg, imm32 is
     opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
     dst_reg = SendMsg(src0_reg, imm32:4);
 }
 
 # SENDSC typed variants
-:SENDSC.ud exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDSC.ud exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
-:SENDSC.f exec_size Pred dst_reg, src0_reg, Src1Mod, imm32 is
+:SENDSC.f exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
     opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; Src1Mod & dw2_full; imm32 & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
 {
-    dst_reg = SendMsg(src0_reg, Src1Mod, imm32:4);
+    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
 }
 
 # ============================================================================
@@ -267,7 +267,7 @@
 # --- SYNC.FLUSH (flush caches) ---
 :SYNC.FLUSH exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x4 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -275,7 +275,7 @@
 # --- SYNC.STORE (sync stores only) ---
 :SYNC.STORE exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x5 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -283,7 +283,7 @@
 # --- SYNC.LOAD (sync loads only) ---
 :SYNC.LOAD exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x6 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -291,7 +291,7 @@
 # --- SYNC.PIPE (pipeline sync) ---
 :SYNC.PIPE exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0x7 & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -299,7 +299,7 @@
 # --- SYNC.BAR with no operands (simplified barrier) ---
 :SYNC.BAR exec_size is
     opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xE & exec_size;
-    dw1_full; dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncBarrier();
 }

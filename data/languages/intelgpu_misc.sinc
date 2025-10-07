@@ -27,35 +27,35 @@
 # ============================================================================
 
 # SMOV (untyped)
-:SMOV^CondMod exec_size Pred dst_reg, Src0Mod is
+:SMOV^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x0A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # SMOV.f (dst_type=9, float destination)
-:SMOV.f^CondMod exec_size Pred dst_reg, Src0Mod is
+:SMOV.f^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x0A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = int2float(Src0Mod);
+    dst_reg = int2float(src0_reg);
 }
 
 # SMOV.d (dst_type=5, signed int destination)
-:SMOV.d^CondMod exec_size Pred dst_reg, Src0Mod is
+:SMOV.d^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x0A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=5 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # SMOV.ud (dst_type=4, unsigned int destination)
-:SMOV.ud^CondMod exec_size Pred dst_reg, Src0Mod is
+:SMOV.ud^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x0A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=4 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 
@@ -64,19 +64,19 @@
 # ============================================================================
 
 # MOVI (untyped)
-:MOVI^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOVI^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x03 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = RegionRead(Src0Mod);
+    dst_reg = RegionRead(src0_reg);
 }
 
 # MOVI.f (dst_type=9, float)
-:MOVI.f^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOVI.f^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x03 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = RegionRead(Src0Mod);
+    dst_reg = RegionRead(src0_reg);
 }
 
 
@@ -86,35 +86,35 @@
 # ============================================================================
 
 # PLN (untyped)
-:PLN^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # PLN.f (dst_type=9, float)
-:PLN.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # PLN.hf (dst_type=8, half-float)
-:PLN.hf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 # PLN.df (dst_type=10, double-float)
-:PLN.df^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:PLN.df^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6A & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = PlaneEq(Src0Mod, Src1Mod);
+    dst_reg = PlaneEq(src0_reg, src1_reg);
 }
 
 
@@ -124,35 +124,35 @@
 # ============================================================================
 
 # LINE (untyped)
-:LINE^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # LINE.f (dst_type=9, float)
-:LINE.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # LINE.hf (dst_type=8, half-float)
-:LINE.hf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 # LINE.df (dst_type=10, double-float)
-:LINE.df^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:LINE.df^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x6B & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = LineEq(Src0Mod, Src1Mod);
+    dst_reg = LineEq(src0_reg, src1_reg);
 }
 
 
@@ -162,11 +162,11 @@
 # ============================================================================
 
 # DIM.f (dst_type=9, float)
-:DIM.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = 0;
     local gt = (diff f> int2float(zero));
     if (gt) goto <pos>;
@@ -178,11 +178,11 @@
 }
 
 # DIM.hf (dst_type=8, half-float)
-:DIM.hf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod f- Src1Mod;
+    local diff:4 = src0_reg f- src1_reg;
     local zero:4 = 0;
     local gt = (diff f> int2float(zero));
     if (gt) goto <pos>;
@@ -194,11 +194,11 @@
 }
 
 # DIM.d (dst_type=5, signed int)
-:DIM.d^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.d^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=5 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod - Src1Mod;
+    local diff:4 = src0_reg - src1_reg;
     if (diff s> 0) goto <pos>;
     dst_reg = 0;
     goto <done>;
@@ -208,12 +208,12 @@
 }
 
 # DIM.ud (dst_type=4, unsigned int)
-:DIM.ud^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DIM.ud^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x69 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=4 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    local diff:4 = Src0Mod - Src1Mod;
-    if (Src0Mod > Src1Mod) goto <pos>;
+    local diff:4 = src0_reg - src1_reg;
+    if (src0_reg > src1_reg) goto <pos>;
     dst_reg = 0;
     goto <done>;
     <pos>
@@ -226,7 +226,7 @@
 # 6. ILLEGAL -- Illegal Instruction (opcode 0x7F)
 # ============================================================================
 
-:ILLEGAL is opcode=0x7F & cmpt_ctrl=0; dw1_full; dw2_full; dw3_full { }
+:ILLEGAL is opcode=0x7F & cmpt_ctrl=0; dw1_full; src1_reg & dw2_full; dw3_full { }
 
 
 # ============================================================================
@@ -234,16 +234,16 @@
 # ============================================================================
 
 # NOP.A (dep_ctrl=1): dependency control channel A
-:NOP.A is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=1; dw1_full; dw2_full; dw3_full { }
+:NOP.A is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=1; dw1_full; src1_reg & dw2_full; dw3_full { }
 
 # NOP.B (dep_ctrl=2): dependency control channel B
-:NOP.B is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=2; dw1_full; dw2_full; dw3_full { }
+:NOP.B is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=2; dw1_full; src1_reg & dw2_full; dw3_full { }
 
 # NOP.AB (dep_ctrl=3): dependency control channels A+B
-:NOP.AB is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=3; dw1_full; dw2_full; dw3_full { }
+:NOP.AB is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=3; dw1_full; src1_reg & dw2_full; dw3_full { }
 
 # NOP.SYNC (dep_ctrl=7): pipeline synchronization NOP
-:NOP.SYNC is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=7; dw1_full; dw2_full; dw3_full { }
+:NOP.SYNC is opcode=0x00 & cmpt_ctrl=0 & dep_ctrl=7; dw1_full; src1_reg & dw2_full; dw3_full { }
 
 
 # ============================================================================
@@ -252,35 +252,35 @@
 # ============================================================================
 
 # DP4A.d (dst_type=5, signed int)
-:DP4A.d^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DP4A.d^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=5 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Dp4a(Src0Mod, Src1Mod);
+    dst_reg = Dp4a(src0_reg, src1_reg);
 }
 
 # DP4A.ud (dst_type=4, unsigned int)
-:DP4A.ud^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DP4A.ud^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=4 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Dp4a(Src0Mod, Src1Mod);
+    dst_reg = Dp4a(src0_reg, src1_reg);
 }
 
 # DP4A.f (dst_type=9, float)
-:DP4A.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DP4A.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Dp4a(Src0Mod, Src1Mod);
+    dst_reg = Dp4a(src0_reg, src1_reg);
 }
 
 # DP4A.hf (dst_type=8, half-float)
-:DP4A.hf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DP4A.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Dp4a(Src0Mod, Src1Mod);
+    dst_reg = Dp4a(src0_reg, src1_reg);
 }
 
 
@@ -290,19 +290,19 @@
 # ============================================================================
 
 # MADM.f (dst_type=9, float)
-:MADM.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MADM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5C & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod, acc0);
+    dst_reg = MathOp(src0_reg, src1_reg, acc0);
 }
 
 # MADM.df (dst_type=10, double-float)
-:MADM.df^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MADM.df^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x5C & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod, acc0);
+    dst_reg = MathOp(src0_reg, src1_reg, acc0);
 }
 
 
@@ -313,69 +313,69 @@
 
 # --- MATH.FDIV (cond_mod=0x8): float divide ---
 
-:MATH.FDIV^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.FDIV^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x8 & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f/ Src1Mod;
+    dst_reg = src0_reg f/ src1_reg;
 }
 
-:MATH.FDIV.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.FDIV.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x8 & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod f/ Src1Mod;
+    dst_reg = src0_reg f/ src1_reg;
 }
 
 # --- MATH.INVM (cond_mod=0xB): IEEE 754 inverse macro ---
 
-:MATH.INVM^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.INVM^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xB & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
-:MATH.INVM.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.INVM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xB & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
 # --- MATH.RSQRTM (cond_mod=0xC): IEEE 754 reciprocal square root macro ---
 
-:MATH.RSQRTM^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.RSQRTM^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xC & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
-:MATH.RSQRTM.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.RSQRTM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xC & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
 # --- MATH.SINCOS (cond_mod=0xD): combined sin+cos ---
 #     Writes sin to dst, cos to acc0
 
-:MATH.SINCOS^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.SINCOS^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xD & Pred & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
-    acc0 = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
+    acc0 = MathOp(src0_reg, src1_reg);
 }
 
-:MATH.SINCOS.f^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:MATH.SINCOS.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xD & Pred & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
-    acc0 = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
+    acc0 = MathOp(src0_reg, src1_reg);
 }
 
 
@@ -385,51 +385,51 @@
 # ============================================================================
 
 # DPAS.hf (dst_type=8, half-float)
-:DPAS.hf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 # DPAS.bf (dst_type=12, bfloat16)
-:DPAS.bf^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.bf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 # DPAS.ub (dst_type=0, uint8)
-:DPAS.ub^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.ub^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=0 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=0 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 # DPAS.b (dst_type=1, int8)
-:DPAS.b^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.b^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=1 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=1 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 # DPAS.u4 (dst_type=2, uint4 mapped to :uw)
-:DPAS.u4^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.u4^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=2 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=2 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 # DPAS.s4 (dst_type=3, int4 mapped to :w)
-:DPAS.s4^Sat exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPAS.s4^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & dst_type=3 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=3 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(Src0Mod, Src1Mod);
+    dst_reg = DpasOp(src0_reg, src1_reg);
 }
 
 
@@ -438,25 +438,25 @@
 # ============================================================================
 
 # SYNC.FLUSH (cond_mod=4): flush caches
-:SYNC.FLUSH is opcode=0x30 & cmpt_ctrl=0 & cond_mod=4; dw1_full; dw2_full; dw3_full
+:SYNC.FLUSH is opcode=0x30 & cmpt_ctrl=0 & cond_mod=4; dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
 
 # SYNC.STORE (cond_mod=5): sync stores
-:SYNC.STORE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=5; dw1_full; dw2_full; dw3_full
+:SYNC.STORE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=5; dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
 
 # SYNC.LOAD (cond_mod=6): sync loads
-:SYNC.LOAD is opcode=0x30 & cmpt_ctrl=0 & cond_mod=6; dw1_full; dw2_full; dw3_full
+:SYNC.LOAD is opcode=0x30 & cmpt_ctrl=0 & cond_mod=6; dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
 
 # SYNC.PIPE (cond_mod=7): pipeline sync
-:SYNC.PIPE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=7; dw1_full; dw2_full; dw3_full
+:SYNC.PIPE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=7; dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
 }
@@ -468,67 +468,67 @@
 # ============================================================================
 
 # MOV.f.d -- float from signed int (dst_type=9, src0_type=5)
-:MOV.f.d^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.f.d^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & src0_type=5 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=5 & dw2_full; dw3_full
 {
-    dst_reg = int2float(Src0Mod);
+    dst_reg = int2float(src0_reg);
 }
 
 # MOV.d.f -- signed int from float (dst_type=5, src0_type=9)
-:MOV.d.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.d.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=5 & dw1_full; Src0Mod & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # MOV.f.hf -- float from half-float (dst_type=9, src0_type=8)
-:MOV.f.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.f.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & src0_type=8 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=8 & dw2_full; dw3_full
 {
-    dst_reg = float2float(Src0Mod);
+    dst_reg = float2float(src0_reg);
 }
 
 # MOV.hf.f -- half-float from float (dst_type=8, src0_type=9)
-:MOV.hf.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.hf.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
 {
-    dst_reg = float2float(Src0Mod);
+    dst_reg = float2float(src0_reg);
 }
 
 # MOV.f.uw -- float from unsigned short (dst_type=9, src0_type=2)
-:MOV.f.uw^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.f.uw^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & src0_type=2 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=2 & dw2_full; dw3_full
 {
-    dst_reg = int2float(Src0Mod);
+    dst_reg = int2float(src0_reg);
 }
 
 # MOV.ud.f -- unsigned int from float (dst_type=4, src0_type=9)
-:MOV.ud.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.ud.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=4 & dw1_full; Src0Mod & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
 {
-    dst_reg = trunc(Src0Mod);
+    dst_reg = trunc(src0_reg);
 }
 
 # MOV.f.ud -- float from unsigned int (dst_type=9, src0_type=4)
-:MOV.f.ud^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.f.ud^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=9 & dw1_full; Src0Mod & src0_type=4 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=4 & dw2_full; dw3_full
 {
-    dst_reg = int2float(Src0Mod);
+    dst_reg = int2float(src0_reg);
 }
 
 # MOV.df.f -- double from float (dst_type=10, src0_type=9)
-:MOV.df.f^Sat^CondMod exec_size Pred dst_reg, Src0Mod is
+:MOV.df.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=10 & dw1_full; Src0Mod & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
 {
-    dst_reg = float2float(Src0Mod);
+    dst_reg = float2float(src0_reg);
 }
 
 
@@ -539,32 +539,32 @@
 # (~4.6% of all instructions in the test corpus).
 # ============================================================================
 
-:BFN^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:BFN^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
-:BFN.d^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:BFN.d^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=5 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
-:BFN.ud^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:BFN.ud^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=4 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
-:BFN.uw^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:BFN.uw^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & dst_type=2 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=2 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = Src0Mod;
+    dst_reg = src0_reg;
 }
 
 # Compacted BFN
@@ -580,25 +580,25 @@
 # Stochastic rounding for reduced-precision AI/ML training.
 # ============================================================================
 
-:SRND^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SRND^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
-:SRND.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SRND.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
-:SRND.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:SRND.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = MathOp(Src0Mod, Src1Mod);
+    dst_reg = MathOp(src0_reg, src1_reg);
 }
 
 # ============================================================================
@@ -606,25 +606,25 @@
 # Wider variant of DPAS for larger systolic array configurations.
 # ============================================================================
 
-:DPASW^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPASW^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
 }
 
-:DPASW.hf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPASW.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=8 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
 }
 
-:DPASW.bf^Sat^CondMod exec_size Pred dst_reg, Src0Mod, Src1Mod is
+:DPASW.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & dst_type=12 & dw1_full; Src0Mod & dw2_full; Src1Mod & dw3_full
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = DpasOp(dst_reg, Src0Mod, Src1Mod);
+    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
 }
 
 :DPASW c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
