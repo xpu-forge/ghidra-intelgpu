@@ -470,7 +470,7 @@
 # MOV.f.d -- float from signed int (dst_type=9, src0_type=5)
 :MOV.f.d^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=5 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_type=5 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = int2float(src0_reg);
 }
@@ -478,7 +478,7 @@
 # MOV.d.f -- signed int from float (dst_type=5, src0_type=9)
 :MOV.d.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=5 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src0_type=9 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = trunc(src0_reg);
 }
@@ -486,7 +486,7 @@
 # MOV.f.hf -- float from half-float (dst_type=9, src0_type=8)
 :MOV.f.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=8 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_type=8 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = float2float(src0_reg);
 }
@@ -494,7 +494,7 @@
 # MOV.hf.f -- half-float from float (dst_type=8, src0_type=9)
 :MOV.hf.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=8 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src0_type=9 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = float2float(src0_reg);
 }
@@ -502,7 +502,7 @@
 # MOV.f.uw -- float from unsigned short (dst_type=9, src0_type=2)
 :MOV.f.uw^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=2 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_type=2 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = int2float(src0_reg);
 }
@@ -510,7 +510,7 @@
 # MOV.ud.f -- unsigned int from float (dst_type=4, src0_type=9)
 :MOV.ud.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src0_type=9 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = trunc(src0_reg);
 }
@@ -518,7 +518,7 @@
 # MOV.f.ud -- float from unsigned int (dst_type=9, src0_type=4)
 :MOV.f.ud^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_reg & src0_type=4 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=9 & dw1_full; src0_type=4 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = int2float(src0_reg);
 }
@@ -526,7 +526,7 @@
 # MOV.df.f -- double from float (dst_type=10, src0_type=9)
 :MOV.df.f^Sat^CondMod exec_size Pred dst_reg, src0_reg is
     opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=10 & dw1_full; src0_reg & src0_type=9 & dw2_full; dw3_full
+    dst_reg & src0_reg & dst_type=10 & dw1_full; src0_type=9 & src1_reg & dw2_full; dw3_full
 {
     dst_reg = float2float(src0_reg);
 }
