@@ -485,107 +485,12 @@
 }
 
 # ============================================================================
-# Immediate Operand Forms (src1 = 32-bit immediate literal)
-# These match when src1 is an immediate value instead of a register.
-# Distinguished by src1_rf=1 (immediate mode) in the encoding.
+# Immediate Operand Forms -- REMOVED
+# The immediate forms (using Imm32Val from dw3) had identical bit-patterns
+# to the register forms because Imm32Val and dw3_full both reference the
+# same token bits without adding constraints. The register forms above
+# decode all instructions including those with immediate operands.
 # ============================================================================
-
-# --- MOV immediate ---
-:MOV^Sat^CondMod exec_size Pred dst_reg, Imm32Val is
-    opcode=0x01 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = Imm32Val;
-}
-
-# --- ADD immediate ---
-:ADD^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x40 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg + Imm32Val;
-}
-
-# --- MUL immediate ---
-:MUL^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x41 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg * Imm32Val;
-}
-
-# --- AND immediate ---
-:AND^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x60 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg & Imm32Val;
-}
-
-# --- OR immediate ---
-:OR^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x61 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg | Imm32Val;
-}
-
-# --- XOR immediate ---
-:XOR^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x62 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg ^ Imm32Val;
-}
-
-# --- SHR immediate ---
-:SHR^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x64 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg >> Imm32Val;
-}
-
-# --- SHL immediate ---
-:SHL^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x65 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg << Imm32Val;
-}
-
-# --- ASR immediate ---
-:ASR^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x66 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg s>> Imm32Val;
-}
-
-# --- CMP immediate ---
-:CMP^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x5A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    local result:4 = zext(src0_reg == Imm32Val);
-    dst_reg = result;
-}
-
-# --- SEL immediate ---
-:SEL^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x6C & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg;
-}
-
-# --- MAC immediate ---
-:MAC^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x48 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = (src0_reg * Imm32Val) + acc0;
-}
 
 # ============================================================================
 # Additional ALU instructions not in the original set
@@ -641,14 +546,6 @@
     dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
     dst_reg = Dp4a(dst_reg, src0_reg, src1_reg);
-}
-
-# --- ADD3 immediate form ---
-:ADD3^Sat^CondMod exec_size Pred dst_reg, src0_reg, Imm32Val is
-    opcode=0x56 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; Imm32Val & dw3_full
-{
-    dst_reg = src0_reg + Imm32Val + dst_reg;
 }
 
 # --- MADM — Multiply-Add Modified (opcode 0x5C) ---

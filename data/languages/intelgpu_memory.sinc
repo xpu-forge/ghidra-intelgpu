@@ -49,37 +49,9 @@
 # ============================================================================
 
 # --- SEND — generic send (opcode 0x31) ---
-:SEND exec_size Pred dst_reg, src0_reg, imm32 is
-    opcode=0x31 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
-{
-    dst_reg = SendMsg(src0_reg, imm32:4);
-}
-
-# --- SENDC — send conditional / EOT (opcode 0x32) ---
-:SENDC exec_size Pred dst_reg, src0_reg, imm32 is
-    opcode=0x32 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
-{
-    dst_reg = SendMsg(src0_reg, imm32:4);
-}
-
-# --- SENDS — split send / dual-source (opcode 0x33) ---
-# Two source registers: src0 = address, src1 = data payload
-:SENDS exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
-    opcode=0x33 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
-{
-    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
-}
-
-# --- SENDSC — split send conditional (opcode 0x34) ---
-:SENDSC exec_size Pred dst_reg, src0_reg, src1_reg, imm32 is
-    opcode=0x34 & cmpt_ctrl=0 & Pred & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; imm32 & dw3_full
-{
-    dst_reg = SendMsg(src0_reg, src1_reg, imm32:4);
-}
+# NOTE: Untyped SEND/SENDC/SENDS/SENDSC constructors removed to avoid
+# collision with the typed variants below (SEND.ud, SEND.d, SEND.f, etc.)
+# The typed variants constrain dst_type, and untyped would match all values.
 
 # ============================================================================
 # SYNC — Synchronization (opcode 0x30)
@@ -294,14 +266,6 @@
     dw1_full; src1_reg & dw2_full; dw3_full
 {
     SyncFence();
-}
-
-# --- SYNC.BAR with no operands (simplified barrier) ---
-:SYNC.BAR exec_size is
-    opcode=0x30 & cmpt_ctrl=0 & cond_mod=0xE & exec_size;
-    dw1_full; src1_reg & dw2_full; dw3_full
-{
-    SyncBarrier();
 }
 
 # --- Compacted SYNC variants ---

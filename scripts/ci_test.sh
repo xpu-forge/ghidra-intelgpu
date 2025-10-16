@@ -57,9 +57,7 @@ EXPECTED_SLASPECS=(
 EXPECTED_SINCS=(
     intelgpu_base
     intelgpu_alu
-    intelgpu_float
     intelgpu_flow
-    intelgpu_int
     intelgpu_memory
     intelgpu_misc
 )

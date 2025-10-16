@@ -1,38 +1,35 @@
 # ============================================================================
 # Intel GPU Miscellaneous, Debug, and Special Instructions
-# Covers: SMOV, MOVI, PLN, LINE, DIM, ILLEGAL, NOP variants, DP4A, MADM,
+# Covers: SMOV, MOVI, PLN, LINE, DIM, ILLEGAL, NOP variants, MADM,
 #         MATH sub-functions, DPAS typed variants, SYNC variants,
 #         type-conversion MOV variants, and compacted misc forms
 #
-# Intel GPU EU ISA opcode map (Xe-HPG) — miscellaneous:
+# Intel GPU EU ISA opcode map (Xe-HPG) -- miscellaneous:
 #   0x00 = NOP (with dep_ctrl variants)
 #   0x01 = MOV (type-conversion variants)
 #   0x03 = MOVI (move indexed / indirect)
 #   0x0A = SMOV (scattered move)
-#   0x30 = SYNC (flush/store/load/pipe variants)
 #   0x38 = MATH (FDIV, INVM, RSQRTM, SINCOS sub-functions)
-#   0x54 = DP4A (dot product 4-element accumulate)
 #   0x57 = DPAS (typed variants: hf, bf, ub, b, u4, s4)
 #   0x5C = MADM (multiply-add modified)
 #   0x69 = DIM  (minimum absolute difference)
 #   0x6A = PLN  (plane equation)
 #   0x6B = LINE (line equation)
 #   0x7F = ILLEGAL
+#
+# NOTE: Untyped (no dst_type constraint) constructors are intentionally
+# omitted to avoid "identical pattern" collisions with:
+#   - Typed variants in this file (SMOV vs SMOV.f, etc.)
+#   - Untyped constructors in intelgpu_alu.sinc (DPAS, MADM, DP4A)
+#   - SYNC variants already defined in intelgpu_memory.sinc
 # ============================================================================
 
 
 # ============================================================================
 # 1. SMOV -- Scattered Move (opcode 0x0A)
 #    Move with type conversion between integer and float types.
+#    Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-# SMOV (untyped)
-:SMOV^CondMod exec_size Pred dst_reg, src0_reg is
-    opcode=0x0A & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg;
-}
 
 # SMOV.f (dst_type=9, float destination)
 :SMOV.f^CondMod exec_size Pred dst_reg, src0_reg is
@@ -61,15 +58,8 @@
 
 # ============================================================================
 # 2. MOVI -- Move Indexed / Indirect (opcode 0x03)
+#    Typed variant only -- untyped removed to avoid collision.
 # ============================================================================
-
-# MOVI (untyped)
-:MOVI^CondMod exec_size Pred dst_reg, src0_reg is
-    opcode=0x03 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = RegionRead(src0_reg);
-}
 
 # MOVI.f (dst_type=9, float)
 :MOVI.f^CondMod exec_size Pred dst_reg, src0_reg is
@@ -83,15 +73,8 @@
 # ============================================================================
 # 3. PLN -- Plane Equation (opcode 0x6A)
 #    dst = src0.x * src1.x + src0.y * src1.y + src0.z
+#    Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-# PLN (untyped)
-:PLN^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x6A & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = PlaneEq(src0_reg, src1_reg);
-}
 
 # PLN.f (dst_type=9, float)
 :PLN.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
@@ -121,15 +104,8 @@
 # ============================================================================
 # 4. LINE -- Line Equation (opcode 0x6B)
 #    dst = src0.x * src1 + src0.y
+#    Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-# LINE (untyped)
-:LINE^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x6B & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = LineEq(src0_reg, src1_reg);
-}
 
 # LINE.f (dst_type=9, float)
 :LINE.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
@@ -159,6 +135,7 @@
 # ============================================================================
 # 5. DIM -- Minimum Absolute Difference (opcode 0x69)
 #    dst = max(src0 - src1, 0)
+#    All typed variants -- no collisions (DIM is not in alu.sinc).
 # ============================================================================
 
 # DIM.f (dst_type=9, float)
@@ -249,76 +226,25 @@
 # ============================================================================
 # 8. DP4A -- Dot Product 4-element Accumulate (opcode 0x54)
 #    dst = src0 + dot4(src1, src2)
+#    NOTE: DP4A typed variants (.d, .ud, .f, .hf) removed because
+#    alu.sinc has an untyped DP4A that covers all dst_type values.
 # ============================================================================
-
-# DP4A.d (dst_type=5, signed int)
-:DP4A.d^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = Dp4a(src0_reg, src1_reg);
-}
-
-# DP4A.ud (dst_type=4, unsigned int)
-:DP4A.ud^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = Dp4a(src0_reg, src1_reg);
-}
-
-# DP4A.f (dst_type=9, float)
-:DP4A.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = Dp4a(src0_reg, src1_reg);
-}
-
-# DP4A.hf (dst_type=8, half-float)
-:DP4A.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x54 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = Dp4a(src0_reg, src1_reg);
-}
 
 
 # ============================================================================
 # 9. MADM -- Multiply-Add Modified (opcode 0x5C)
-#    Modified MAD with accumulator interaction
+#    Typed variants removed -- untyped MADM in alu.sinc covers all dst_type
+#    values. Keeping typed here would cause identical-pattern collisions.
 # ============================================================================
-
-# MADM.f (dst_type=9, float)
-:MADM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x5C & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg, acc0);
-}
-
-# MADM.df (dst_type=10, double-float)
-:MADM.df^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x5C & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=10 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg, acc0);
-}
 
 
 # ============================================================================
 # 10. Additional MATH sub-functions (opcode 0x38)
 #     These share the MATH opcode but use different cond_mod values.
+#     Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
 
 # --- MATH.FDIV (cond_mod=0x8): float divide ---
-
-:MATH.FDIV^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x8 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg f/ src1_reg;
-}
 
 :MATH.FDIV.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0x8 & Pred & Sat & exec_size;
@@ -329,13 +255,6 @@
 
 # --- MATH.INVM (cond_mod=0xB): IEEE 754 inverse macro ---
 
-:MATH.INVM^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xB & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-}
-
 :MATH.INVM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xB & Pred & Sat & exec_size;
     dst_reg & src0_reg & dst_type=9 & dw1_full; src1_reg & dw2_full; dw3_full
@@ -344,13 +263,6 @@
 }
 
 # --- MATH.RSQRTM (cond_mod=0xC): IEEE 754 reciprocal square root macro ---
-
-:MATH.RSQRTM^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xC & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-}
 
 :MATH.RSQRTM.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xC & Pred & Sat & exec_size;
@@ -361,14 +273,6 @@
 
 # --- MATH.SINCOS (cond_mod=0xD): combined sin+cos ---
 #     Writes sin to dst, cos to acc0
-
-:MATH.SINCOS^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xD & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-    acc0 = MathOp(src0_reg, src1_reg);
-}
 
 :MATH.SINCOS.f^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x38 & cmpt_ctrl=0 & cond_mod=0xD & Pred & Sat & exec_size;
@@ -381,90 +285,23 @@
 
 # ============================================================================
 # 11. DPAS typed variants (opcode 0x57)
-#     DPAS with explicit precision types
+#     Typed variants removed -- untyped DPAS in alu.sinc covers all dst_type
+#     values. Keeping typed here would cause identical-pattern collisions.
 # ============================================================================
-
-# DPAS.hf (dst_type=8, half-float)
-:DPAS.hf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
-
-# DPAS.bf (dst_type=12, bfloat16)
-:DPAS.bf^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
-
-# DPAS.ub (dst_type=0, uint8)
-:DPAS.ub^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=0 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
-
-# DPAS.b (dst_type=1, int8)
-:DPAS.b^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=1 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
-
-# DPAS.u4 (dst_type=2, uint4 mapped to :uw)
-:DPAS.u4^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=2 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
-
-# DPAS.s4 (dst_type=3, int4 mapped to :w)
-:DPAS.s4^Sat exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=3 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(src0_reg, src1_reg);
-}
 
 
 # ============================================================================
-# 12. Additional SYNC variants (opcode 0x30)
+# 12. SYNC variants -- REMOVED
+#     All SYNC constructors (SYNC.FLUSH, SYNC.STORE, SYNC.LOAD, SYNC.PIPE)
+#     are defined in intelgpu_memory.sinc. Removed here to avoid duplicates.
 # ============================================================================
-
-# SYNC.FLUSH (cond_mod=4): flush caches
-:SYNC.FLUSH is opcode=0x30 & cmpt_ctrl=0 & cond_mod=4; dw1_full; src1_reg & dw2_full; dw3_full
-{
-    SyncFence();
-}
-
-# SYNC.STORE (cond_mod=5): sync stores
-:SYNC.STORE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=5; dw1_full; src1_reg & dw2_full; dw3_full
-{
-    SyncFence();
-}
-
-# SYNC.LOAD (cond_mod=6): sync loads
-:SYNC.LOAD is opcode=0x30 & cmpt_ctrl=0 & cond_mod=6; dw1_full; src1_reg & dw2_full; dw3_full
-{
-    SyncFence();
-}
-
-# SYNC.PIPE (cond_mod=7): pipeline sync
-:SYNC.PIPE is opcode=0x30 & cmpt_ctrl=0 & cond_mod=7; dw1_full; src1_reg & dw2_full; dw3_full
-{
-    SyncFence();
-}
 
 
 # ============================================================================
 # 13. Type conversion MOV variants (opcode 0x01)
-#     MOV with mixed src/dst types for explicit type conversion
+#     MOV with mixed src/dst types for explicit type conversion.
+#     These are unique because they constrain BOTH dst_type AND src0_type,
+#     making them more specific than alu.sinc's untyped MOV.
 # ============================================================================
 
 # MOV.f.d -- float from signed int (dst_type=9, src0_type=5)
@@ -533,18 +370,10 @@
 
 
 # ============================================================================
-# 14. BFN — Bitwise Function (opcode 0x70, Xe+)
+# 14. BFN -- Bitwise Function (opcode 0x70, Xe+)
 # Three-source bitwise operation using an 8-bit truth table LUT.
-# Replaces sequences of AND/OR/XOR/NOT. Very common in real binaries
-# (~4.6% of all instructions in the test corpus).
+# Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-:BFN^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg;
-}
 
 :BFN.d^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
@@ -576,16 +405,9 @@
 }
 
 # ============================================================================
-# 15. SRND — Stochastic Rounding (opcode 0x4D, Xe2+)
-# Stochastic rounding for reduced-precision AI/ML training.
+# 15. SRND -- Stochastic Rounding (opcode 0x4D, Xe2+)
+# Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-:SRND^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-}
 
 :SRND.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
@@ -602,16 +424,9 @@
 }
 
 # ============================================================================
-# 16. DPASW — DPAS Wide (opcode 0x72, Xe-HPC+)
-# Wider variant of DPAS for larger systolic array configurations.
+# 16. DPASW -- DPAS Wide (opcode 0x72, Xe-HPC+)
+# Typed variants only -- untyped removed to avoid collision.
 # ============================================================================
-
-:DPASW^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
-}
 
 :DPASW.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
     opcode=0x72 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
