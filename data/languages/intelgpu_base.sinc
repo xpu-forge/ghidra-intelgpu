@@ -91,12 +91,6 @@ define register offset=0x0408 size=8 [
     acc0_64
 ];
 
-# 64-bit flag register pairs (f0 = f0_0:f0_1, f1 = f1_0:f1_1)
-define register offset=0x0410 size=4 [
-    f0          # Combined flag register 0 (f0.0 | f0.1 << 16)
-    f1          # Combined flag register 1 (f1.0 | f1.1 << 16)
-];
-
 # Instruction pointer (program counter)
 define register offset=0x0500 size=8 [ ip ];
 
