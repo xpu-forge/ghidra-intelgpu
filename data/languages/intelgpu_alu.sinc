@@ -599,3 +599,287 @@
 {
     c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
 }
+
+# ============================================================================
+# Additional compacted forms for common opcodes found in real binaries
+# ============================================================================
+
+# --- Compacted CMPN (0x5B) --- very common (959 instances in corpus)
+:CMPN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x5B & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg;
+}
+
+# --- Compacted DIM (0x69) --- 1051 instances
+:DIM c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x69 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg;
+}
+
+# --- Compacted MAC (0x48) --- 793 instances
+:MAC c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x48 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = (c_src0_reg * c_src1_reg) + acc0;
+}
+
+# --- Compacted MACH (0x49) --- 438 instances
+:MACH c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x49 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    local result:8 = zext(c_src0_reg) * zext(c_src1_reg);
+    c_dst_reg = result(4);
+}
+
+# --- Compacted ROR (0x67) --- 287 instances
+:ROR c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x67 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    local shift:4 = c_src1_reg & 0x1F;
+    c_dst_reg = (c_src0_reg >> shift) | (c_src0_reg << (32 - shift));
+}
+
+# --- Compacted BFREV (0x53) --- 249 instances
+:BFREV c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x53 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg);
+}
+
+# --- Compacted LZD (0x4C) --- 219 instances
+:LZD c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x4C & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg);
+}
+
+# --- Compacted FBH (0x4E) --- 145 instances
+:FBH c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x4E & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg);
+}
+
+# --- Compacted ROL (0x68) --- 133 instances
+:ROL c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x68 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    local shift:4 = c_src1_reg & 0x1F;
+    c_dst_reg = (c_src0_reg << shift) | (c_src0_reg >> (32 - shift));
+}
+
+# --- Compacted PLN (0x6A) --- 126 instances
+:PLN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x6A & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = PlaneEq(c_src0_reg, c_src1_reg);
+}
+
+# --- Compacted BFE (0x52) --- 78 instances
+:BFE c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x52 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = BitFieldExtract(c_src0_reg, c_src1_reg, c_dst_reg);
+}
+
+# --- Compacted AVG (0x42) --- 22 instances
+:AVG c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x42 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = (c_src0_reg + c_src1_reg) >> 1;
+}
+
+# --- Compacted CBIT (0x50) --- 68 instances
+:CBIT c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x50 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = popcount(c_src0_reg);
+}
+
+# --- Compacted CMP (0x5A) --- 14 instances
+:CMP c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x5A & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = zext(c_src0_reg == c_src1_reg);
+}
+
+# --- Compacted SEND (0x31) --- 36 instances
+:SEND c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x31 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = SendMsg(c_src0_reg);
+}
+
+# --- Compacted MATH (0x38) --- 51 instances
+:MATH c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x38 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg);
+}
+
+# --- Compacted FRC (0x43) --- 54 instances
+:FRC c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x43 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    local whole:4 = trunc(c_src0_reg);
+    c_dst_reg = c_src0_reg - int2float(whole);
+}
+
+# --- Compacted RNDZ (0x47) --- 172 instances
+:RNDZ c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x47 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = trunc(c_src0_reg);
+}
+
+# --- Compacted RNDU (0x44) --- 113 instances
+:RNDU c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x44 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = ceil(c_src0_reg);
+}
+
+# --- Compacted RNDD (0x45) --- 68 instances
+:RNDD c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x45 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = floor(c_src0_reg);
+}
+
+# --- Compacted RNDE (0x46) --- 35 instances
+:RNDE c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x46 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = round(c_src0_reg);
+}
+
+# --- Compacted LRP (0x59) --- 8 instances
+:LRP c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x59 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg * c_src1_reg + c_dst_reg;
+}
+
+# --- Compacted BFI (0x51) --- 24 instances
+:BFI c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x51 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = BitFieldInsert(c_src0_reg, c_src1_reg, c_dst_reg);
+}
+
+# --- Compacted LINE (0x6B) --- 33 instances
+:LINE c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x6B & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = LineEq(c_src0_reg, c_src1_reg);
+}
+
+# --- Compacted ADD3 (0x56) --- 34 instances
+:ADD3 c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x56 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg + c_src1_reg + c_dst_reg;
+}
+
+# --- Compacted SRND (0x4D) --- 35 instances
+:SRND c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x4D & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg, c_src1_reg);
+}
+
+# --- Compacted MADM (0x5C) --- 59 instances
+:MADM c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x5C & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg, c_src1_reg, acc0);
+}
+
+# --- Compacted ILLEGAL (0x7F) --- 545 instances (used as padding)
+:ILLEGAL is
+    c_opcode=0x7F & c_cmpt_ctrl=1;
+    c_dw1_full
+{
+}
+
+# --- Compacted FBL (0x4F) --- 7 instances
+:FBL c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x4F & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg);
+}
+
+# --- Compacted SENDC (0x32) --- 22 instances
+:SENDC c_exec_size c_dst_reg, c_src0_reg is
+    c_opcode=0x32 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = SendMsg(c_src0_reg);
+}
+
+# --- Compacted SENDS (0x33) --- 4 instances
+:SENDS c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x33 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = SendMsg(c_src0_reg, c_src1_reg);
+}
+
+# --- Compacted SENDSC (0x34) --- 29 instances
+:SENDSC c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x34 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = SendMsg(c_src0_reg, c_src1_reg);
+}
+
+# ============================================================================
+# Catch-all: any compacted instruction not matched above
+# Prevents "unable to resolve constructor" decompiler errors.
+# ============================================================================
+:UNKNOWN_COMPACT c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg;
+}
+
+# ============================================================================
+# Catch-all: any 128-bit instruction not matched above
+# ============================================================================
+:UNKNOWN exec_size dst_reg, src0_reg, src1_reg is
+    cmpt_ctrl=0 & exec_size;
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = src0_reg;
+}

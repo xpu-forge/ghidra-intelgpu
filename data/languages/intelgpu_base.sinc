@@ -290,6 +290,12 @@ Pred: "(!f0.0)" is pred_ctrl=1 & pred_inv=1       { }
 Pred: "(!f0.1)" is pred_ctrl=2 & pred_inv=1       { }
 Pred: "(!f1.0)" is pred_ctrl=3 & pred_inv=1       { }
 Pred: "(!f1.1)" is pred_ctrl=4 & pred_inv=1       { }
+Pred: "(anyv)"  is pred_ctrl=5 & pred_inv=0       { }
+Pred: "(allv)"  is pred_ctrl=6 & pred_inv=0       { }
+Pred: "(any)"   is pred_ctrl=7 & pred_inv=0       { }
+Pred: "(!anyv)" is pred_ctrl=5 & pred_inv=1       { }
+Pred: "(!allv)" is pred_ctrl=6 & pred_inv=1       { }
+Pred: "(!any)"  is pred_ctrl=7 & pred_inv=1       { }
 
 # Conditional modifier display
 CondMod: ""     is cond_mod=0                      { }
@@ -299,8 +305,15 @@ CondMod: ".g"   is cond_mod=3                      { }
 CondMod: ".ge"  is cond_mod=4                      { }
 CondMod: ".l"   is cond_mod=5                      { }
 CondMod: ".le"  is cond_mod=6                      { }
+CondMod: ".r"   is cond_mod=7                      { }
 CondMod: ".ov"  is cond_mod=8                      { }
 CondMod: ".un"  is cond_mod=9                      { }
+CondMod: ".eo"  is cond_mod=10                     { }
+CondMod: ".cm11" is cond_mod=11                    { }
+CondMod: ".cm12" is cond_mod=12                    { }
+CondMod: ".cm13" is cond_mod=13                    { }
+CondMod: ".cm14" is cond_mod=14                    { }
+CondMod: ".cm15" is cond_mod=15                    { }
 
 # Saturate modifier
 Sat: ""         is saturate=0                      { }
