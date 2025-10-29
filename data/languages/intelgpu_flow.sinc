@@ -167,7 +167,7 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
     opcode=0x29 & cmpt_ctrl=0 & Pred & exec_size;
     dw1_full; src1_reg & dw2_full; dw3_full
 {
-    return [ip];
+    # Thread termination — all lanes permanently deactivated
 }
 
 # ============================================================================
@@ -235,11 +235,11 @@ BrTarget: reloc is imm32 [ reloc = inst_next + (imm32 * 16); ] { export *:8 relo
 # Stalls thread until notification register is signaled.
 # ============================================================================
 
-:WAIT exec_size Pred src0_reg is
+:WAIT exec_size Pred is
     opcode=0x2F & cmpt_ctrl=0 & Pred & exec_size;
-    src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
+    dw1_full; src1_reg & dw2_full; dw3_full
 {
-    WaitReg(src0_reg);
+    # Wait for notification — no architectural effect in P-code
 }
 
 # ============================================================================
