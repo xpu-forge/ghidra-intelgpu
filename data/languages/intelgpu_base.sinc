@@ -100,6 +100,19 @@ define register offset=0x0508 size=8 [ SP ];
 # Context register (for Sleigh context tracking)
 define register offset=0x0600 size=4 contextreg;
 
+# GPU Thread Identification (read from r0 header by the runtime)
+define register offset=0x0700 size=4 [
+    threadIdx_x
+    threadIdx_y
+    threadIdx_z
+    blockIdx_x
+    blockIdx_y
+    blockIdx_z
+    groupSize_x
+    groupSize_y
+    groupSize_z
+];
+
 define context contextreg
     phase=(0,0) noflow
 ;

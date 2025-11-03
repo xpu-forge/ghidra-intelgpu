@@ -454,9 +454,7 @@
 #     cmpt_ctrl=1 indicates compacted encoding; uses compact_dw0 + compact_dw1
 # ============================================================================
 
-# Compacted NOP.A (dep_ctrl=1)
-:NOP.A is c_opcode=0x00 & c_cmpt_ctrl=1 & c_dep_ctrl=1; c_dw1_full
-{ }
+# (Compacted NOP.A removed — covered by generic NOP in flow.sinc)
 
 # Compacted SMOV
 :SMOV c_exec_size c_dst_reg, c_src0_reg is
@@ -466,35 +464,4 @@
     c_dst_reg = c_src0_reg;
 }
 
-# Compacted ILLEGAL
-:ILLEGAL is c_opcode=0x7F & c_cmpt_ctrl=1; c_dw1_full { }
-
-# Compacted PLN
-:PLN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x6A & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    c_dst_reg = PlaneEq(c_src0_reg, c_src1_reg);
-}
-
-# Compacted LINE
-:LINE c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x6B & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    c_dst_reg = LineEq(c_src0_reg, c_src1_reg);
-}
-
-# Compacted DIM
-:DIM c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x69 & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    local diff:4 = c_src0_reg - c_src1_reg;
-    if (diff s> 0) goto <pos>;
-    c_dst_reg = 0;
-    goto <done>;
-    <pos>
-    c_dst_reg = diff;
-    <done>
-}
+# (Compacted ILLEGAL, PLN, LINE, DIM moved to intelgpu_alu.sinc)

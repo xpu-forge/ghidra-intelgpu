@@ -724,7 +724,7 @@
     c_opcode=0x31 & c_cmpt_ctrl=1 & c_exec_size;
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
-    c_dst_reg = SendMsg(c_src0_reg);
+    SendMsg(c_dst_reg, c_src0_reg);
 }
 
 # --- Compacted MATH (0x38) --- 51 instances
@@ -844,7 +844,7 @@
     c_opcode=0x32 & c_cmpt_ctrl=1 & c_exec_size;
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
-    c_dst_reg = SendMsg(c_src0_reg);
+    SendMsg(c_dst_reg, c_src0_reg);
 }
 
 # --- Compacted SENDS (0x33) --- 4 instances
@@ -852,7 +852,7 @@
     c_opcode=0x33 & c_cmpt_ctrl=1 & c_exec_size;
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
-    c_dst_reg = SendMsg(c_src0_reg, c_src1_reg);
+    SendMsg(c_dst_reg, c_src0_reg, c_src1_reg);
 }
 
 # --- Compacted SENDSC (0x34) --- 29 instances
@@ -860,7 +860,7 @@
     c_opcode=0x34 & c_cmpt_ctrl=1 & c_exec_size;
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
-    c_dst_reg = SendMsg(c_src0_reg, c_src1_reg);
+    SendMsg(c_dst_reg, c_src0_reg, c_src1_reg);
 }
 
 # ============================================================================
@@ -871,7 +871,6 @@
     c_cmpt_ctrl=1 & c_exec_size;
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
-    c_dst_reg = c_src0_reg;
 }
 
 # ============================================================================
@@ -881,5 +880,4 @@
     cmpt_ctrl=0 & exec_size;
     dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
 {
-    dst_reg = src0_reg;
 }

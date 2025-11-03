@@ -22,6 +22,23 @@
     <register name="tdr0" group="Special"/>
     <register name="tm0" group="Special"/>
     <register name="dbg0" group="Special"/>
+    <register name="r0" group="ThreadPayload"/>
+    <register name="r1" group="ThreadPayload"/>
+    <register name="r2" group="ThreadPayload"/>
+    <register name="r3" group="ThreadPayload"/>
+    <register name="r4" group="ThreadPayload"/>
+    <register name="r5" group="ThreadPayload"/>
+    <register name="r6" group="ThreadPayload"/>
+    <register name="r7" group="ThreadPayload"/>
+    <register name="threadIdx_x" group="Special"/>
+    <register name="threadIdx_y" group="Special"/>
+    <register name="threadIdx_z" group="Special"/>
+    <register name="blockIdx_x" group="Special"/>
+    <register name="blockIdx_y" group="Special"/>
+    <register name="blockIdx_z" group="Special"/>
+    <register name="groupSize_x" group="Special"/>
+    <register name="groupSize_y" group="Special"/>
+    <register name="groupSize_z" group="Special"/>
   </register_data>
 
 </processor_spec>

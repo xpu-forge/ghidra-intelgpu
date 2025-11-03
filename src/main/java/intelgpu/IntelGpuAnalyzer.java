@@ -55,6 +55,7 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
                         TaskMonitor monitor, MessageLog log) {
 
         forceDisassembleText(program, monitor, log);
+        trimFunctionsAtPadding(program, monitor, log);
         parseZeInfo(program, monitor, log);
         annotateInstructions(program, monitor, log);
         return true;
@@ -97,6 +98,77 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
         String msg = "Force-disassemble: decoded " + count + " additional code regions";
         log.appendMsg(msg);
         Msg.info(this, msg);
+    }
+
+    /**
+     * Trim function bodies to end before NOP/ILLEGAL padding.
+     * GPU kernels are padded with NOPs or ILLEGAL instructions to alignment
+     * boundaries. If the function includes this padding, the decompiler tries
+     * to follow fallthrough past the memory boundary and produces halt_baddata().
+     */
+    private void trimFunctionsAtPadding(Program program, TaskMonitor monitor, MessageLog log) {
+        Memory memory = program.getMemory();
+        Listing listing = program.getListing();
+
+        for (MemoryBlock block : memory.getBlocks()) {
+            if (!block.isExecute() || !block.isInitialized()) continue;
+
+            // Scan backwards from end of block to find last non-NOP instruction
+            Address lastReal = null;
+            Address addr = block.getStart();
+            Address end = block.getEnd();
+
+            while (addr.compareTo(end) <= 0) {
+                Instruction instr = listing.getInstructionAt(addr);
+                if (instr != null) {
+                    String mnemonic = instr.getMnemonicString();
+                    if (mnemonic != null && !mnemonic.equals("NOP") &&
+                        !mnemonic.equals("ILLEGAL") && !mnemonic.equals("UNKNOWN") &&
+                        !mnemonic.equals("UNKNOWN_COMPACT") &&
+                        !(mnemonic.equals("AND") && instr.getNumOperands() >= 2)) {
+                        // AND r0, r0 is NOP-like but has mnemonic "AND"
+                        // Check if it's AND with dst=src0=r0 (NOP-like)
+                        boolean isNopLike = false;
+                        try {
+                            if (mnemonic.equals("AND")) {
+                                byte[] bytes = new byte[4];
+                                memory.getBytes(addr, bytes);
+                                int dw0 = (bytes[0] & 0xFF) | ((bytes[1] & 0xFF) << 8) |
+                                           ((bytes[2] & 0xFF) << 16) | ((bytes[3] & 0xFF) << 24);
+                                // AND r0, r0, r0 with all-zero operands = NOP
+                                if (dw0 == 0x60000000) isNopLike = true;
+                            }
+                        } catch (Exception e) { /* ignore */ }
+
+                        if (!isNopLike) {
+                            lastReal = addr.add(instr.getLength() - 1);
+                        }
+                    }
+                    try { addr = addr.add(instr.getLength()); } catch (Exception e) { break; }
+                } else {
+                    try { addr = addr.add(8); } catch (Exception e) { break; }
+                }
+            }
+
+            if (lastReal != null) {
+                // Resize any function that extends into padding
+                FunctionIterator funcs = listing.getFunctions(block.getStart(), true);
+                while (funcs.hasNext()) {
+                    Function func = funcs.next();
+                    Address funcEnd = func.getBody().getMaxAddress();
+                    if (funcEnd.compareTo(lastReal) > 0) {
+                        try {
+                            AddressSet newBody = new AddressSet(func.getEntryPoint(), lastReal);
+                            func.setBody(newBody);
+                            log.appendMsg("Trimmed " + func.getName() + " to end at " + lastReal +
+                                " (removed NOP padding)");
+                        } catch (Exception e) {
+                            // May fail if function body is locked
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -295,6 +367,38 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
 
                     program.getListing().setComment(func.getEntryPoint(),
                         CodeUnit.PLATE_COMMENT, comment.toString().trim());
+
+                    // Create a kernarg structure from the kernel arguments
+                    if (!kernel.args.isEmpty()) {
+                        DataTypeManager dtm = program.getDataTypeManager();
+                        int txId = dtm.startTransaction("Create kernel arg struct");
+                        try {
+                            StructureDataType argStruct = new StructureDataType("KernelArgs_" + kernel.name, 0);
+                            for (KernelArgInfo arg : kernel.args) {
+                                DataType dt;
+                                if (arg.argType != null && arg.argType.contains("pointer")) {
+                                    dt = new PointerDataType(dtm);
+                                } else if (arg.size == 8) {
+                                    dt = new LongDataType();
+                                } else if (arg.size == 4) {
+                                    dt = new IntegerDataType();
+                                } else if (arg.size == 2) {
+                                    dt = new ShortDataType();
+                                } else {
+                                    dt = new IntegerDataType();
+                                }
+                                String fieldName = "arg" + arg.argIndex;
+                                if (arg.argType != null) {
+                                    fieldName = arg.argType.replaceAll("[^a-zA-Z0-9_]", "_");
+                                    if (arg.argIndex >= 0) fieldName += "_" + arg.argIndex;
+                                }
+                                argStruct.add(dt, arg.size, fieldName, arg.argType);
+                            }
+                            dtm.addDataType(argStruct, DataTypeConflictHandler.REPLACE_HANDLER);
+                        } finally {
+                            dtm.endTransaction(txId, true);
+                        }
+                    }
 
                     String kmsg = "Kernel: " + kernel.name +
                         " (SIMD" + kernel.simdSize +
