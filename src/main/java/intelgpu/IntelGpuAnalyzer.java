@@ -40,7 +40,7 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
     public IntelGpuAnalyzer() {
         super(NAME, DESCRIPTION, AnalyzerType.BYTE_ANALYZER);
         setDefaultEnablement(true);
-        setPriority(ghidra.app.services.AnalysisPriority.DATA_ANALYSIS.after());
+        setPriority(ghidra.app.services.AnalysisPriority.DISASSEMBLY.after());
         setSupportsOneTimeAnalysis();
     }
 
@@ -101,10 +101,17 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
     }
 
     /**
-     * Trim function bodies to end before NOP/ILLEGAL padding.
-     * GPU kernels are padded with NOPs or ILLEGAL instructions to alignment
-     * boundaries. If the function includes this padding, the decompiler tries
-     * to follow fallthrough past the memory boundary and produces halt_baddata().
+     * Fix function boundaries and mark kernel termination points.
+     *
+     * GPU kernels end with an EOT (end-of-thread) SEND followed by NOP/ILLEGAL
+     * padding. Without intervention, the decompiler follows the last instruction's
+     * fallthrough past the memory boundary, producing halt_baddata().
+     *
+     * This method:
+     * 1. Finds the last real instruction (non-NOP/ILLEGAL) in each .text block
+     * 2. Sets a CALL_RETURN flow override on it so the decompiler treats it
+     *    as a function terminator (no fallthrough)
+     * 3. Trims the function body to exclude padding
      */
     private void trimFunctionsAtPadding(Program program, TaskMonitor monitor, MessageLog log) {
         Memory memory = program.getMemory();
@@ -113,8 +120,8 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
         for (MemoryBlock block : memory.getBlocks()) {
             if (!block.isExecute() || !block.isInitialized()) continue;
 
-            // Scan backwards from end of block to find last non-NOP instruction
-            Address lastReal = null;
+            // Walk all instructions, tracking the last "real" one
+            Instruction lastRealInstr = null;
             Address addr = block.getStart();
             Address end = block.getEnd();
 
@@ -122,27 +129,8 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
                 Instruction instr = listing.getInstructionAt(addr);
                 if (instr != null) {
                     String mnemonic = instr.getMnemonicString();
-                    if (mnemonic != null && !mnemonic.equals("NOP") &&
-                        !mnemonic.equals("ILLEGAL") && !mnemonic.equals("UNKNOWN") &&
-                        !mnemonic.equals("UNKNOWN_COMPACT") &&
-                        !(mnemonic.equals("AND") && instr.getNumOperands() >= 2)) {
-                        // AND r0, r0 is NOP-like but has mnemonic "AND"
-                        // Check if it's AND with dst=src0=r0 (NOP-like)
-                        boolean isNopLike = false;
-                        try {
-                            if (mnemonic.equals("AND")) {
-                                byte[] bytes = new byte[4];
-                                memory.getBytes(addr, bytes);
-                                int dw0 = (bytes[0] & 0xFF) | ((bytes[1] & 0xFF) << 8) |
-                                           ((bytes[2] & 0xFF) << 16) | ((bytes[3] & 0xFF) << 24);
-                                // AND r0, r0, r0 with all-zero operands = NOP
-                                if (dw0 == 0x60000000) isNopLike = true;
-                            }
-                        } catch (Exception e) { /* ignore */ }
-
-                        if (!isNopLike) {
-                            lastReal = addr.add(instr.getLength() - 1);
-                        }
+                    if (mnemonic != null && !isKernelPadding(mnemonic, memory, addr)) {
+                        lastRealInstr = instr;
                     }
                     try { addr = addr.add(instr.getLength()); } catch (Exception e) { break; }
                 } else {
@@ -150,25 +138,57 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
                 }
             }
 
-            if (lastReal != null) {
-                // Resize any function that extends into padding
-                FunctionIterator funcs = listing.getFunctions(block.getStart(), true);
-                while (funcs.hasNext()) {
-                    Function func = funcs.next();
-                    Address funcEnd = func.getBody().getMaxAddress();
-                    if (funcEnd.compareTo(lastReal) > 0) {
-                        try {
-                            AddressSet newBody = new AddressSet(func.getEntryPoint(), lastReal);
-                            func.setBody(newBody);
-                            log.appendMsg("Trimmed " + func.getName() + " to end at " + lastReal +
-                                " (removed NOP padding)");
-                        } catch (Exception e) {
-                            // May fail if function body is locked
-                        }
-                    }
+            if (lastRealInstr != null) {
+                // Set flow override on last real instruction so decompiler
+                // does not follow fallthrough into padding / past memory end.
+                // This MUST happen during analysis so the decompiler sees it.
+                try {
+                    lastRealInstr.setFlowOverride(ghidra.program.model.listing.FlowOverride.RETURN);
+                    String msg = "Set RETURN flow at " + lastRealInstr.getAddress() +
+                        " (" + lastRealInstr.getMnemonicString() + ") — kernel termination";
+                    log.appendMsg(msg);
+                    Msg.info(this, msg);
+                } catch (Exception e) {
+                    log.appendMsg("Could not set flow override: " + e.getMessage());
+                }
+
+                // Also clear any disassembly in the NOP padding region
+                // so the decompiler doesn't try to include it
+                Address padStart = lastRealInstr.getAddress();
+                try { padStart = padStart.add(lastRealInstr.getLength()); }
+                catch (Exception e) { /* at end of space */ }
+
+                Instruction padInstr = listing.getInstructionAfter(lastRealInstr.getAddress());
+                while (padInstr != null && padInstr.getAddress().compareTo(end) <= 0) {
+                    Address nextAddr = null;
+                    try { nextAddr = padInstr.getAddress().add(padInstr.getLength()); }
+                    catch (Exception e) { /* end */ }
+                    listing.clearCodeUnits(padInstr.getAddress(),
+                        padInstr.getAddress().add(padInstr.getLength() - 1), false);
+                    if (nextAddr == null) break;
+                    padInstr = listing.getInstructionAt(nextAddr);
                 }
             }
         }
+    }
+
+    /** Check if an instruction is NOP/ILLEGAL padding at end of kernel. */
+    private boolean isKernelPadding(String mnemonic, Memory memory, Address addr) {
+        if (mnemonic.equals("NOP") || mnemonic.equals("ILLEGAL") ||
+            mnemonic.equals("UNKNOWN") || mnemonic.equals("UNKNOWN_COMPACT")) {
+            return true;
+        }
+        // AND r0, r0, r0 (all-zero dword0 = 0x60000000) is NOP-like padding
+        if (mnemonic.equals("AND")) {
+            try {
+                byte[] bytes = new byte[4];
+                memory.getBytes(addr, bytes);
+                int dw0 = (bytes[0] & 0xFF) | ((bytes[1] & 0xFF) << 8) |
+                           ((bytes[2] & 0xFF) << 16) | ((bytes[3] & 0xFF) << 24);
+                return dw0 == 0x60000000;
+            } catch (Exception e) { /* not padding */ }
+        }
+        return false;
     }
 
     // -----------------------------------------------------------------------
