@@ -148,6 +148,7 @@ public class IntelGpuLoader extends AbstractLibrarySupportLoader {
 
                 if (name.startsWith(".text")) {
                     byte[] data = reader.readByteArray(shFileOff, (int) shSize);
+
                     long loadAddr = (shAddr != 0) ? shAddr : textFallbackAddr;
                     Address addr = globalSpace.getAddress(loadAddr);
                     InputStream is = new java.io.ByteArrayInputStream(data);

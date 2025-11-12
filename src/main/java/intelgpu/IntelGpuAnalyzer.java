@@ -178,14 +178,14 @@ public class IntelGpuAnalyzer extends AbstractAnalyzer {
             mnemonic.equals("UNKNOWN") || mnemonic.equals("UNKNOWN_COMPACT")) {
             return true;
         }
-        // AND r0, r0, r0 (all-zero dword0 = 0x60000000) is NOP-like padding
+        // AND r0, r0, r0 — opcode 0x60 with rest zeros. LE dw0 = 0x00000060
         if (mnemonic.equals("AND")) {
             try {
                 byte[] bytes = new byte[4];
                 memory.getBytes(addr, bytes);
                 int dw0 = (bytes[0] & 0xFF) | ((bytes[1] & 0xFF) << 8) |
                            ((bytes[2] & 0xFF) << 16) | ((bytes[3] & 0xFF) << 24);
-                return dw0 == 0x60000000;
+                return dw0 == 0x00000060;
             } catch (Exception e) { /* not padding */ }
         }
         return false;
