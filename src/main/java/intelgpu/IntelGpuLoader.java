@@ -158,17 +158,30 @@ public class IntelGpuLoader extends AbstractLibrarySupportLoader {
                     block.setWrite(false);
                     block.setExecute(true);
 
-                    // Create entry point at section start
+                    // Create entry point and function at section start
                     program.getSymbolTable().addExternalEntryPoint(addr);
 
-                    // Extract kernel name from section name: .text.kernelName
+                    String kernelName = null;
                     if (name.length() > 6) {
-                        String kernelName = name.substring(6);
-                        // Clean up mangled names for readability
+                        kernelName = name.substring(6);
                         if (kernelName.startsWith(".")) {
                             kernelName = kernelName.substring(1);
                         }
                         program.getSymbolTable().createLabel(addr, kernelName, SourceType.IMPORTED);
+                    }
+
+                    // Create function immediately so it appears in GUI without
+                    // requiring manual "Analyze" step
+                    try {
+                        String funcName = (kernelName != null && !kernelName.isEmpty())
+                            ? kernelName : "kernel_" + Long.toHexString(loadAddr);
+                        Address funcEnd = addr.add(data.length - 1);
+                        program.getFunctionManager().createFunction(
+                            funcName, addr,
+                            new AddressSet(addr, funcEnd),
+                            SourceType.IMPORTED);
+                    } catch (Exception e) {
+                        // Function may already exist from symbol table pass
                     }
 
                     textFallbackAddr = loadAddr + shSize;
