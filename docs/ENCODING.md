@@ -253,5 +253,5 @@ The MATH instruction (opcode 0x38) uses the `CondMod` field to select the math f
 
 - [IGC ZE Binary Writer](https://github.com/intel/intel-graphics-compiler/tree/master/IGC/ZEBinWriter/zebin/spec) — Authoritative ZE Binary format spec
 - [IGC IGA Library](https://github.com/intel/intel-graphics-compiler/tree/master/visa/iga) — Intel GPU Assembler/Disassembler source
-- [IGC Opcodes.hpp](https://github.com/intel/intel-graphics-compiler/blob/master/visa/iga/IGALibrary/IR/Opcodes.hpp) — Opcode enum definitions
+- [IGC IGA IR Types](https://github.com/intel/intel-graphics-compiler/tree/master/visa/iga/IGALibrary/IR) — Opcode and type definitions
 - Intel Programmer's Reference Manual Volume 4 — Full EU ISA specification

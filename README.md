@@ -313,7 +313,7 @@ Then run any Intel GPU workload (oneMKL, oneDNN, SYCL application, OpenCL benchm
 - [Intel GPU ISA Reference (Xe)](https://www.intel.com/content/www/us/en/docs/oneapi/optimization-guide-gpu/)
 - [Programmer's Reference Manual — Execution Units](https://01.org/linuxgraphics)
 - [ZE Binary Format Specification](https://github.com/intel/intel-graphics-compiler/tree/master/IGC/ZEBinWriter/zebin/spec)
-- [Level Zero Specification](https://spec.oneapi.io/level-zero/latest/)
+- [Level Zero Specification](https://github.com/oneapi-src/level-zero-spec)
 
 ### Intel Open Source
 - [Intel Graphics Compiler (IGC)](https://github.com/intel/intel-graphics-compiler) — compiler source, ZE Binary writer, vISA
