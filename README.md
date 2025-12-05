@@ -32,7 +32,7 @@ Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **503 i
 
 ### From ZIP
 
-1. Download the latest release ZIP from [Releases](https://github.com/cwright7101/ghidra-intelgpu/releases)
+1. Download the latest release ZIP from [Releases](https://github.com/xpu-forge/ghidra-intelgpu/releases)
 2. Open Ghidra
 3. **File → Install Extensions**
 4. Click the **+** button and select the ZIP file
@@ -268,7 +268,7 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 
 ## Comparison with Related Projects
 
-| Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/cwright7101/ghidra-cuda) | [ghidra-amdgpu](https://github.com/cwright7101/ghidra-amdgpu) |
+| Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) | [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) |
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
 | Sleigh constructors | **503** | 288 | ~350 |
@@ -322,8 +322,8 @@ Then run any Intel GPU workload (oneMKL, oneDNN, SYCL application, OpenCL benchm
 - [OpenCL Intercept Layer](https://github.com/intel/opencl-intercept-layer) — runtime ISA extraction
 
 ### Related Projects
-- [ghidra-cuda](https://github.com/cwright7101/ghidra-cuda) — NVIDIA SASS disassembler for Ghidra
-- [ghidra-amdgpu](https://github.com/cwright7101/ghidra-amdgpu) — AMD GPU (RDNA/CDNA) disassembler for Ghidra
+- [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) — NVIDIA SASS disassembler for Ghidra
+- [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) — AMD GPU (RDNA/CDNA) disassembler for Ghidra
 
 ## License
 
