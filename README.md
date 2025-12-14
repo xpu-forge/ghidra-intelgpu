@@ -2,7 +2,9 @@
 
 A Ghidra processor module for disassembling and decompiling Intel GPU machine code from ELF compute kernels produced by the Intel oneAPI / Level Zero / OpenCL toolchain.
 
-Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **503 instruction constructors**, a production-grade ELF loader, and a comprehensive test corpus of real `ocloc`-compiled GPU binaries.
+Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **210 top-level instruction constructors (316 including subtable rows / 112 unique mnemonics)**, an ELF loader, and a test corpus of real `ocloc`-compiled GPU binaries.
+
+> **Status / known gaps:** all 5 architecture variants currently share a single, byte-identical `.sinc` set — there is no per-variant gating today (e.g. DPAS/DPASW decode under the Gen9 variant even though the hardware does not support them). Decode-coverage figures below are measured against this project's own 70-row opcode table, **not** against external `iga64` ground truth. DPAS typed variants (hf/bf/ub/b/u4/s4) have been intentionally collapsed into a single untyped form, and send/sampler `MsgDesc` is currently passed through as an opaque immediate in p-code (decoded only as comments by the Java analyzer). See [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) for the full audit.
 
 | Generation | Sleigh Variant | GPUs | Architecture | Year |
 |------------|---------------|------|--------------|------|
@@ -16,13 +18,13 @@ Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **503 i
 ## Features
 
 - **ZE Binary ELF loading** — drag-and-drop Intel GPU ELF files (EM_INTELGT / e_machine 0xCD / 205) into Ghidra with automatic architecture detection from ELF flags
-- **503 instruction constructors** across 7 Sleigh files — ALU, float (f/hf/df/bf), integer (d/ud/w/uw/b/ub/q/uq), control flow, memory (send/sync), and miscellaneous (DPAS, PLN, BFI, type conversions)
+- **210 top-level instruction constructors** (plus 55 subtable rows; 316 constructor headers total, covering 112 unique mnemonics) across 5 Sleigh include files — ALU, float (f/hf/df/bf), integer (d/ud/w/uw/b/ub/q/uq), control flow, memory (send/sync), and miscellaneous (DPAS, PLN, BFI, type conversions). Typed cross-products are factored through `DstType`/`Src0Type`/`Src1Type`/`CondMod`/`Sat` subtables rather than enumerated per-constructor.
 - **Dual-width instruction decoding** — 128-bit uncompacted and 64-bit compacted encodings, distinguished by bit 29 of DWORD 0
 - **Full register file** — 128 GRFs (r0–r127, 32 bytes each), 64-bit pairs (r0_64–r63_64), flag registers (f0.0/f0.1/f1.0/f1.1), accumulators (acc0/acc1), address register (a0), and architectural registers (cr0, sr0, ip)
 - **Per-instruction predication** — flag register guards modeled with opaque P-code to prevent decompiler branch elimination
 - **Type-suffixed instructions** — `ADD.f`, `MUL.ud`, `MOV.hf`, `DPAS.bf` etc. showing the data type from the instruction encoding
-- **Send message decoding** — SEND/SENDS/SENDC with SFID decode (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence)
-- **XMX matrix operations** — DPAS (Dot Product Accumulate Systolic) with type variants (hf/bf/ub/b/u4/s4) for Xe Matrix eXtension hardware
+- **Send message annotation** — SEND/SENDC/SENDS/SENDSC bytes decode, and the `IntelGpuAnalyzer` Java pass annotates SFID (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence) as Ghidra comments. **The 31-bit ExDesc + 32-bit MsgDesc are still passed through as opaque immediates in SLEIGH p-code**, so the decompiler cannot yet reason about memory effects of `send` (see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.4)
+- **XMX matrix operations** — DPAS (Dot Product Accumulate Systolic) decoded in a single untyped form. Typed variants (hf/bf/ub/b/u4/s4) and INT4 systolic p-code are *not* currently modeled; they are intentionally collapsed for now (see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.3)
 - **Structured control flow** — IF/ELSE/ENDIF, WHILE/BREAK/CONT with conditional variants (.z/.nz/.g/.ge/.l/.le), plus unstructured GOTO/JOIN
 - **12 analysis scripts** — divergence, cross-lane ops, memory patterns, tensor/matrix ops, parameter inference, and utility scripts
 - **Production test corpus** — 100+ real `ocloc`-compiled ZE Binary ELFs across 5 GPU targets (Gen12, Xe-HPG, Xe-HPC, Xe-LPG, Xe2) plus synthetic validation binaries
@@ -189,9 +191,9 @@ Intel GPU instructions are either **128-bit (16 bytes)** or **64-bit compacted (
 | URB | URB (4) | Fixed-function | Pipeline interface | N/A |
 | Sampler | Sampler (7) | Coordinates | Texture sampling | `tex2D()` |
 
-### Opcode Map (67 instructions)
+### Opcode Map (70 instructions)
 
-See [docs/opcodes.csv](docs/opcodes.csv) for the complete reference. Key categories:
+See [docs/opcodes.csv](docs/opcodes.csv) for the complete reference. Note: decode-coverage figures reported by `scripts/decode_coverage.py` measure 100% against this 70-opcode table (i.e. self-consistency across the project's own corpus), **not** against external `iga64` ground-truth disassembly — see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.7. Key categories:
 
 | Range | Category | Examples |
 |---|---|---|
@@ -271,8 +273,8 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 | Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) | [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) |
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
-| Sleigh constructors | **503** | 288 | ~350 |
-| Architecture variants | **5** | 1 (sm_80) | 6 |
+| Sleigh constructors | **210 top-level / 316 incl. subtables / 112 unique mnemonics** | 288 | ~350 |
+| Architecture variants | **5 `LanguageID`s** (currently share one `.sinc` set — no per-variant gating yet) | 1 (sm_80) | 6 |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |
 | Test binaries | 100+ (real ocloc) | 68 (cubins) | 82 (code objects) |
