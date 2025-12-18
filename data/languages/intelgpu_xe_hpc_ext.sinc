@@ -1,0 +1,18 @@
+# ============================================================================
+# Intel GPU — xe_hpc-specific extension constructors (SCAFFOLD)
+#
+# Status: empty placeholder. The GAP_AUDIT.md (commit 7239a39) flagged
+# that all 5 variant slaspecs reference a byte-identical .sinc set, which
+# means DPAS / XMX-typed variants / Xe-HPC datapath ops / Xe2 deltas
+# decode the same way across every variant (some impossibly so — DPAS
+# encodings on Gen9 should be UNKNOWN, not "successfully decoded").
+#
+# This file exists so future per-gen encoding work has a home; until
+# then it stays empty. The current uniform .sinc set covers the
+# broad-spectrum baseline. Per-gen behaviour gating belongs here.
+#
+# Sources (when populated):
+#   - Intel PRM Vol. 9 (per-generation)
+#   - IGC Opcodes.hpp gated under per-platform #ifdefs
+#   - iga64 -p xe_hpc ground-truth diff
+# ============================================================================

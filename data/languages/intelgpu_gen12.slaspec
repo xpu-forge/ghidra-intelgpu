@@ -12,3 +12,4 @@
 @include "intelgpu_flow.sinc"
 @include "intelgpu_memory.sinc"
 @include "intelgpu_misc.sinc"
+@include "intelgpu_gen12_ext.sinc"
