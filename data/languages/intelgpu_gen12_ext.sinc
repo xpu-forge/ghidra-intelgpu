@@ -1,18 +1,20 @@
 # ============================================================================
-# Intel GPU — gen12-specific extension constructors (SCAFFOLD)
+# Intel GPU — Gen12 / Xe-LP-specific extension constructors
 #
-# Status: empty placeholder. The GAP_AUDIT.md (commit 7239a39) flagged
-# that all 5 variant slaspecs reference a byte-identical .sinc set, which
-# means DPAS / XMX-typed variants / Xe-HPC datapath ops / Xe2 deltas
-# decode the same way across every variant (some impossibly so — DPAS
-# encodings on Gen9 should be UNKNOWN, not "successfully decoded").
+# Variant: Gen12 / Xe-LP (Tiger Lake, DG1)
 #
-# This file exists so future per-gen encoding work has a home; until
-# then it stays empty. The current uniform .sinc set covers the
-# broad-spectrum baseline. Per-gen behaviour gating belongs here.
+# Contents: (intentionally empty)
 #
-# Sources (when populated):
-#   - Intel PRM Vol. 9 (per-generation)
+# Gen12 / Xe-LP predates the Xe-HPG+ instruction set extensions and
+# therefore does NOT decode the following opcodes (defined in the
+# corresponding per-variant ext.sinc files):
+#   - 0x57 DPAS / compacted DPAS  (Xe-HPG+, XMX systolic)
+#
+# Any Gen12-specific constructors (Xe-LP message descriptors, dual-EU
+# scheduling hints, etc.) would be added here. None defined yet.
+#
+# Sources:
+#   - Intel PRM Vol. 9 (Gen12 / Xe-LP)
 #   - IGC Opcodes.hpp gated under per-platform #ifdefs
-#   - iga64 -p gen12 ground-truth diff
+#   - iga64 -p xe_lp ground-truth diff
 # ============================================================================

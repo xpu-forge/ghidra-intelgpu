@@ -1,18 +1,20 @@
 # ============================================================================
-# Intel GPU — gen9-specific extension constructors (SCAFFOLD)
+# Intel GPU — Gen9-specific extension constructors
 #
-# Status: empty placeholder. The GAP_AUDIT.md (commit 7239a39) flagged
-# that all 5 variant slaspecs reference a byte-identical .sinc set, which
-# means DPAS / XMX-typed variants / Xe-HPC datapath ops / Xe2 deltas
-# decode the same way across every variant (some impossibly so — DPAS
-# encodings on Gen9 should be UNKNOWN, not "successfully decoded").
+# Variant: Gen9 (Skylake: HD 530, Iris 540/550)
 #
-# This file exists so future per-gen encoding work has a home; until
-# then it stays empty. The current uniform .sinc set covers the
-# broad-spectrum baseline. Per-gen behaviour gating belongs here.
+# Contents: (intentionally empty)
 #
-# Sources (when populated):
-#   - Intel PRM Vol. 9 (per-generation)
+# Gen9 predates the Xe-HPG+ instruction set extensions and therefore
+# does NOT decode the following opcodes (defined in the corresponding
+# per-variant ext.sinc files):
+#   - 0x57 DPAS / compacted DPAS  (Xe-HPG+, XMX systolic)
+#
+# Any Gen9-only constructors (legacy 8-bit immediates, gen9-specific
+# message descriptors, etc.) would be added here. None defined yet.
+#
+# Sources:
+#   - Intel PRM Vol. 9 (Gen9)
 #   - IGC Opcodes.hpp gated under per-platform #ifdefs
 #   - iga64 -p gen9 ground-truth diff
 # ============================================================================

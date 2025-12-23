@@ -9,7 +9,7 @@
            slafile="intelgpu_gen9.sla"
            processorspec="intelgpu.pspec"
            id="IntelGPU:LE:64:Gen9">
-    <description>Intel Gen9 GPU (Skylake: HD 530, Iris 540/550) [NOTE: DPAS and other Xe-HPG+ ops decode on this variant via the shared .sinc set; gating to be added in intelgpu_gen9_ext.sinc]</description>
+    <description>Intel Gen9 GPU (Skylake: HD 530, Iris 540/550)</description>
     <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
   </language>
 
@@ -21,7 +21,7 @@
            slafile="intelgpu_gen12.sla"
            processorspec="intelgpu.pspec"
            id="IntelGPU:LE:64:Gen12">
-    <description>Intel Gen12 / Xe-LP GPU (Tiger Lake, DG1) [NOTE: DPAS not actually available on Gen12; gating deferred to intelgpu_gen12_ext.sinc]</description>
+    <description>Intel Gen12 / Xe-LP GPU (Tiger Lake, DG1)</description>
     <compiler name="zebin" spec="intelgpu.cspec" id="zebin"/>
   </language>
 

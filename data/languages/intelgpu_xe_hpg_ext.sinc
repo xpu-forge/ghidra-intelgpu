@@ -1,18 +1,34 @@
 # ============================================================================
-# Intel GPU — xe_hpg-specific extension constructors (SCAFFOLD)
+# Intel GPU — Xe-HPG-specific extension constructors
 #
-# Status: empty placeholder. The GAP_AUDIT.md (commit 7239a39) flagged
-# that all 5 variant slaspecs reference a byte-identical .sinc set, which
-# means DPAS / XMX-typed variants / Xe-HPC datapath ops / Xe2 deltas
-# decode the same way across every variant (some impossibly so — DPAS
-# encodings on Gen9 should be UNKNOWN, not "successfully decoded").
+# Variant: Xe-HPG (Arc A-series Alchemist / DG2)
 #
-# This file exists so future per-gen encoding work has a home; until
-# then it stays empty. The current uniform .sinc set covers the
-# broad-spectrum baseline. Per-gen behaviour gating belongs here.
+# Contents:
+#   - DPAS (opcode 0x57) -- dot product accumulate systolic, XMX hardware.
+#     Introduced on Xe-HPG (DG2). NOT present on Gen9 / Gen12, so the
+#     shared .sinc must not define it; the constructor lives here so it
+#     only decodes on this variant's .sla.
 #
-# Sources (when populated):
-#   - Intel PRM Vol. 9 (per-generation)
-#   - IGC Opcodes.hpp gated under per-platform #ifdefs
-#   - iga64 -p xe_hpg ground-truth diff
+# Sources:
+#   - Intel IGC Compiler/CISACodeGen/Platform.hpp -- hasDPAS() gated on
+#     IGFX_XE_HPG_CORE and later.
+#   - Intel Graphics ISA documentation (Xe-HPG EU ISA reference).
+#   - iga64 -p xe_hpg ground-truth decode.
 # ============================================================================
+
+# --- DPAS — dot product accumulate systolic (opcode 0x57) ---
+# Matrix multiply on XMX (Xe Matrix eXtension) hardware.
+:DPAS^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x57 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
+}
+
+# --- Compacted DPAS ---
+:DPAS c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x57 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
+}

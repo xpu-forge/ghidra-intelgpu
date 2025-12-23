@@ -293,13 +293,8 @@
 }
 
 # --- DPAS — dot product accumulate systolic (opcode 0x57, Xe-HPG+) ---
-# Matrix multiply on XMX (Xe Matrix eXtension) hardware
-:DPAS^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x57 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = DpasOp(dst_reg, src0_reg, src1_reg);
-}
+# Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
+# DPAS does not exist on Gen9 or Gen12; the shared decoder must not match it.
 
 # ============================================================================
 # Extended Math (opcode 0x38)
@@ -593,12 +588,8 @@
 }
 
 # --- Compacted DPAS ---
-:DPAS c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x57 & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
-}
+# Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
+# Compacted DPAS (cmpt_ctrl=1, c_opcode=0x57) is Xe-HPG+ only.
 
 # ============================================================================
 # Additional compacted forms for common opcodes found in real binaries
