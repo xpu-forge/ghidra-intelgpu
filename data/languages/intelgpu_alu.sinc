@@ -283,14 +283,9 @@
     dst_reg = src0_reg * src1_reg + dst_reg;
 }
 
-# --- ADD3 — three-way add (opcode 0x56, Xe+) ---
-# dst = src0 + src1 + src2
-:ADD3^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x56 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg + src1_reg + dst_reg;
-}
+# --- ADD3 — three-way add (opcode 0x56, Xe-HPG+) ---
+# Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
+# Per IGC Platform.hpp, hasAdd3() is gated on IGFX_XE_HPG_CORE+.
 
 # --- DPAS — dot product accumulate systolic (opcode 0x57, Xe-HPG+) ---
 # Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
@@ -791,13 +786,9 @@
     c_dst_reg = LineEq(c_src0_reg, c_src1_reg);
 }
 
-# --- Compacted ADD3 (0x56) --- 34 instances
-:ADD3 c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x56 & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    c_dst_reg = c_src0_reg + c_src1_reg + c_dst_reg;
-}
+# --- Compacted ADD3 (0x56) ---
+# Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
+# Compacted ADD3 is Xe-HPG+ only.
 
 # --- Compacted SRND (0x4D) --- 35 instances
 :SRND c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is

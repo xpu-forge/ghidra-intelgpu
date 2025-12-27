@@ -4,11 +4,13 @@
 # Variant: Xe2 (Battlemage Arc B-series, Lunar Lake iGPU)
 #
 # Contents:
-#   - DPAS (opcode 0x57) -- inherited from Xe-HPG.
+#   - DPAS  (opcode 0x57) -- inherited from Xe-HPG.
+#   - ADD3  (opcode 0x56) -- inherited from Xe-HPG.
+#   - BFN   (opcode 0x70) -- inherited from Xe-HPG.
 #
 # Sources:
-#   - Intel IGC Compiler/CISACodeGen/Platform.hpp -- hasDPAS() gated on
-#     IGFX_XE_HPG_CORE and later (includes Xe2).
+#   - Intel IGC Compiler/CISACodeGen/Platform.hpp -- hasDPAS(), hasAdd3(),
+#     hasBfn() are gated on IGFX_XE_HPG_CORE and later (includes Xe2).
 #   - Intel Graphics ISA documentation (Xe2 EU ISA reference).
 #   - iga64 -p xe2 ground-truth decode.
 # ============================================================================
@@ -28,4 +30,50 @@
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
     c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
+}
+
+# --- ADD3 — three-way add (opcode 0x56) ---
+:ADD3^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x56 & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & src0_reg & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = src0_reg + src1_reg + dst_reg;
+}
+
+# --- Compacted ADD3 ---
+:ADD3 c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x56 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg + c_src1_reg + c_dst_reg;
+}
+
+# --- BFN — bitwise function (opcode 0x70) ---
+:BFN.d^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = src0_reg;
+}
+
+:BFN.ud^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = src0_reg;
+}
+
+:BFN.uw^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
+    dst_reg & src0_reg & dst_type=2 & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = src0_reg;
+}
+
+# Compacted BFN
+:BFN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x70 & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = c_src0_reg;
 }

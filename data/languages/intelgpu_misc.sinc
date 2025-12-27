@@ -370,39 +370,11 @@
 
 
 # ============================================================================
-# 14. BFN -- Bitwise Function (opcode 0x70, Xe+)
+# 14. BFN -- Bitwise Function (opcode 0x70, Xe-HPG+)
 # Three-source bitwise operation using an 8-bit truth table LUT.
-# Typed variants only -- untyped removed to avoid collision.
+# Moved to per-variant ext.sinc (intelgpu_{xe_hpg,xe_hpc,xe2}_ext.sinc).
+# Per IGC Platform.hpp, hasBfn() is gated on IGFX_XE_HPG_CORE+.
 # ============================================================================
-
-:BFN.d^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dst_type=5 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg;
-}
-
-:BFN.ud^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dst_type=4 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg;
-}
-
-:BFN.uw^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x70 & cmpt_ctrl=0 & Pred & CondMod & exec_size;
-    dst_reg & src0_reg & dst_type=2 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = src0_reg;
-}
-
-# Compacted BFN
-:BFN c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
-    c_opcode=0x70 & c_cmpt_ctrl=1 & c_exec_size;
-    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
-{
-    c_dst_reg = c_src0_reg;
-}
 
 # ============================================================================
 # 15. SRND -- Stochastic Rounding (opcode 0x4D, Xe2+)
