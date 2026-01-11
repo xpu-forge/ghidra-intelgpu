@@ -1,18 +1,20 @@
 """Regression tests for per-variant gating of Xe-HPG+ opcodes.
 
 DPAS (opcode 0x57), ADD3 (0x56), and BFN (0x70) are Xe-HPG+ features
-per Intel IGC Platform.hpp. DPASW (0x72) is Xe-HPC only. Prior to the
-per-variant ext.sinc split, these instructions decoded successfully on
-Gen9 and Gen12 binaries that physically cannot execute them.
+per Intel IGC Platform.hpp. DPASW (0x72) is Xe-HPC only. SRND (0x4D) is
+Xe-HPC / Xe2 only (IGC hasSrnd(): IGFX_XE_HPC_CORE + IGFX_XE2_HPG_CORE).
+Prior to the per-variant ext.sinc split, these instructions decoded
+successfully on Gen9 and Gen12 binaries that physically cannot execute
+them.
 
 These tests recompile the per-variant .sla files (if a Ghidra install
 is reachable) and walk the compiled sleigh tables to confirm the
 expected per-variant constructor visibility:
 
-  * Gen9 / Gen12        : no DPAS, no ADD3, no BFN, no DPASW
-  * Xe-HPG              : DPAS + ADD3 + BFN, no DPASW
-  * Xe-HPC              : DPAS + ADD3 + BFN + DPASW
-  * Xe2                 : DPAS + ADD3 + BFN, no DPASW
+  * Gen9 / Gen12        : no DPAS, no ADD3, no BFN, no DPASW, no SRND
+  * Xe-HPG              : DPAS + ADD3 + BFN, no DPASW, no SRND
+  * Xe-HPC              : DPAS + ADD3 + BFN + DPASW + SRND
+  * Xe2                 : DPAS + ADD3 + BFN + SRND, no DPASW
 
 The .sla format is a tiny header ("sla\\x04") followed by a zlib stream
 containing an XML-ish dump of the compiled tables. Constructor mnemonics
@@ -40,11 +42,11 @@ VARIANTS = ["gen9", "gen12", "xe_hpg", "xe_hpc", "xe2"]
 #            the variant's .sla.  (DPAS substring of DPASW is excluded
 #            below.)
 EXPECTED = {
-    "gen9":   {"DPAS": False, "ADD3": False, "BFN": False, "DPASW": False},
-    "gen12":  {"DPAS": False, "ADD3": False, "BFN": False, "DPASW": False},
-    "xe_hpg": {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": False},
-    "xe_hpc": {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": True},
-    "xe2":    {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": False},
+    "gen9":   {"DPAS": False, "ADD3": False, "BFN": False, "DPASW": False, "SRND": False},
+    "gen12":  {"DPAS": False, "ADD3": False, "BFN": False, "DPASW": False, "SRND": False},
+    "xe_hpg": {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": False, "SRND": False},
+    "xe_hpc": {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": True,  "SRND": True},
+    "xe2":    {"DPAS": True,  "ADD3": True,  "BFN": True,  "DPASW": False, "SRND": True},
 }
 
 
@@ -189,6 +191,21 @@ def test_variant_dpasw_gating(fresh_sla, variant):
         assert count == 0, (
             f"{variant}: DPASW leaked into .sla "
             f"({count} occurrences) — Xe-HPC-only gating regression"
+        )
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_variant_srnd_gating(fresh_sla, variant):
+    """SRND (0x4D) must appear only on Xe-HPC / Xe2 (per IGC hasSrnd():
+    IGFX_XE_HPC_CORE and IGFX_XE2_HPG_CORE). Gen9 / Gen12 / Xe-HPG do
+    not support stochastic rounding."""
+    count = _count_mnemonic(fresh_sla[variant], "SRND")
+    if EXPECTED[variant]["SRND"]:
+        assert count > 0, f"{variant}: expected SRND, found 0"
+    else:
+        assert count == 0, (
+            f"{variant}: SRND leaked into .sla "
+            f"({count} occurrences) — Xe-HPC/Xe2-only gating regression"
         )
 
 

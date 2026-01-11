@@ -4,7 +4,7 @@ A Ghidra processor module for disassembling and decompiling Intel GPU machine co
 
 Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **210 top-level instruction constructors (316 including subtable rows / 112 unique mnemonics)**, an ELF loader, and a test corpus of real `ocloc`-compiled GPU binaries.
 
-> **Status / known gaps:** all 5 architecture variants currently share a single, byte-identical `.sinc` set — there is no per-variant gating today (e.g. DPAS/DPASW decode under the Gen9 variant even though the hardware does not support them). Decode-coverage figures below are measured against this project's own 70-row opcode table, **not** against external `iga64` ground truth. DPAS typed variants (hf/bf/ub/b/u4/s4) have been intentionally collapsed into a single untyped form, and send/sampler `MsgDesc` is currently passed through as an opaque immediate in p-code (decoded only as comments by the Java analyzer). See [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) for the full audit.
+> **Status / known gaps:** the five variants share a common `.sinc` base but now have **per-variant gating** via `intelgpu_<variant>_ext.sinc` — DPAS / ADD3 / BFN are gated Xe-HPG+, DPASW is Xe-HPC-only, and SRND is Xe-HPC/Xe2-only (pinned by `tests/test_dpas_gating.py`). Remaining ungated suspects — LSC sub-ops and Gen9 8-bit-immediate forms — are tracked in [`TODO_GATING.md`](TODO_GATING.md) item 4. Decode-coverage figures below are measured against this project's own 70-row opcode table, **not** against external `iga64` ground truth. DPAS typed variants (hf/bf/ub/b/u4/s4) have been intentionally collapsed into a single untyped form, and send/sampler `MsgDesc` is currently passed through as an opaque immediate in p-code (decoded only as comments by the Java analyzer). See [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) for the full audit.
 
 | Generation | Sleigh Variant | GPUs | Architecture | Year |
 |------------|---------------|------|--------------|------|
@@ -274,7 +274,7 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
 | Sleigh constructors | **210 top-level / 316 incl. subtables / 112 unique mnemonics** | 288 | ~350 |
-| Architecture variants | **5 `LanguageID`s** (currently share one `.sinc` set — no per-variant gating yet) | 1 (sm_80) | 6 |
+| Architecture variants | **5 `LanguageID`s** (per-variant gating via `_ext.sinc`: DPAS/ADD3/BFN Xe-HPG+, DPASW Xe-HPC, SRND Xe-HPC/Xe2) | 1 (sm_80) | 6 |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |
 | Test binaries | 100+ (real ocloc) | 68 (cubins) | 82 (code objects) |

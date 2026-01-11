@@ -5,7 +5,17 @@ still need a human-confirmed answer before they can be moved out of the
 shared `.sinc` set. Each represents an opcode whose current "decodes on
 every variant" behaviour is suspect.
 
-## 1. DPASW on Xe2 — present or removed?
+> **Resolved (items 1–3):** DPASW confirmed Xe-HPC-only and
+> already correctly gated; `opcodes.csv` annotation corrected from
+> "Xe-HPC+" to "Xe-HPC only". SRND (typed `.hf`/`.bf` + compacted) moved
+> out of shared `intelgpu_misc.sinc` / `intelgpu_alu.sinc` into
+> `intelgpu_xe_hpc_ext.sinc` + `intelgpu_xe2_ext.sinc` per IGC
+> `hasSrnd()` (IGFX_XE_HPC_CORE + IGFX_XE2_HPG_CORE). Verified at the
+> compiled-`.sla` level and pinned by `tests/test_dpas_gating.py`
+> (`test_variant_srnd_gating`). **Item 4 (LSC sub-ops, Gen9 8-bit
+> immediates) remains open** — needs per-opcode iga64 ground-truthing.
+
+## 1. DPASW on Xe2 — present or removed?  ✅ RESOLVED (Xe-HPC only)
 
 - **Symptom:** `docs/opcodes.csv` annotates DPASW (0x72) as "Xe-HPC+",
   which by the inclusive `+` convention would include Xe2.
@@ -25,7 +35,7 @@ every variant" behaviour is suspect.
   DPASW out of Xe2 and update `docs/opcodes.csv` to say "Xe-HPC only"
   (rather than "Xe-HPC+").
 
-## 2. SRND (opcode 0x4D) — which variants actually ship it?
+## 2. SRND (opcode 0x4D) — which variants actually ship it?  ✅ RESOLVED (Xe-HPC + Xe2)
 
 - **Current placement:** typed SRND constructors (`.hf`, `.bf`) live in
   shared `intelgpu_misc.sinc`, so all five variants decode them. The
@@ -38,7 +48,7 @@ every variant" behaviour is suspect.
   confirmed whether the "Xe2+" annotation should actually read
   "Xe-HPC and Xe2" (i.e. include Ponte Vecchio).
 
-## 3. Compacted SRND in `intelgpu_alu.sinc`
+## 3. Compacted SRND in `intelgpu_alu.sinc`  ✅ RESOLVED (moved with typed SRND)
 
 - A compacted `:SRND c_exec_size ...` constructor at
   `intelgpu_alu.sinc:811` is hit even on Gen9 / Gen12. Same gating

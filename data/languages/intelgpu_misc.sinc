@@ -377,26 +377,15 @@
 # ============================================================================
 
 # ============================================================================
-# 15. SRND -- Stochastic Rounding (opcode 0x4D, Xe2+)
-# Typed variants only -- untyped removed to avoid collision.
+# 15. SRND -- Stochastic Rounding (opcode 0x4D)
+# Moved to per-variant ext.sinc (intelgpu_xe_hpc_ext.sinc,
+# intelgpu_xe2_ext.sinc). Per IGC Platform.hpp, hasSrnd() is gated on
+# IGFX_XE_HPC_CORE (Ponte Vecchio) and IGFX_XE2_HPG_CORE (Battlemage/Lunar
+# Lake) only. Not present on Gen9 / Gen12 / Xe-HPG.
 # ============================================================================
 
-:SRND.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-}
-
-:SRND.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
-    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
-    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
-{
-    dst_reg = MathOp(src0_reg, src1_reg);
-}
-
 # ============================================================================
-# 16. DPASW -- DPAS Wide (opcode 0x72, Xe-HPC+)
+# 16. DPASW -- DPAS Wide (opcode 0x72, Xe-HPC only)
 # Moved to per-variant ext.sinc (intelgpu_xe_hpc_ext.sinc,
 # intelgpu_xe2_ext.sinc). Not present on Gen9 / Gen12 / Xe-HPG.
 # ============================================================================

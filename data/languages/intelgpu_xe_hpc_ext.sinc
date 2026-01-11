@@ -9,11 +9,13 @@
 #   - BFN   (opcode 0x70) -- inherited from Xe-HPG.
 #   - DPASW (opcode 0x72) -- introduced on Xe-HPC (Ponte Vecchio).
 #                            Wide-systolic variant of DPAS.
+#   - SRND  (opcode 0x4D) -- stochastic rounding. Xe-HPC / Xe2 only.
 #
 # Sources:
 #   - Intel IGC Compiler/CISACodeGen/Platform.hpp -- hasDPAS(), hasAdd3(),
 #     hasBfn() are gated on IGFX_XE_HPG_CORE and later (includes Xe-HPC).
-#     hasDPASW() is gated on IGFX_XE_HPC_CORE.
+#     hasDPASW() is gated on IGFX_XE_HPC_CORE. hasSrnd() is gated on
+#     IGFX_XE_HPC_CORE and IGFX_XE2_HPG_CORE.
 #   - Intel Graphics ISA documentation (Xe-HPC EU ISA reference).
 #   - iga64 -p xe_hpc ground-truth decode.
 # ============================================================================
@@ -104,4 +106,28 @@
     c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
 {
     c_dst_reg = DpasOp(c_dst_reg, c_src0_reg, c_src1_reg);
+}
+
+# --- SRND — stochastic rounding (opcode 0x4D) ---
+# Typed variants only -- untyped removed to avoid collision.
+:SRND.hf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & src0_reg & dst_type=8 & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = MathOp(src0_reg, src1_reg);
+}
+
+:SRND.bf^Sat^CondMod exec_size Pred dst_reg, src0_reg, src1_reg is
+    opcode=0x4D & cmpt_ctrl=0 & Pred & CondMod & Sat & exec_size;
+    dst_reg & src0_reg & dst_type=12 & dw1_full; src1_reg & dw2_full; dw3_full
+{
+    dst_reg = MathOp(src0_reg, src1_reg);
+}
+
+# Compacted SRND
+:SRND c_exec_size c_dst_reg, c_src0_reg, c_src1_reg is
+    c_opcode=0x4D & c_cmpt_ctrl=1 & c_exec_size;
+    c_dst_reg & c_src0_reg & c_src1_reg & c_dw1_full
+{
+    c_dst_reg = MathOp(c_src0_reg, c_src1_reg);
 }
