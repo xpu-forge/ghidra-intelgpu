@@ -47,6 +47,7 @@ jobs:
         run: $GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
 
       - name: Upload artifact
+        continue-on-error: true   # an artifact upload failure must not fail a good build
         uses: actions/upload-artifact@v4
         with:
           name: ghidra-intelgpu-${{ matrix.ghidra-version }}
