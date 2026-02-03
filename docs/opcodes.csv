@@ -1,71 +1,66 @@
-opcode_hex,opcode_dec,mnemonic,category,operands,description
-0x00,0,NOP,control,none,No operation / scheduling hint
-0x01,1,MOV,alu,"dst, src0",Move (copy register)
-0x03,3,MOVI,misc,"dst, src0",Move indexed (indirect addressing)
-0x0A,10,SMOV,misc,"dst, src0",Scattered move (type conversion)
-0x20,32,JMPI,flow,"target",Jump immediate (IP-relative)
-0x21,33,BRD,flow,"target",Branch divergent
-0x22,34,IF,flow,"target",Structured if (push mask)
-0x23,35,BRC,flow,"target",Branch convergent
-0x24,36,ELSE,flow,"target",Structured else (flip mask)
-0x25,37,ENDIF,flow,none,Structured endif (pop mask)
-0x26,38,WHILE,flow,"target",While loop back-edge
-0x27,39,BREAK,flow,"target",Break from while
-0x28,40,CONT,flow,"target",Continue to while header
-0x29,41,HALT,flow,none,Terminate thread
-0x2A,42,CALLA,flow,"src0",Call absolute (indirect)
-0x2B,43,CALL,flow,"target",Call relative (IP-relative)
-0x2C,44,RET,flow,none,Return from call
-0x2D,45,GOTO,flow,"target",Unstructured goto
-0x2E,46,JOIN,flow,none,Join point for goto
-0x2F,47,WAIT,flow,"src0",Wait on notification register
-0x30,48,SYNC,memory,varies,Synchronization (BAR/ALLRD/ALLWR/FENCE)
-0x31,49,SEND,memory,"dst, src0, desc",Single-source send message
-0x32,50,SENDC,memory,"dst, src0, desc",Send conditional / EOT
-0x33,51,SENDS,memory,"dst, src0, src1, desc",Split send (dual-source)
-0x34,52,SENDSC,memory,"dst, src0, src1, desc",Split send conditional
-0x38,56,MATH,alu,"dst, src0 [, src1]",Extended math (INV/LOG/EXP/SQRT/RSQ/SIN/COS/POW)
-0x40,64,ADD,alu,"dst, src0, src1",Add
-0x41,65,MUL,alu,"dst, src0, src1",Multiply
-0x42,66,AVG,alu,"dst, src0, src1",Average
-0x43,67,FRC,alu,"dst, src0",Fraction (fractional part)
-0x44,68,RNDU,alu,"dst, src0",Round up (ceil)
-0x45,69,RNDD,alu,"dst, src0",Round down (floor)
-0x46,70,RNDE,alu,"dst, src0",Round to nearest even
-0x47,71,RNDZ,alu,"dst, src0",Round toward zero (truncate)
-0x48,72,MAC,alu,"dst, src0, src1",Multiply-accumulate (dst = src0 * src1 + acc)
-0x49,73,MACH,alu,"dst, src0, src1",Multiply-accumulate high (upper 32 bits)
-0x4A,74,ADDC,alu,"dst, src0, src1",Add with carry
-0x4B,75,SUBB,alu,"dst, src0, src1",Subtract with borrow
-0x4C,76,LZD,alu,"dst, src0",Leading zero detect
-0x4E,78,FBH,alu,"dst, src0",First bit high
-0x4F,79,FBL,alu,"dst, src0",First bit low
-0x50,80,CBIT,alu,"dst, src0",Count bits (popcount)
-0x51,81,BFI,alu,"dst, src0, src1",Bit field insert
-0x52,82,BFE,alu,"dst, src0, src1",Bit field extract
-0x53,83,BFREV,alu,"dst, src0",Bit field reverse
-0x54,84,DP4A,alu,"dst, src0, src1",Dot product 4-element accumulate
-0x56,86,ADD3,alu,"dst, src0, src1",Three-way add (Xe+)
-0x57,87,DPAS,alu,"dst, src0, src1",Dot product accumulate systolic (XMX)
-0x58,88,MAD,alu,"dst, src0, src1",Multiply-add (dst = src0 * src1 + dst)
-0x59,89,LRP,alu,"dst, src0, src1",Linear interpolation
-0x5A,90,CMP,alu,"dst, src0, src1",Compare (sets flags)
-0x5B,91,CMPN,alu,"dst, src0, src1",Compare NaN
-0x5C,92,MADM,alu,"dst, src0, src1",Multiply-add modified (accumulator)
-0x60,96,AND,alu,"dst, src0, src1",Bitwise AND
-0x61,97,OR,alu,"dst, src0, src1",Bitwise OR
-0x62,98,XOR,alu,"dst, src0, src1",Bitwise XOR
-0x63,99,NOT,alu,"dst, src0",Bitwise NOT
-0x64,100,SHR,alu,"dst, src0, src1",Shift right (logical)
-0x65,101,SHL,alu,"dst, src0, src1",Shift left
-0x66,102,ASR,alu,"dst, src0, src1",Arithmetic shift right
-0x67,103,ROR,alu,"dst, src0, src1",Rotate right
-0x68,104,ROL,alu,"dst, src0, src1",Rotate left
-0x69,105,DIM,misc,"dst, src0, src1",Minimum absolute difference
-0x6A,106,PLN,misc,"dst, src0, src1",Plane equation
-0x6B,107,LINE,misc,"dst, src0, src1",Line equation
-0x6C,108,SEL,alu,"dst, src0, src1",Conditional select
-0x70,112,BFN,misc,"dst, src0, src1",Bitwise function (3-source LUT, Xe+)
-0x72,114,DPASW,alu,"dst, src0, src1",DPAS Wide (larger systolic array, Xe-HPC only)
-0x4D,77,SRND,misc,"dst, src0, src1",Stochastic rounding (Xe-HPC and Xe2 only)
-0x7F,127,ILLEGAL,misc,none,Illegal instruction
+opcode_hex,opcode_dec,mnemonic,category,platforms
+0x00,0,illegal,control,Gen12 XeHPG XeHPC Xe2
+0x01,1,sync,sync,Gen12 XeHPG XeHPC Xe2
+0x20,32,jmpi,control,Gen12 XeHPG XeHPC Xe2
+0x21,33,brd,control,Gen12 XeHPG XeHPC Xe2
+0x22,34,if,control,Gen12 XeHPG XeHPC Xe2
+0x23,35,brc,control,Gen12 XeHPG XeHPC Xe2
+0x24,36,else,control,Gen12 XeHPG XeHPC Xe2
+0x25,37,endif,control,Gen12 XeHPG XeHPC Xe2
+0x27,39,while,control,Gen12 XeHPG XeHPC Xe2
+0x28,40,break,control,Gen12 XeHPG XeHPC Xe2
+0x29,41,cont,control,Gen12 XeHPG XeHPC Xe2
+0x2A,42,halt,control,Gen12 XeHPG XeHPC Xe2
+0x2B,43,calla,control,Gen12 XeHPG XeHPC Xe2
+0x2C,44,call,control,Gen12 XeHPG XeHPC Xe2
+0x2D,45,ret,control,Gen12 XeHPG XeHPC Xe2
+0x2E,46,goto,control,Gen12 XeHPG XeHPC Xe2
+0x2F,47,join,control,Gen12 XeHPG XeHPC Xe2
+0x31,49,send,memory,Gen12 XeHPG XeHPC Xe2
+0x32,50,sendc,memory,Gen12 XeHPG XeHPC Xe2
+0x38,56,math,math,Gen12 XeHPG XeHPC Xe2
+0x40,64,add,alu,Gen12 XeHPG XeHPC Xe2
+0x41,65,mul,alu,Gen12 XeHPG XeHPC Xe2
+0x42,66,avg,alu,Gen12 XeHPG XeHPC Xe2
+0x43,67,frc,convert,Gen12 XeHPG XeHPC Xe2
+0x44,68,rndu,convert,Gen12 XeHPG XeHPC Xe2
+0x45,69,rndd,convert,Gen12 XeHPG XeHPC Xe2
+0x46,70,rnde,convert,Gen12 XeHPG XeHPC Xe2
+0x47,71,rndz,convert,Gen12 XeHPG XeHPC Xe2
+0x48,72,mac,alu,Gen12 XeHPG XeHPC Xe2
+0x49,73,mach,alu,Gen12 XeHPG XeHPC Xe2
+0x4A,74,lzd,bitwise,Gen12 XeHPG XeHPC Xe2
+0x4B,75,fbh,bitwise,Gen12 XeHPG XeHPC Xe2
+0x4C,76,fbl,bitwise,Gen12 XeHPG XeHPC Xe2
+0x4D,77,cbit,bitwise,Gen12 XeHPG XeHPC Xe2
+0x4E,78,addc,alu,Gen12 XeHPG XeHPC Xe2
+0x4F,79,subb,alu,Gen12 XeHPG XeHPC Xe2
+0x52,82,add3,alu,XeHPG XeHPC Xe2
+0x53,83,macl,alu,XeHPC Xe2
+0x54,84,srnd,alu,XeHPC Xe2
+0x58,88,dp4a,alu,Gen12 XeHPG XeHPC Xe2
+0x59,89,dpas,matrix,XeHPG XeHPC Xe2
+0x5A,90,dpasw,matrix,XeHPG
+0x5B,91,mad,alu,Gen12 XeHPG XeHPC Xe2
+0x5D,93,madm,alu,XeHPG XeHPC Xe2
+0x60,96,nop,control,Gen12 XeHPG XeHPC Xe2
+0x61,97,mov,move,Gen12 XeHPG XeHPC Xe2
+0x62,98,sel,move,Gen12 XeHPG XeHPC Xe2
+0x63,99,movi,move,Gen12 XeHPG XeHPC Xe2
+0x64,100,not,bitwise,Gen12 XeHPG XeHPC Xe2
+0x65,101,and,bitwise,Gen12 XeHPG XeHPC Xe2
+0x66,102,or,bitwise,Gen12 XeHPG XeHPC Xe2
+0x67,103,xor,bitwise,Gen12 XeHPG XeHPC Xe2
+0x68,104,shr,bitwise,Gen12 XeHPG XeHPC Xe2
+0x69,105,shl,bitwise,Gen12 XeHPG XeHPC Xe2
+0x6B,107,bfn,bitwise,XeHPG XeHPC Xe2
+0x6C,108,asr,bitwise,Gen12 XeHPG XeHPC Xe2
+0x6E,110,ror,bitwise,Gen12 XeHPG XeHPC Xe2
+0x6F,111,rol,bitwise,Gen12 XeHPG XeHPC Xe2
+0x70,112,cmp,move,Gen12 XeHPG XeHPC Xe2
+0x71,113,cmpn,move,Gen12 XeHPG XeHPC Xe2
+0x72,114,csel,move,Gen12 XeHPG XeHPC Xe2
+0x77,119,bfrev,bitwise,Gen12 XeHPG XeHPC Xe2
+0x78,120,bfe,bitwise,Gen12 XeHPG XeHPC Xe2
+0x79,121,bfi1,bitwise,Gen12 XeHPG XeHPC Xe2
+0x7A,122,bfi2,bitwise,Gen12 XeHPG XeHPC Xe2
