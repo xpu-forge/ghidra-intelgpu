@@ -10,10 +10,10 @@
   </context_data>
 
   <register_data>
-    <register name="f0_0" group="Flag"/>
-    <register name="f0_1" group="Flag"/>
-    <register name="f1_0" group="Flag"/>
-    <register name="f1_1" group="Flag"/>
+    <register name="f0" group="Flag"/>
+    <register name="f1" group="Flag"/>
+    <register name="f2" group="Flag"/>
+    <register name="f3" group="Flag"/>
     <register name="ce0" group="Special"/>
     <register name="sr0" group="Special"/>
     <register name="cr0" group="Special"/>
@@ -22,6 +22,11 @@
     <register name="tdr0" group="Special"/>
     <register name="tm0" group="Special"/>
     <register name="dbg0" group="Special"/>
+    <register name="fc0" group="Special"/>
+    <register name="msg0" group="Special"/>
+    <register name="mme0" group="Special"/>
+    <register name="a0" group="Special"/>
+    <register name="null_reg" group="Special"/>
     <register name="r0" group="ThreadPayload"/>
     <register name="r1" group="ThreadPayload"/>
     <register name="r2" group="ThreadPayload"/>

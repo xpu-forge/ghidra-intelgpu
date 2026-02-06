@@ -1,0 +1,1194 @@
+#!/usr/bin/env python3
+"""Generate the per-variant Intel GPU SLEIGH instruction files.
+
+The encoding facts this consumes live in ``data/encoding/*.json``.  Each entry
+was obtained by taking a real instruction word out of the test corpus,
+changing exactly one field, and recording what Intel's own disassembler
+(``iga64``, shipped with intel-graphics-compiler) rendered for it.
+``docs/ENCODING.md`` describes the procedure and how to redo it.
+
+Two encoding families are covered:
+
+  A  Gen12 / Xe-LP and Xe-HPG / Xe-LPG (``tgllp``, ``dg2``, ``mtl``)
+  B  Xe-HPC and Xe2 (``pvc``, ``bmg``) -- a wider software-scoreboard field
+     moves execution size, execution offset, predicate control and the flag
+     register to different bit positions.
+
+Output syntax deliberately matches ``iga64``'s so that a Ghidra disassembly can
+be diffed against the vendor tool directly instead of eyeballed.
+
+SLEIGH does not backtrack: if a constructor's pattern matches but one of its
+operand sub-tables does not, disassembly stops at that address instead of
+trying the next candidate.  Every sub-table emitted here is therefore total
+over the field values it can see, and any condition a sub-table cannot cover
+(indirect addressing, an immediate in the src0 slot of a two-source
+instruction) is excluded in the *parent* pattern so the catch-all constructor
+picks it up and the instruction stream stays in step.
+"""
+
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+ENC = os.path.join(ROOT, "data", "encoding")
+LANG = os.path.join(ROOT, "data", "languages")
+
+VARIANTS = [
+    # Gen9 uses a third encoding family -- a different opcode map, Align1 /
+    # Align16 access modes, and different field positions again.  None of it
+    # has been derived yet, so the Gen9 variant decodes instruction *lengths*
+    # only and renders every instruction as undecoded.  That is deliberate: the
+    # module previously decoded Gen9 with the Xe opcode map, which produced
+    # confident and wrong mnemonics for every instruction.
+    ("gen9",   None,    "A", "Gen9 (Skylake) -- lengths only, not yet decoded"),
+    ("gen12",  "12p1",  "A", "Gen12 / Xe-LP (Tiger Lake, DG1)"),
+    ("xe_hpg", "12p71", "A", "Xe-HPG / Xe-LPG (DG2 Alchemist, Meteor Lake)"),
+    ("xe_hpc", "12p72", "B", "Xe-HPC (Ponte Vecchio)"),
+    ("xe2",    "2",     "B", "Xe2 (Battlemage, Lunar Lake)"),
+]
+
+COMMON = dict(
+    opcode=(0, 6), dbgctrl=(7, 7), cmptctrl=(29, 29), bkpt=(30, 30),
+    maskctrl=(31, 31), atomic=(32, 32), accwren=(33, 33), sat=(34, 34),
+    dstaddr=(35, 35), dsttype=(36, 39), src0type=(40, 43), src0mod=(44, 45),
+    src0immrf=(46, 46), src1immrf=(47, 47), dsthstride=(48, 49), dstrf=(50, 50),
+    dstsubreg=(51, 55), dstreg=(56, 63), src0hstride=(64, 65), src0rf=(66, 66),
+    src0subreg=(67, 71), src0reg=(72, 79), src0addr=(80, 80), src0width=(81, 83),
+    src1type=(88, 91), condmod=(92, 95), src1hstride=(96, 97), src1rf=(98, 98),
+    src1subreg=(99, 103), src1reg=(104, 111), src1addr=(112, 112),
+    src1width=(113, 115), src1mod=(120, 121),
+)
+# Unit of the sub-register field, in bytes.  On Xe-HPC and Xe2 the field counts
+# 2-byte units and the odd byte lives in a separate bit, so a byte-typed
+# operand at an odd offset needs both.  Positions established by bit-flipping
+# a `mov (2|M0) r1.10<1>:ub r0.11<0;1,0>:ub` against iga64.  No such bit was
+# found for source 1, and no byte-typed source 1 at an odd offset appears in
+# the corpus, so source 1 uses the field alone.
+SUBREG_UNIT = {"A": 1, "B": 2}
+SUBREG_ODDBIT = {"B": {"dst": 33, "src0": 87}}
+
+FAMILY = {
+    "A": dict(swsb=(8, 15), execsize=(16, 18), execoff=(19, 21), flagreg=(22, 23),
+              predctrl=(24, 27), predinv=(28, 28),
+              src0vstride=(84, 87), src1vstride=(116, 119)),
+    "B": dict(swsb=(8, 17), execsize=(18, 20), flagreg=(21, 23), execoff=(24, 25),
+              predctrl=(26, 27), predinv=(28, 28),
+              src0vstride=(84, 86), src1vstride=(116, 118)),
+}
+
+# Opcode map, derived by enumerating bits [6:0] against iga64 on each platform.
+# 'b1'/'b2' are the one- and two-source basic forms; everything else is a form
+# this generator does not yet render and is deliberately left to the catch-all.
+OPCODES = {
+    0x00: ("illegal", "nullary"),
+    0x40: ("add", "b2"), 0x41: ("mul", "b2"), 0x42: ("avg", "b2"),
+    0x43: ("frc", "b1"), 0x44: ("rndu", "b1"), 0x45: ("rndd", "b1"),
+    0x46: ("rnde", "b1"), 0x47: ("rndz", "b1"), 0x48: ("mac", "b2"),
+    0x49: ("mach", "b2"), 0x4a: ("lzd", "b1"), 0x4b: ("fbh", "b1"),
+    0x4c: ("fbl", "b1"), 0x4d: ("cbit", "b1"), 0x4e: ("addc", "b2"),
+    0x4f: ("subb", "b2"),
+    0x60: ("nop", "nullary"), 0x61: ("mov", "b1"),
+    0x62: ("sel", "b2"), 0x63: ("movi", "b1"), 0x64: ("not", "b1"),
+    0x65: ("and", "b2"), 0x66: ("or", "b2"), 0x67: ("xor", "b2"),
+    0x68: ("shr", "b2"), 0x69: ("shl", "b2"), 0x6c: ("asr", "b2"),
+    0x6e: ("ror", "b2"), 0x6f: ("rol", "b2"), 0x70: ("cmp", "b2"),
+    0x71: ("cmpn", "b2"), 0x77: ("bfrev", "b1"), 0x79: ("bfi1", "b2"),
+}
+# Opcodes that exist only from a given platform onward.  Gen12 has none of
+# these; leaving them out of the Gen12 tables is what stops a Tiger Lake binary
+# decoding an Xe-HPG-only instruction.
+PLATFORM_EXTRA = {
+    "12p1":  {},
+    "12p71": {},
+    "12p72": {0x53: ("macl", "b2"), 0x54: ("srnd", "b2")},
+    "2":     {0x53: ("macl", "b2"), 0x54: ("srnd", "b2")},
+}
+
+# Type value -> (printed suffix, size in bytes).  Values 8, 12, 14 and 15 name
+# no type on any platform measured, and 13 is bfloat16 only on Xe-HPC / Xe2;
+# unnamed slots render "???" rather than a plausible-looking guess.
+TYPES = {
+    0: ("ub", 1), 1: ("uw", 2), 2: ("ud", 4), 3: ("uq", 8),
+    4: ("b", 1), 5: ("w", 2), 6: ("d", 4), 7: ("q", 8),
+    9: ("hf", 2), 10: ("f", 4), 11: ("df", 8), 13: ("bf", 2),
+}
+SIZE_CLASS = {1: [], 2: [], 4: [], 8: []}
+for _v in range(16):
+    SIZE_CLASS[TYPES.get(_v, ("???", 1))[1]].append(_v)
+
+# Immediate rendering per type value: iga64 prints unsigned integer immediates
+# in hex and signed ones in signed decimal.  Floating-point immediates are
+# compared against iga64 -Xprint-hex-floats, so both sides show the bit pattern.
+IMM_ALIAS = {
+    0: ("i8h", "ub"), 1: ("i16h", "uw"), 2: ("i32h", "ud"),
+    4: ("i8d", "b"), 5: ("i16d", "w"), 6: ("i32d", "d"),
+    8: ("i32h", "???"), 9: ("i16h", "hf"), 10: ("i32h", "f"),
+    12: ("i32h", "???"), 13: ("i16h", "bf"), 14: ("i32h", "???"),
+    15: ("i32h", "???"),
+}
+# 64-bit immediate types (uq, q, df) put the literal across the last two
+# dwords, which no single token of this tiling spans, and the low half of it
+# lands where the conditional modifier would be.  Decoding the low 32 bits
+# would print a wrong value *and* a conditional modifier that is not there, so
+# these are left to the catch-all instead.
+IMM_UNDECODED = {3, 7, 11}
+
+# Conditional-modifier values that iga64 renders as nothing at all.
+COND_NONE = [0, 7, 10, 11, 12, 13, 14, 15]
+COND_SOME = [v for v in range(16) if v not in COND_NONE]
+# ARF high nibbles whose register name iga64 prints without a sub-register.
+ARF_NOSUB = [0, 4, 6, 10, 14]
+
+# Bit positions of the compacted (64-bit) form, Gen12 / Xe-HPG family.
+COMPACT_F = dict(opcode=(0, 6), dbg=(7, 7), swsb=(8, 15), dstreg=(16, 23),
+                 ctrl=(24, 28), cmpt=(29, 29), dt=(30, 34), sub=(35, 39),
+                 src0reg=(40, 47), src0idx=(48, 51), src1idx=(52, 55),
+                 src1reg=(56, 63), imm=(52, 63))
+TYPESIZE = {t: sz for t, sz in TYPES.values()} if False else {
+    "ub": 1, "b": 1, "uw": 2, "w": 2, "hf": 2, "bf": 2,
+    "ud": 4, "d": 4, "f": 4, "v": 4, "uv": 4, "vf": 4,
+    "uq": 8, "q": 8, "df": 8,
+}
+# How iga64 renders a compacted 12-bit immediate, by printed type: signed
+# decimal for signed integer types, hex for unsigned ones, and for a float the
+# 12 bits are the top of the 32-bit pattern.  Established by enumerating the
+# field (see docs/ENCODING.md).
+IMM_SIGNED = {"b", "w", "d", "q"}
+IMM_FLOAT = {"f"}
+
+# Branch forms.  A branch instruction puts its 32-bit relative targets in the
+# last two dwords: JIP in the last, UIP in the one before it, both byte offsets
+# from the start of the instruction.  iga64 prints JIP first, so the two-target
+# forms read the *last* dword first -- getting that round the wrong way put 137
+# of the corpus's branches out by having the operands transposed while every
+# other field matched.  Only the shapes observed in the corpus or
+# confirmed against iga64 are listed; the rest of the 0x2x range is left to the
+# catch-all rather than guessed at.
+BRANCH2 = {0x22: "if", 0x24: "else", 0x28: "break", 0x2e: "goto"}
+BRANCH1 = {0x25: "endif", 0x27: "while", 0x2f: "join"}
+# jmpi is the one branch iga64 prints without an execution size.
+BRANCH_NOEXEC = {0x20: "jmpi"}
+
+# `math` and `sync` put a sub-function where an ALU instruction puts the
+# conditional modifier, and iga64 prints neither an execution size for sync nor
+# a conditional modifier for either.  Values enumerated against iga64; the
+# entries it rejects on every base tried are left out rather than invented, and
+# so are the two `mme`-typed forms (invm, rsqtm), whose operands render
+# differently again.
+MATH1 = {1: "inv", 2: "log", 3: "exp", 4: "sqt", 5: "rsqt", 6: "sin", 7: "cos"}
+MATH2 = {11: "idiv", 12: "iqot", 13: "irem"}
+SYNC_NOP = 0
+SYNC_BAR = 14
+
+# Compacted field positions for the Xe-HPC / Xe2 family.  The data-type index
+# is split across two runs of bits, with the compaction bit in between.
+COMPACT_FB = dict(opcode=(0, 6), swsb=(7, 17), ctrl=(18, 22), src0idx=(23, 25),
+                  dtlo=(26, 28), cmpt=(29, 29), dthi=(30, 31), dstreg=(32, 39),
+                  src0reg=(40, 47), sub=(48, 51), src1idx=(52, 55),
+                  src1reg=(56, 63), imm=(52, 63))
+
+
+def dtset(values):
+    """Constraint over the split data-type index of the Xe-HPC / Xe2 form."""
+    return "(" + " | ".join(f"(c_dtlo={v & 7} & c_dthi={(v >> 3) & 3})"
+                            for v in values) + ")"
+
+
+def arf_name(n):
+    """Architecture-register name with the probe's sub-register suffix removed."""
+    if not n:
+        return "???"
+    return re.sub(r"\.\d+$", "", n)
+
+
+def bits(fam, name):
+    return FAMILY[fam].get(name) or COMMON[name]
+
+
+def orset(field, values):
+    return "(" + " | ".join(f"{field}={v}" for v in values) + ")"
+
+
+class Gen:
+    def __init__(self, stem, plat, fam, desc, enc, rgn, cmp=None, sync=None):
+        self.stem, self.plat, self.fam, self.desc = stem, plat, fam, desc
+        self.enc, self.rgn, self.cmp, self.sync = enc, rgn, cmp, sync
+        self.out = []
+
+    def w(self, s=""):
+        self.out.append(s)
+
+    def f(self, name, tok, extra=""):
+        """Emit a field declaration, rebased on the token that contains it.
+        tok is the token's first bit expressed as a multiple of 32 (t0 -> 0,
+        t1 -> 1 i.e. bit 32, t2 -> 2.75 i.e. bit 88)."""
+        lo, hi = bits(self.fam, name)
+        base = int(32 * tok)
+        self.w(f"    {name:<14}= ({lo - base},{hi - base}){extra}")
+
+    # ---------------------------------------------------------------- tokens
+    #
+    # The 128-bit word is split into three tokens rather than four dwords:
+    #
+    #   t0  bytes  0..3   opcode and instruction control
+    #   t1  bytes  4..10  destination and source 0, complete
+    #   t2  bytes 11..15  source 1, complete
+    #
+    # This is not cosmetic.  iga64 prints a sub-register index in units of the
+    # operand's type, so rendering an operand needs its type and its
+    # sub-register *in the same token* -- a SLEIGH sub-table cannot span a
+    # token boundary.  On the natural dword split, each operand's type sits in
+    # one dword and its sub-register in the next, which forces the type size to
+    # be resolved in the top-level constructor and multiplies it by sixteen.
+    # With this tiling every operand is self-contained.
+    def tokens(self):
+        self.w("# " + "=" * 74)
+        self.w(f"# Intel GPU EU instruction encoding -- {self.desc}")
+        self.w("#")
+        self.w("# GENERATED by scripts/gen_sleigh.py from data/encoding/*.json.")
+        self.w("# Do not edit by hand: edit the generator or the encoding tables.")
+        self.w(f"# Encoding family {self.fam}; iga64 platform -p={self.plat}.")
+        self.w("# " + "=" * 74)
+        self.w()
+        self.w("define token t0 (32)")
+        for n in ("opcode", "dbgctrl", "swsb", "execsize", "execoff", "flagreg",
+                  "predctrl", "predinv", "cmptctrl", "bkpt", "maskctrl"):
+            self.f(n, 0)
+        self.w("    t0_any        = (0,31)")
+        self.w(";")
+        self.w()
+        self.w("define token t1 (56)")
+        for n in ("atomic", "accwren", "sat", "dstaddr", "dsttype", "src0type",
+                  "src0mod", "src0immrf", "src1immrf", "dsthstride", "dstrf",
+                  "src0hstride", "src0rf", "src0addr", "src0width", "src0vstride"):
+            self.f(n, 1)
+        for n in ("src0hstride", "src0width", "src0vstride"):
+            lo, hi = bits(self.fam, n)
+            self.w(f"    {n + '_n':<14}= ({lo-32},{hi-32})")
+        lo, hi = bits(self.fam, "dstsubreg")
+        for sz in (1, 2, 4, 8):
+            self.w(f"    dstsub{sz:<8}= ({lo-32},{hi-32})")
+        odd = SUBREG_ODDBIT.get(self.fam, {})
+        if "dst" in odd:
+            self.w(f"    dstsub1odd    = ({lo-32},{hi-32})")
+            self.w(f"    dstsublo      = ({odd['dst']-32},{odd['dst']-32})")
+        lo, hi = bits(self.fam, "src0subreg")
+        for sz in (1, 2, 4, 8):
+            self.w(f"    src0sub{sz:<7}= ({lo-32},{hi-32})")
+        if "src0" in odd:
+            self.w(f"    src0sub1odd   = ({lo-32},{hi-32})")
+            self.w(f"    src0sublo     = ({odd['src0']-32},{odd['src0']-32})")
+        lo, hi = bits(self.fam, "dstreg")
+        for a in ("dstreg_grf", "dstreg_arf", "dstreg_v", "dstarf_v"):
+            self.w(f"    {a:<14}= ({lo-32},{hi-32})")
+        self.w(f"    dstreg_hi     = ({lo-32+4},{hi-32})")
+        lo, hi = bits(self.fam, "src0reg")
+        for a in ("src0reg_grf", "src0reg_arf", "src0reg_v", "src0arf_v"):
+            self.w(f"    {a:<14}= ({lo-32},{hi-32})")
+        self.w(f"    src0reg_hi    = ({lo-32+4},{hi-32})")
+        self.w("    t1_any        = (0,55)")
+        self.w(";")
+        self.w()
+        self.w("define token t2 (40)")
+        for n in ("src1type", "condmod", "src1hstride", "src1rf", "src1addr",
+                  "src1width", "src1vstride", "src1mod"):
+            self.f(n, 2.75)
+        for n in ("src1hstride", "src1width", "src1vstride"):
+            lo, hi = bits(self.fam, n)
+            self.w(f"    {n + '_n':<14}= ({lo-88},{hi-88})")
+        lo, hi = bits(self.fam, "src1subreg")
+        for sz in (1, 2, 4, 8):
+            self.w(f"    src1sub{sz:<7}= ({lo-88},{hi-88})")
+        lo, hi = bits(self.fam, "src1reg")
+        for a in ("src1reg_grf", "src1reg_arf", "src1reg_v", "src1arf_v"):
+            self.w(f"    {a:<14}= ({lo-88},{hi-88})")
+        self.w(f"    src1reg_hi    = ({lo-88+4},{hi-88})")
+        self.w("    i8h           = (8,15)")
+        self.w("    i8d           = (8,15) signed dec")
+        self.w("    i32h          = (8,39)")
+        self.w("    i32d          = (8,39) signed dec")
+        self.w("    i16h          = (8,23)")
+        self.w("    i16d          = (8,23) signed dec")
+        self.w("    immval        = (8,39)")
+        self.w("    t2_any        = (0,39)")
+        self.w(";")
+        self.w()
+        self.w("# Branch forms retile the word: a 32-bit relative target")
+        self.w("# straddles the t1/t2 boundary, so branches use four dwords.")
+        self.w("define token tb1 (32)")
+        self.w("    brctl         = (1,1)")
+        self.w("    tb1_any       = (0,31)")
+        self.w(";")
+        self.w()
+        self.w("define token tb2 (32)")
+        self.w("    uip           = (0,31) signed")
+        self.w("    tb2_any       = (0,31)")
+        self.w(";")
+        self.w()
+        self.w("define token tb3 (32)")
+        self.w("    jip           = (0,31) signed")
+        self.w("    tb3_any       = (0,31)")
+        self.w(";")
+        self.w()
+        self.compact_token()
+
+    def compact_token(self):
+        """The 64-bit compacted form, as one token.
+
+        Compaction replaces the control and operand fields with small indices
+        into per-platform tables.  Everything the renderer needs is inside this
+        one 8-byte token, so each operand is again a self-contained sub-table.
+        """
+        if not self.cmp:
+            self.w("# The compacted (64-bit) form is not decoded for this")
+            self.w("# variant: no tables have been derived for it.  The token")
+            self.w("# exists so the catch-all still consumes exactly eight")
+            self.w("# bytes and the rest of the section stays in step.")
+            self.w("define token tc (64)")
+            self.w("    c_cmpt        = (29,29)")
+            self.w("    c_any         = (0,63)")
+            self.w(";")
+            self.w()
+            return
+        if self.fam == "B":
+            return self.compact_token_b()
+        F = COMPACT_F
+        self.w("define token tc (64)")
+        for n in ("opcode", "dbg", "swsb", "ctrl", "cmpt", "dt", "src0idx",
+                  "src1idx"):
+            lo, hi = F[n]
+            self.w(f"    {'c_' + n:<14}= ({lo},{hi})")
+        lo, hi = F["sub"]
+        for pfx in ("d", "s0", "s1"):
+            for sz in (1, 2, 4, 8):
+                self.w(f"    {'c_%ssub%d' % (pfx, sz):<14}= ({lo},{hi})")
+        for who in ("dst", "src0", "src1"):
+            lo, hi = F[who + "reg"]
+            for suf in ("_grf", "_arf", "_v", "_arfv"):
+                self.w(f"    {'c_' + who + suf:<14}= ({lo},{hi})")
+            self.w(f"    {'c_' + who + '_hi':<14}= ({lo+4},{hi})")
+        lo, hi = F["imm"]
+        self.w(f"    c_imms        = ({lo},{hi}) signed")
+        self.w(f"    c_immu        = ({lo},{hi})")
+        self.w(f"    c_immf        = ({lo},{hi})")
+        self.w(f"    c_immv        = ({lo},{hi}) signed")
+        self.w("    c_any         = (0,63)")
+        self.w(";")
+        self.w()
+
+    # --------------------------------------------------------------- attach
+    @staticmethod
+    def wrap(items, per=8):
+        return "\n".join("    " + " ".join(items[i:i + per])
+                         for i in range(0, len(items), per))
+
+    def attach(self):
+        e = self.enc
+        self.w("# Register names exactly as iga64 prints them.")
+        self.w("attach names [ dstreg_grf src0reg_grf src1reg_grf ] [")
+        self.w(self.wrap([f'"{n}"' for n in e["grfnames"]]))
+        self.w("];")
+        self.w()
+        self.w("# The probe that produced these names had sub-register zero,")
+        self.w("# so iga64 printed e.g. \"acc0.0\"; the sub-register is supplied")
+        self.w("# separately here, and the trailing \".0\" is trimmed off.")
+        self.w("attach names [ dstreg_arf src0reg_arf src1reg_arf ] [")
+        self.w(self.wrap([f'"{arf_name(n)}"' for n in e["arfnames"]]))
+        self.w("];")
+        self.w()
+        self.w("# P-code storage.  The printed register name is exact; the")
+        self.w("# modelled varnode is coarse -- several architecture-register")
+        self.w("# sub-numbers share one, and a GRF is modelled by its first")
+        self.w("# dword only, because the real register is 32 bytes wide and")
+        self.w("# every operand is a strided region over it.")
+        self.w("attach variables [ dstreg_v src0reg_v src1reg_v ] [")
+        self.w(self.wrap([f"r{i % 128}" for i in range(256)]))
+        self.w("];")
+        self.w()
+        NIB = {0: "null_reg", 1: "a0", 4: "ce0", 5: "msg0", 6: "null_reg",
+               7: "sr0", 8: "cr0", 9: "n0", 10: "null_reg", 11: "tdr0",
+               12: "tm0", 13: "fc0", 14: "null_reg", 15: "dbg0"}
+        av = []
+        for i in range(256):
+            hi, lo = i >> 4, i & 15
+            av.append(f"acc{lo % 8}" if hi == 2 else
+                      (f"f{lo % 4}" if hi == 3 else NIB[hi]))
+        self.w("attach variables [ dstarf_v src0arf_v src1arf_v ] [")
+        self.w(self.wrap(av))
+        self.w("];")
+        self.w()
+        self.w("attach names execsize [ " +
+               " ".join(f'"{s}"' for s in e["execsize"]) + " ];")
+        self.w("attach names execoff [ " +
+               " ".join(f'"{s}"' for s in e["execoff"]) + " ];")
+        self.w("attach names dsthstride [ " +
+               " ".join(f'"{s}"' for s in e["dsthstride"]) + " ];")
+        self.w()
+        self.w("# Sub-register index is printed in units of the operand type,")
+        self.w(f"# and the field itself counts {SUBREG_UNIT[self.fam]}-byte units,")
+        self.w("# so the offset gets a name table per type size.")
+        unit = SUBREG_UNIT[self.fam]
+        for pfx in ("dst", "src0", "src1"):
+            for sz in (1, 2, 4, 8):
+                self.w(f"attach names {pfx}sub{sz} [ " +
+                       " ".join(f'".{(k * unit) // sz}"' for k in range(32)) + " ];")
+        for pfx in SUBREG_ODDBIT.get(self.fam, {}):
+            self.w(f"attach names {pfx}sub1odd [ " +
+                   " ".join(f'".{k * unit + 1}"' for k in range(32)) + " ];")
+        self.w()
+
+    # ------------------------------------------------------------ subtables
+    def subtables(self):
+        e, fam = self.enc, self.fam
+        nflag = 1 << (bits(fam, "flagreg")[1] - bits(fam, "flagreg")[0] + 1)
+        npred = 1 << (bits(fam, "predctrl")[1] - bits(fam, "predctrl")[0] + 1)
+        self.w("# Write-enable / no-mask flag merged with the predicate, the way")
+        self.w("# iga64 renders the pair.  Decomposed rather than enumerated over")
+        self.w("# the cross product: the .sla decoder in Ghidra 12 fails to load a")
+        self.w("# grammar much beyond a couple of thousand constructors, so tables")
+        self.w("# are kept factored wherever the rendering allows it.")
+        nopred = [pc for pc in range(npred)
+                  if not e["predpfx"]["0,0,0,%d" % pc]]
+        haspred = [pc for pc in range(npred) if pc not in nopred]
+        for inv in range(2):
+            for fr in range(nflag):
+                for pc in haspred:
+                    body = e["predpfx"]["0,%d,%d,%d" % (inv, fr, pc)]
+                    self.w(f'PredBody: "{body}" is predinv={inv} & flagreg={fr} '
+                           f"& predctrl={pc} {{ }}")
+        self.w(f'PredPfx: "" is maskctrl=0 & {orset("predctrl", nopred)} {{ }}')
+        self.w(f'PredPfx: "(W)" is maskctrl=1 & {orset("predctrl", nopred)} {{ }}')
+        self.w('PredPfx: "("^PredBody^")" is maskctrl=0 & PredBody { }')
+        self.w('PredPfx: "(W&"^PredBody^")" is maskctrl=1 & PredBody { }')
+        self.w()
+        self.w('ExecInfo: "("^execsize^"|"^execoff^")" is execsize & execoff { }')
+        self.w()
+        self.w("# Conditional modifier, split from the flag register it writes")
+        self.w("# because the two live in different dwords and SLEIGH cannot")
+        self.w("# span a token boundary inside one sub-table.")
+        for cm in range(16):
+            s = e["condmod"]["0,%d" % cm]
+            code = s.split(")")[0] + ")" if s else ""
+            self.w(f'CondCode: "{code}" is condmod={cm} {{ }}' if code
+                   else f'CondCode: "" is condmod={cm} {{ }}')
+        for fr in range(nflag):
+            s = e["condmod"]["%d,1" % fr]
+            name = s.split(")")[-1] if s else ""
+            self.w(f'FlagSel: "{name}" is flagreg={fr} {{ }}')
+        self.w()
+        self.w('Sat: "" is sat=0 { }')
+        self.w('Sat: "(sat)" is sat=1 { }')
+        self.w()
+        for tbl, fldname in (("Src0Mod", "src0mod"), ("Src1Mod", "src1mod")):
+            for k, disp in enumerate(e["srcmod"]):
+                self.w(f'{tbl}: "{disp}" is {fldname}={k} {{ }}' if disp
+                       else f'{tbl}: "" is {fldname}={k} {{ }}')
+        self.w()
+        for tbl, fldname in (("DstType", "dsttype"), ("Src0Type", "src0type"),
+                             ("Src1Type", "src1type")):
+            for v in range(16):
+                t = TYPES.get(v)
+                self.w(f'{tbl}: ":{t[0] if t else "???"}" is {fldname}={v} {{ }}')
+        self.w()
+        self.w("# Source region <vertical stride; width, horizontal stride>.")
+        self.w("# Factored into the shapes iga64 actually prints rather than")
+        self.w("# enumerated over 512 combinations per source.")
+        for which in ("src0", "src1"):
+            W = which.capitalize()
+            vsb = bits(fam, which + "vstride")
+            nv = 1 << (vsb[1] - vsb[0] + 1)
+            tab = self.rgn[which]
+            vsname, wname, hsname = {}, {}, {}
+            for a in range(nv):
+                m = re.match(r"^<(\d+);(\d+),(\d+)>$", tab["%d,0,0" % a])
+                if m: vsname[a] = m.group(1)
+            for b in range(8):
+                m = re.match(r"^<(\d+);(\d+),(\d+)>$", tab["0,%d,0" % b])
+                if m: wname[b] = m.group(2)
+            for c in range(4):
+                m = re.match(r"^<(\d+);(\d+),(\d+)>$", tab["0,0,%d" % c])
+                if m: hsname[c] = m.group(3)
+            self.w(f"attach names {which}vstride_n [ " + " ".join(
+                f'"{vsname.get(a, "?")}"' for a in range(nv)) + " ];")
+            self.w(f"attach names {which}width_n [ " + " ".join(
+                f'"{wname.get(b, "?")}"' for b in range(8)) + " ];")
+            self.w(f"attach names {which}hstride_n [ " + " ".join(
+                f'"{hsname.get(c, "?")}"' for c in range(4)) + " ];")
+            shape = {}
+            for a in range(nv):
+                for b in range(8):
+                    for c in range(4):
+                        s0 = tab["%d,%d,%d" % (a, b, c)]
+                        if (a in vsname and b in wname and c in hsname
+                                and s0 == "<%s;%s,%s>" % (vsname[a], wname[b], hsname[c])):
+                            k = "A"
+                        elif (a in vsname and c in hsname
+                              and s0 == "<%s;%s>" % (vsname[a], hsname[c])):
+                            k = "B"
+                        elif (b in wname and c in hsname
+                              and s0 == "<%s,%s>" % (wname[b], hsname[c])):
+                            k = "C"
+                        elif s0 == "<31;%s>" % hsname.get(c, "?"):
+                            k = "D"
+                        else:
+                            k = "X"
+                        shape.setdefault(k, set()).add((a, b))
+            for k, disp in (("A", f'"<"^{which}vstride_n^";"^{which}width_n^","'
+                                  f'^{which}hstride_n^">"'),
+                            ("B", f'"<"^{which}vstride_n^";"^{which}hstride_n^">"'),
+                            ("C", f'"<"^{which}width_n^","^{which}hstride_n^">"'),
+                            ("D", f'"<31;"^{which}hstride_n^">"')):
+                for (a, b) in sorted(shape.get(k, ())):
+                    self.w(f"{W}Rgn: {disp} is {which}vstride={a} & {which}width={b}"
+                           f" & {which}vstride_n & {which}width_n & {which}hstride_n"
+                           f" & {which}hstride {{ }}")
+            # Encodings iga64 itself rejects: it prints the raw region bits back.
+            # They cannot appear in code the hardware would run, so they render
+            # as an explicit "unknown region" rather than a plausible number.
+            for (a, b) in sorted(shape.get("X", ())):
+                self.w(f'{W}Rgn: "<?>" is {which}vstride={a} & {which}width={b}'
+                       f" & {which}hstride {{ }}")
+        self.w()
+        self.w("# Destination operand: register, sub-register, stride, type and")
+        self.w("# saturation, all inside token t1.")
+        nosub = orset("dstreg_hi", ARF_NOSUB)
+        withsub = orset("dstreg_hi", [n for n in range(16) if n not in ARF_NOSUB])
+        odd = SUBREG_ODDBIT.get(fam, {})
+        for sz in (1, 2, 4, 8):
+            tc = orset("dsttype", SIZE_CLASS[sz])
+            for fld, guard in self.sub_variants("dst", sz, odd):
+                self.w(f"DstOp: Sat^dstreg_grf^{fld}^dsthstride^DstType is "
+                       f"Sat & dstaddr=0 & dstrf=1 & dstreg_grf & {fld} & {tc}"
+                       f"{guard} & dsthstride & DstType & dstreg_v "
+                       f"{{ export dstreg_v; }}")
+                self.w(f"DstOp: Sat^dstreg_arf^{fld}^dsthstride^DstType is "
+                       f"Sat & dstaddr=0 & dstrf=0 & {withsub} & dstreg_arf & "
+                       f"{fld} & {tc}{guard} & dsthstride & DstType & dstarf_v "
+                       f"{{ export dstarf_v; }}")
+            self.w(f"DstOp: Sat^dstreg_arf^dsthstride^DstType is "
+                   f"Sat & dstaddr=0 & dstrf=0 & {nosub} & dstreg_arf & {tc} & "
+                   f"dsthstride & DstType & dstarf_v {{ export dstarf_v; }}")
+        self.w()
+        self.w("# Source operands, likewise self-contained.")
+        for which, mod, rgn, typ in (("src0", "Src0Mod", "Src0Rgn", "Src0Type"),
+                                     ("src1", "Src1Mod", "Src1Rgn", "Src1Type")):
+            W = which.capitalize()
+            ns = orset(f"{which}reg_hi", ARF_NOSUB)
+            ws = orset(f"{which}reg_hi",
+                       [n for n in range(16) if n not in ARF_NOSUB])
+            for sz in (1, 2, 4, 8):
+                tc = orset(f"{which}type", SIZE_CLASS[sz])
+                for fld, guard in self.sub_variants(which, sz, odd):
+                    self.w(f"{W}Op: {mod}^{which}reg_grf^{fld}^{rgn}^{typ} is "
+                           f"{mod} & {which}addr=0 & {which}rf=1 & "
+                           f"{which}reg_grf & {fld} & {tc}{guard} & {rgn} & "
+                           f"{typ} & {which}reg_v {{ export {which}reg_v; }}")
+                    self.w(f"{W}Op: {mod}^{which}reg_arf^{fld}^{rgn}^{typ} is "
+                           f"{mod} & {which}addr=0 & {which}rf=0 & {ws} & "
+                           f"{which}reg_arf & {fld} & {tc}{guard} & {rgn} & "
+                           f"{typ} & {which}arf_v {{ export {which}arf_v; }}")
+                self.w(f"{W}Op: {mod}^{which}reg_arf^{rgn}^{typ} is "
+                       f"{mod} & {which}addr=0 & {which}rf=0 & {ns} & "
+                       f"{which}reg_arf & {tc} & {rgn} & {typ} & {which}arf_v "
+                       f"{{ export {which}arf_v; }}")
+        self.w()
+        self.w("# Immediate in the src1 slot.  iga64 prints unsigned integer")
+        self.w("# immediates in hex and signed ones in signed decimal, at the")
+        self.w("# width of the type; float immediates are compared against")
+        self.w("# iga64 -Xprint-hex-floats, so both sides show the bit pattern.")
+        for v in range(16):
+            if v in IMM_UNDECODED:
+                continue
+            alias = IMM_ALIAS[v][0]
+            self.w(f"Src1Imm: {alias}^Src1Type is src1type={v} & {alias} & Src1Type "
+                   f"& immval {{ export *[const]:4 immval; }}")
+        self.w()
+
+    def compact_token_b(self):
+        F = COMPACT_FB
+        self.w("define token tc (64)")
+        for n in ("opcode", "swsb", "ctrl", "cmpt", "src0idx", "dtlo", "dthi",
+                  "src1idx"):
+            lo, hi = F[n]
+            self.w(f"    {'c_' + n:<14}= ({lo},{hi})")
+        lo, hi = F["sub"]
+        for pfx in ("d", "s0"):
+            for sz in (1, 2, 4, 8):
+                self.w(f"    {'c_%ssub%d' % (pfx, sz):<14}= ({lo},{hi})")
+        lo, hi = F["src1idx"]
+        for sz in (1, 2, 4, 8):
+            self.w(f"    {'c_s1sub%d' % sz:<14}= ({lo},{hi})")
+        self.w(f"    c_s1mod       = ({lo},{hi})")
+        self.w(f"    c_s1rgn       = ({lo},{hi})")
+        for who in ("dst", "src0", "src1"):
+            lo, hi = F[who + "reg"]
+            for suf in ("_grf", "_arf", "_v", "_arfv"):
+                self.w(f"    {'c_' + who + suf:<14}= ({lo},{hi})")
+            self.w(f"    {'c_' + who + '_hi':<14}= ({lo+4},{hi})")
+        lo, hi = F["imm"]
+        self.w(f"    c_imms        = ({lo},{hi}) signed")
+        self.w(f"    c_immu        = ({lo},{hi})")
+        self.w(f"    c_immf        = ({lo},{hi})")
+        self.w("    c_any         = (0,63)")
+        self.w(";")
+        self.w()
+
+    # ------------------------------------------------------- compacted form
+    def compact(self):
+        """Attach tables, operand sub-tables and constructors for the 64-bit
+        compacted encoding.  Every table here was read back from iga64 by
+        enumerating the corresponding index; see docs/ENCODING.md."""
+        if not self.cmp:
+            self.w("# No compacted tables derived for this variant.")
+            self.w()
+            return
+        if self.fam == "B":
+            return self.compact_b()
+        c = self.cmp
+        e = self.enc
+        self.w("# " + "-" * 70)
+        self.w("# Compacted (64-bit) form.")
+        self.w("# " + "-" * 70)
+        self.w("attach names [ c_dst_grf c_src0_grf c_src1_grf ] [")
+        self.w(self.wrap([f'"{n}"' for n in e["grfnames"]]))
+        self.w("];")
+        self.w("attach names [ c_dst_arf c_src0_arf c_src1_arf ] [")
+        self.w(self.wrap([f'"{arf_name(n)}"' for n in e["arfnames"]]))
+        self.w("];")
+        self.w("attach variables [ c_dst_v c_src0_v c_src1_v ] [")
+        self.w(self.wrap([f"r{i % 128}" for i in range(256)]))
+        self.w("];")
+        av = self.arf_varnodes()
+        self.w("attach variables [ c_dst_arfv c_src0_arfv c_src1_arfv ] [")
+        self.w(self.wrap(av))
+        self.w("];")
+        self.w()
+        self.w("# Sub-register index: the table expands to a byte offset per")
+        self.w("# operand, which iga64 then prints in units of the operand type.")
+        bo = c["subbytes"]
+        for pfx, k in (("d", 0), ("s0", 1), ("s1", 2)):
+            for sz in (1, 2, 4, 8):
+                self.w(f"attach names c_{pfx}sub{sz} [ " + " ".join(
+                    f'".{bo[j][k] // sz}"' for j in range(32)) + " ];")
+        self.w()
+        self.w("# A compacted float immediate is the top twelve bits of the")
+        self.w("# 32-bit pattern; SLEIGH cannot shift a field for display, so")
+        self.w("# the shifted value is tabulated.")
+        self.w("attach names c_immf [")
+        self.w(self.wrap([f'"0x{(v << 20) & 0xFFFFFFFF:08X}"' for v in range(4096)], 6))
+        self.w("];")
+        self.w()
+        # control index -> option prefix, execution size, conditional modifier,
+        # destination region
+        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond")):
+            for i, row in enumerate(c["ctrl"]):
+                v = (row or {}).get(key, "") or ""
+                if name == "CPfx" and v:
+                    v = f"({v})"
+                self.w(f'{name}: "{v}" is c_ctrl={i} {{ }}')
+        self.w("# The destination's horizontal stride comes out of the")
+        self.w("# data-type index, not the control index.")
+        for i, row in enumerate(c["dt"]):
+            self.w(f'CDstRgn: "{(row or {}).get("dstrgn") or "<1>"}" is '
+                   f"c_dt={i} {{ }}")
+        self.w()
+        # data-type index -> printed type per operand
+        for name, key in (("CDstType", "dsttyp"), ("CSrc0Type", "s0typ"),
+                          ("CSrc1Type", "s1typ")):
+            for i, row in enumerate(c["dt"]):
+                t = (row or {}).get(key)
+                self.w(f'{name}: "{":" + t if t else ":???"}" is c_dt={i} {{ }}')
+        self.w()
+        # source index -> modifier and region
+        for name, tab, fld in (("CSrc0Mod", "src0idx", "mod"),
+                               ("CSrc0Rgn", "src0idx", "rgn"),
+                               ("CSrc1Mod", "src1idx", "mod"),
+                               ("CSrc1Rgn", "src1idx", "rgn")):
+            f = "c_src0idx" if "Src0" in name else "c_src1idx"
+            for i, row in enumerate(c[tab]):
+                self.w(f'{name}: "{(row or {}).get(fld, "") or ""}" is {f}={i} {{ }}')
+        self.w()
+        # operand bodies, grouped by (type size, register file)
+        for who, key, regkey in (("dst", "dsttyp", "dstreg"),
+                                 ("src0", "s0typ", "s0reg"),
+                                 ("src1", "s1typ", "s1reg")):
+            tbl = {"dst": "CDstBody", "src0": "CSrc0Body", "src1": "CSrc1Body"}[who]
+            pfx = {"dst": "d", "src0": "s0", "src1": "s1"}[who]
+            groups = {}
+            for i, row in enumerate(c["dt"]):
+                t = (row or {}).get(key)
+                reg = (row or {}).get(regkey) or ""
+                sz = TYPESIZE.get(t, 1)
+                grf = bool(re.match(r"^r\d", reg)) if reg else True
+                groups.setdefault((sz, grf), []).append(i)
+            ns = orset(f"c_{who}_hi", ARF_NOSUB)
+            ws = orset(f"c_{who}_hi",
+                       [n for n in range(16) if n not in ARF_NOSUB])
+            for (sz, grf), dts in sorted(groups.items()):
+                d = orset("c_dt", dts)
+                if grf:
+                    self.w(f"{tbl}: c_{who}_grf^c_{pfx}sub{sz} is {d} & "
+                           f"c_{who}_grf & c_{pfx}sub{sz} & c_{who}_v "
+                           f"{{ export c_{who}_v; }}")
+                else:
+                    self.w(f"{tbl}: c_{who}_arf^c_{pfx}sub{sz} is {d} & {ws} & "
+                           f"c_{who}_arf & c_{pfx}sub{sz} & c_{who}_arfv "
+                           f"{{ export c_{who}_arfv; }}")
+                    self.w(f"{tbl}: c_{who}_arf is {d} & {ns} & c_{who}_arf & "
+                           f"c_{who}_arfv {{ export c_{who}_arfv; }}")
+        self.w()
+        # immediates
+        for tbl, key, slot in (("CImm", "imm", 2), ("CImm0", "imm1", 1)):
+            for dts, rows in sorted(c[key].items(), key=lambda kv: int(kv[0])):
+                t = self.imm_type(rows)
+                if t is None:
+                    continue
+                alias = ("c_immf" if t in IMM_FLOAT else
+                         "c_imms" if t in IMM_SIGNED else "c_immu")
+                self.w(f'{tbl}: {alias}^":{t}" is c_dt={dts} & {alias} '
+                       f"{{ export *[const]:4 {alias}; }}")
+        self.w()
+
+    def compact_b_offsets(self):
+        """Byte offset per operand for each value of the compacted
+        sub-register index, recovered from the narrowest typed data-type
+        index that renders it."""
+        c = self.cmp
+        out = []
+        for k, (tab, col, tkey) in enumerate((("sub", 0, "dsttyp"),
+                                              ("sub", 1, "s0typ"),
+                                              ("s1idx", 0, "s1typ"))):
+            cand = []
+            for d in range(32):
+                row = c["dt"][d] or {}
+                t = row.get(tkey)
+                if t in TYPESIZE:
+                    cand.append((TYPESIZE[t], d))
+            cand.sort()
+            vals = []
+            for j in range(16):
+                v = 0
+                for sz, d in cand:
+                    r = c[tab].get("%d,%d" % (d, j))
+                    if r and r[col] is not None:
+                        v = int(r[col]) * sz
+                        break
+                vals.append(v)
+            out.append(vals)
+        return out
+
+    def compact_b(self):
+        """Compacted form for Xe-HPC and Xe2.
+
+        Same shape as the Gen12 / Xe-HPG one, with two differences: the
+        data-type index is split around the compaction bit, and the
+        sub-register of source 1 comes out of the source-1 index rather than
+        the shared sub-register index.
+        """
+        c, e = self.cmp, self.enc
+        self.w("# " + "-" * 70)
+        self.w("# Compacted (64-bit) form.")
+        self.w("# " + "-" * 70)
+        self.w("attach names [ c_dst_grf c_src0_grf c_src1_grf ] [")
+        self.w(self.wrap([f'"{n}"' for n in e["grfnames"]]))
+        self.w("];")
+        self.w("attach names [ c_dst_arf c_src0_arf c_src1_arf ] [")
+        self.w(self.wrap([f'"{arf_name(n)}"' for n in e["arfnames"]]))
+        self.w("];")
+        self.w("attach variables [ c_dst_v c_src0_v c_src1_v ] [")
+        self.w(self.wrap([f"r{i % 128}" for i in range(256)]))
+        self.w("];")
+        self.w("attach variables [ c_dst_arfv c_src0_arfv c_src1_arfv ] [")
+        self.w(self.wrap(self.arf_varnodes()))
+        self.w("];")
+        self.w()
+        self.w("# Sub-register index.  The index expands to a byte offset per")
+        self.w("# operand; iga64 then prints it in units of the operand type.")
+        self.w("# The offsets are recovered from the data-type index with the")
+        self.w("# narrowest type available, which is the one that loses the")
+        self.w("# fewest low bits to the division.")
+        off = self.compact_b_offsets()
+        for pfx, k in (("d", 0), ("s0", 1), ("s1", 2)):
+            for sz in (1, 2, 4, 8):
+                self.w(f"attach names c_{pfx}sub{sz} [ " + " ".join(
+                    f'".{off[k][j] // sz}"' for j in range(16)) + " ];")
+        self.w()
+        self.w("attach names c_immf [")
+        self.w(self.wrap([f'"0x{(v << 20) & 0xFFFFFFFF:08X}"' for v in range(4096)], 6))
+        self.w("];")
+        self.w()
+        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond"),
+                          ("CSat", "dstmod")):
+            for i, row in enumerate(c["ctrl"]):
+                v = (row or {}).get(key, "") or ""
+                if name == "CPfx" and v:
+                    v = f"({v})"
+                self.w(f'{name}: "{v}" is c_ctrl={i} {{ }}')
+        self.w("# On this family the destination's horizontal stride comes out")
+        self.w("# of the data-type index, not the control index.")
+        for i, row in enumerate(c["dt"]):
+            self.w(f'CDstRgn: "{(row or {}).get("dstrgn") or "<1>"}" is '
+                   f"{dtset([i])} {{ }}")
+        self.w()
+        for name, key in (("CDstType", "dsttyp"), ("CSrc0Type", "s0typ"),
+                          ("CSrc1Type", "s1typ")):
+            for i, row in enumerate(c["dt"]):
+                t = (row or {}).get(key)
+                self.w(f'{name}: "{":" + t if t else ":???"}" is '
+                       f"{dtset([i])} {{ }}")
+        self.w()
+        for name, fld in (("CSrc0Mod", "mod"), ("CSrc0Rgn", "rgn")):
+            for i, row in enumerate(c["src0idx"]):
+                self.w(f'{name}: "{(row or {}).get(fld, "") or ""}" is '
+                       f"c_src0idx={i} {{ }}")
+        # source-1 modifier and region come from the source-1 index; read them
+        # from a data-type index whose source 1 is a register.
+        ref = next((d for d in range(32)
+                    if c["s1idx"].get("%d,0" % d) and
+                    c["s1idx"]["%d,0" % d][2]), 0)
+        for name, k, fld in (("CSrc1Mod", 1, "c_s1mod"),
+                             ("CSrc1Rgn", 2, "c_s1rgn")):
+            for j in range(16):
+                row = c["s1idx"].get("%d,%d" % (ref, j))
+                self.w(f'{name}: "{(row[k] if row else "") or ""}" is '
+                       f"{fld}={j} {{ }}")
+        self.w()
+        for who, key, regkey, pfx, tbl in (
+                ("dst", "dsttyp", "dstreg", "d", "CDstBody"),
+                ("src0", "s0typ", "s0reg", "s0", "CSrc0Body"),
+                ("src1", "s1typ", "s1reg", "s1", "CSrc1Body")):
+            ns = orset(f"c_{who}_hi", ARF_NOSUB)
+            ws = orset(f"c_{who}_hi",
+                       [n for n in range(16) if n not in ARF_NOSUB])
+            for d in range(32):
+                row = c["dt"][d] or {}
+                reg = row.get(regkey) or ""
+                grf = bool(re.match(r"^r\d", reg)) if reg else True
+                dd = dtset([d])
+                sz = TYPESIZE.get(row.get(key), 1)
+                if grf:
+                    self.w(f"{tbl}: c_{who}_grf^c_{pfx}sub{sz} is {dd} & "
+                           f"c_{who}_grf & c_{pfx}sub{sz} & c_{who}_v "
+                           f"{{ export c_{who}_v; }}")
+                else:
+                    self.w(f"{tbl}: c_{who}_arf^c_{pfx}sub{sz} is {dd} & {ws} & "
+                           f"c_{who}_arf & c_{pfx}sub{sz} & c_{who}_arfv "
+                           f"{{ export c_{who}_arfv; }}")
+                    self.w(f"{tbl}: c_{who}_arf is {dd} & {ns} & c_{who}_arf & "
+                           f"c_{who}_arfv {{ export c_{who}_arfv; }}")
+        self.w()
+        for tbl, key in (("CImm", "imm"), ("CImm0", "imm1")):
+            for ds, rows in sorted(c[key].items(), key=lambda kv: int(kv[0])):
+                t = self.imm_type(rows)
+                if t is None:
+                    continue
+                alias = ("c_immf" if t in IMM_FLOAT else
+                         "c_imms" if t in IMM_SIGNED else "c_immu")
+                self.w(f'{tbl}: {alias}^":{t}" is {dtset([int(ds)])} & {alias} '
+                       f"{{ export *[const]:4 {alias}; }}")
+        self.w()
+
+    @staticmethod
+    def imm_type(rows):
+        for _v, txt in rows:
+            if txt and ":" in txt:
+                return txt.rsplit(":", 1)[1]
+        return None
+
+    @staticmethod
+    def arf_varnodes():
+        NIB = {0: "null_reg", 1: "a0", 4: "ce0", 5: "msg0", 6: "null_reg",
+               7: "sr0", 8: "cr0", 9: "n0", 10: "null_reg", 11: "tdr0",
+               12: "tm0", 13: "fc0", 14: "null_reg", 15: "dbg0"}
+        out = []
+        for i in range(256):
+            hi, lo = i >> 4, i & 15
+            out.append(f"acc{lo % 8}" if hi == 2 else
+                       (f"f{lo % 4}" if hi == 3 else NIB[hi]))
+        return out
+
+    def compact_instructions(self):
+        if not self.cmp:
+            return
+        c = self.cmp
+        immset = sorted(int(k) for k in c["imm"])
+        imm0set = sorted(int(k) for k in c["imm1"])
+        regset = [i for i in range(32) if i not in immset]
+        src0regset = [i for i in range(32) if i not in imm0set]
+        sel = dtset if self.fam == "B" else (lambda v: orset("c_dt", v))
+        sat = "CSat^" if self.fam == "B" else ""
+        satp = " & CSat" if self.fam == "B" else ""
+        self.w("# Compacted constructors.  The conditional modifier and the flag")
+        self.w("# register both come out of the control index here, so unlike the")
+        self.w("# 128-bit form there is no second variant per opcode.")
+        for op, mn in self.ops_of("b1"):
+            self.w(f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
+                   f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type is "
+                   f"c_opcode=0x{op:02x} & c_cmpt=1 & {sel(src0regset)}"
+                   f" & CPfx & CExec & CCond{satp} & CDstBody & CDstRgn & "
+                   f"CDstType & CSrc0Mod & CSrc0Body & CSrc0Rgn & CSrc0Type "
+                   f"{{ CDstBody = CSrc0Body; }}")
+            if imm0set:
+                self.w(f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
+                       f"CImm0 is c_opcode=0x{op:02x} & c_cmpt=1 & CPfx & CExec & "
+                       f"CCond{satp} & CDstBody & CDstRgn & CDstType & CImm0 "
+                       f"{{ CDstBody = CImm0; }}")
+        for op, mn in self.ops_of("b2"):
+            self.w(f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
+                   f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type, "
+                   f"CSrc1Mod^CSrc1Body^CSrc1Rgn^CSrc1Type is "
+                   f"c_opcode=0x{op:02x} & c_cmpt=1 & {sel(regset)}"
+                   f" & CPfx & CExec & CCond{satp} & CDstBody & CDstRgn & "
+                   f"CDstType & CSrc0Mod & CSrc0Body & CSrc0Rgn & CSrc0Type & "
+                   f"CSrc1Mod & CSrc1Body & CSrc1Rgn & CSrc1Type "
+                   f"{{ CDstBody = EuAlu2(CSrc0Body, CSrc1Body); }}")
+            self.w(f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
+                   f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type, CImm is "
+                   f"c_opcode=0x{op:02x} & c_cmpt=1 & CPfx & CExec & CCond{satp} & "
+                   f"CDstBody & CDstRgn & CDstType & CSrc0Mod & CSrc0Body & "
+                   f"CSrc0Rgn & CSrc0Type & CImm "
+                   f"{{ CDstBody = EuAlu2(CSrc0Body, CImm); }}")
+        for op, mn in self.ops_of("nullary"):
+            body = "{ EuIllegal(); }" if mn == "illegal" else "{ }"
+            self.w(f':"{mn}" is c_opcode=0x{op:02x} & c_cmpt=1 & c_any {body}')
+        if self.sync:
+            nop = [i for i, t in enumerate(self.sync)
+                   if re.sub(r"^\([^)]*\)\s*", "", t).startswith("sync.nop")]
+            arf = [d for d in range(32)
+                   if (c["dt"][d] or {}).get("s0reg")
+                   and not re.match(r"^r\d", c["dt"][d]["s0reg"])]
+            if nop and arf:
+                self.w("# Compacted sync: the sub-function comes out of the")
+                self.w("# control-index expansion, so the indices that mean")
+                self.w("# `nop` were enumerated against iga64.")
+                sel = dtset if self.fam == "B" else (lambda v: orset("c_dt", v))
+                self.w(f':"sync.nop" CPfx CSrc0Body is c_opcode=0x01 & c_cmpt=1 & '
+                       f"{orset('c_ctrl', nop)} & {sel(arf)} & CPfx & CSrc0Body "
+                       f"{{ }}")
+        self.w()
+
+    @staticmethod
+    def sub_variants(which, sz, odd):
+        """(field, extra pattern) pairs covering a sub-register display.
+
+        On the family that keeps the odd byte of the offset in a separate bit,
+        a byte-typed operand needs one variant per value of that bit; wider
+        types divide the odd byte away, so one variant covers them.
+        """
+        if sz != 1 or which not in odd:
+            return [(f"{which}sub{sz}", "")]
+        return [(f"{which}sub1", f" & {which}sublo=0"),
+                (f"{which}sub1odd", f" & {which}sublo=1")]
+
+    # --------------------------------------------------------------- opcodes
+    def opmap(self):
+        m = dict(OPCODES)
+        m.update(PLATFORM_EXTRA.get(self.plat, {}))
+        return m
+
+    def opset(self, shape):
+        ops = [o for o, (_n, s) in sorted(self.opmap().items()) if s == shape]
+        return orset("opcode", [f"0x{o:02x}" for o in ops])
+
+    def ops_of(self, shape):
+        ops = [(o, n) for o, (n, s) in sorted(self.opmap().items()) if s == shape]
+        lim = os.environ.get("GEN_OPLIMIT")
+        return ops[:int(lim)] if lim else ops
+
+    # ---------------------------------------------------------- instructions
+    def instructions(self):
+        cn, cs = orset("condmod", COND_NONE), orset("condmod", COND_SOME)
+        imm_groups = {}
+        for v, (alias, _t) in IMM_ALIAS.items():
+            if v in IMM_UNDECODED:
+                continue
+            imm_groups.setdefault(alias, []).append(v)
+        self.w("# One- and two-source basic forms.  The only reason there are two")
+        self.w("# constructors per opcode is the conditional modifier: iga64")
+        self.w("# prints the flag register it writes only when one is set, and")
+        self.w("# the flag register and the modifier are encoded in different")
+        self.w("# tokens, so a sub-table cannot decide between them.")
+        for op, mn in self.ops_of("b1"):
+            for cmset, cmpat in ((cn, False), (cs, True)):
+                cd = " CondCode^FlagSel" if cmpat else ""
+                self.w(f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op is '
+                       f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0"
+                       + (" & FlagSel" if cmpat else "") + " ; "
+                       f"DstOp & Src0Op & src0immrf=0 ; "
+                       f"{cmset}" + (" & CondCode" if cmpat else "")
+                       + " & t2_any "
+                       f"{{ DstOp = Src0Op; }}")
+                # The immediate sits in the src1 slot of the word but iga64
+                # prints it with src0's type, which lives in a different token,
+                # so the field alias has to be picked in the parent.
+                for alias, tvals in sorted(imm_groups.items()):
+                    self.w(f':"{mn}" PredPfx ExecInfo{cd} DstOp, {alias}^Src0Type is '
+                           f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0"
+                           + (" & FlagSel" if cmpat else "") + " ; "
+                           f"DstOp & src0immrf=1 & {orset('src0type', tvals)} "
+                           f"& Src0Type ; "
+                           f"{cmset}" + (" & CondCode" if cmpat else "")
+                           + f" & {alias} & immval "
+                           f"{{ local v:4 = immval; DstOp = v; }}")
+        for op, mn in self.ops_of("b2"):
+            for cmset, cmpat in ((cn, False), (cs, True)):
+                cd = " CondCode^FlagSel" if cmpat else ""
+                self.w(f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op, Src1Op is '
+                       f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0"
+                       + (" & FlagSel" if cmpat else "") + " ; "
+                       f"DstOp & Src0Op & src0immrf=0 & src1immrf=0 ; "
+                       f"{cmset}" + (" & CondCode" if cmpat else "")
+                       + " & Src1Op "
+                       f"{{ DstOp = EuAlu2(Src0Op, Src1Op); }}")
+                self.w(f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op, Src1Imm is '
+                       f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0"
+                       + (" & FlagSel" if cmpat else "") + " ; "
+                       f"DstOp & Src0Op & src0immrf=0 & src1immrf=1 ; "
+                       f"{cmset}" + (" & CondCode" if cmpat else "")
+                       + " & Src1Imm "
+                       f"{{ DstOp = EuAlu2(Src0Op, Src1Imm); }}")
+        self.w()
+        self.w("# Branches.  The target is an offset from the start of the")
+        self.w("# instruction; Ghidra prints the resolved address where iga64")
+        self.w("# prints a label naming the same offset.")
+        self.w('BrCtl: "" is brctl=0 { }')
+        self.w('BrCtl: ".b" is brctl=1 { }')
+        self.w("Jip: reloc is jip [ reloc = inst_start + jip; ] "
+               "{ export *:8 reloc; }")
+        self.w("Uip: reloc is uip [ reloc = inst_start + uip; ] "
+               "{ export *:8 reloc; }")
+        for op, mn in sorted(BRANCH2.items()):
+            self.w(f':"{mn}"^BrCtl PredPfx ExecInfo Jip, Uip is opcode=0x{op:02x} & '
+                   f"cmptctrl=0 & PredPfx & ExecInfo ; BrCtl ; Uip ; Jip "
+                   f"{{ local taken:1 = EuBranchTaken(); if (taken) goto Jip; }}")
+        for op, mn in sorted(BRANCH1.items()):
+            self.w(f':"{mn}" PredPfx ExecInfo Jip is opcode=0x{op:02x} & '
+                   f"cmptctrl=0 & PredPfx & ExecInfo ; tb1_any ; tb2_any ; Jip "
+                   f"{{ local taken:1 = EuBranchTaken(); if (taken) goto Jip; }}")
+        for op, mn in sorted(BRANCH_NOEXEC.items()):
+            self.w(f':"{mn}" PredPfx Jip is opcode=0x{op:02x} & '
+                   f"cmptctrl=0 & PredPfx ; tb1_any ; tb2_any ; Jip "
+                   f"{{ local taken:1 = EuBranchTaken(); if (taken) goto Jip; }}")
+        self.w()
+        self.w("# Extended-math pipe.  Same shape as the basic form, with the")
+        self.w("# sub-function in the conditional-modifier field.")
+        for fn, mn in sorted(MATH1.items()):
+            for c0 in (1, 2, 4, 8):
+                t0 = orset("src0type", SIZE_CLASS[c0])
+                self.w(f':"math.{mn}" PredPfx ExecInfo DstOp, Src0Op is '
+                       f"opcode=0x38 & PredPfx & ExecInfo & cmptctrl=0 ; "
+                       f"DstOp & Src0Op & src0immrf=0 & {t0} ; "
+                       f"condmod={fn} & t2_any {{ DstOp = MathOp(Src0Op); }}")
+        for fn, mn in sorted(MATH2.items()):
+            self.w(f':"math.{mn}" PredPfx ExecInfo DstOp, Src0Op, Src1Op is '
+                   f"opcode=0x38 & PredPfx & ExecInfo & cmptctrl=0 ; "
+                   f"DstOp & Src0Op & src0immrf=0 & src1immrf=0 ; "
+                   f"condmod={fn} & Src1Op {{ DstOp = MathOp(Src0Op, Src1Op); }}")
+        self.w()
+        self.w("# sync.  iga64 prints no execution size for it, and its single")
+        self.w("# operand is a bare register name with no region or type.")
+        self.w("Src0Bare: src0reg_grf is src0rf=1 & src0reg_grf { }")
+        self.w("Src0Bare: src0reg_arf is src0rf=0 & src0reg_arf { }")
+        self.w(f':"sync.nop" PredPfx Src0Bare is opcode=0x01 & cmptctrl=0 & '
+               f"PredPfx ; Src0Bare & src0immrf=0 ; condmod={SYNC_NOP} & t2_any "
+               f"{{ }}")
+        self.w(f':"sync.bar" PredPfx i32h is opcode=0x01 & cmptctrl=0 & PredPfx ; '
+               f"src0immrf=1 ; condmod={SYNC_BAR} & i32h "
+               f"{{ local b:4 = i32h; SyncBarrier(b); }}")
+        self.w(f':"sync.bar" PredPfx Src0Bare is opcode=0x01 & cmptctrl=0 & '
+               f"PredPfx ; Src0Bare & src0immrf=0 ; condmod={SYNC_BAR} & t2_any "
+               f"{{ SyncBarrier(0:4); }}")
+        self.w()
+        self.w("# Operand-less forms.")
+        for op, mn in self.ops_of("nullary"):
+            body = "{ EuIllegal(); }" if mn == "illegal" else "{ }"
+            self.w(f':"{mn}" is opcode=0x{op:02x} & cmptctrl=0 ; t1_any ; '
+                   f"t2_any {body}")
+        self.w()
+        self.w("# Catch-all.  Anything this grammar cannot yet render lands here")
+        self.w("# with the right *length*, so the linear decode of the rest of")
+        self.w("# the section stays in step instead of silently desynchronising,")
+        self.w("# and the reader is told the operands are not shown rather than")
+        self.w("# shown something wrong.")
+        self.w(':"(undecoded.128)" is cmptctrl=0 & t0_any ; t1_any ; t2_any '
+               "{ EuUndecoded(); }")
+        self.w(':"(undecoded.64)" is c_cmpt=1 & c_any { EuUndecoded(); }')
+        self.w()
+
+    def build(self):
+        self.tokens()
+        self.attach()
+        self.subtables()
+        self.compact()
+        self.instructions()
+        self.compact_instructions()
+        return "\n".join(self.out) + "\n"
+
+
+def undecoded_only(stem, desc):
+    """A variant whose encoding has not been derived.
+
+    It still has to walk the instruction stream correctly -- compaction bit 29
+    selects an 8- or 16-byte instruction on every generation measured -- so the
+    lengths are decoded and the contents are not claimed.
+    """
+    return f"""# {'=' * 74}
+# Intel GPU EU instruction encoding -- {desc}
+#
+# GENERATED by scripts/gen_sleigh.py.
+#
+# No encoding tables have been derived for this variant, so nothing is decoded.
+# Instruction *lengths* are, because the compaction bit is in the same place on
+# every generation measured, which keeps a linear sweep of a section in step.
+# {'=' * 74}
+
+define token t0 (32)
+    opcode        = (0,6)
+    cmptctrl      = (29,29)
+    t0_any        = (0,31)
+;
+
+define token t1 (56)
+    t1_any        = (0,55)
+;
+
+define token t2 (40)
+    t2_any        = (0,39)
+;
+
+define token tc (32)
+    c_any         = (0,31)
+;
+
+:"(undecoded.128)" is cmptctrl=0 & t0_any ; t1_any ; t2_any {{ EuUndecoded(); }}
+:"(undecoded.64)"  is cmptctrl=1 & t0_any ; c_any {{ EuUndecoded(); }}
+"""
+
+
+def main():
+    enc = json.load(open(os.path.join(ENC, "encoding.json")))
+    rgn = json.load(open(os.path.join(ENC, "regions.json")))
+    cmp = json.load(open(os.path.join(ENC, "compact.json")))
+    cmp.update(json.load(open(os.path.join(ENC, "compactB.json"))))
+    sync = json.load(open(os.path.join(ENC, "sync.json")))
+    for stem, plat, fam, desc in VARIANTS:
+        if plat is None:
+            path = os.path.join(LANG, f"intelgpu_{stem}_isa.sinc")
+            open(path, "w").write(undecoded_only(stem, desc))
+            print("wrote", path, os.path.getsize(path), "bytes")
+            continue
+        if plat not in enc:
+            print(f"skip {stem}: no derived tables for -p={plat}", file=sys.stderr)
+            continue
+        g = Gen(stem, plat, fam, desc, enc[plat], rgn[plat], cmp.get(plat),
+                sync.get(plat))
+        path = os.path.join(LANG, f"intelgpu_{stem}_isa.sinc")
+        open(path, "w").write(g.build())
+        print("wrote", path, os.path.getsize(path), "bytes")
+
+
+if __name__ == "__main__":
+    main()

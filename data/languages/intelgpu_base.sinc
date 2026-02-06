@@ -1,40 +1,27 @@
 # ============================================================================
-# Intel GPU Base Definitions
-# Covers: address spaces, registers, tokens, operand tables
-# Target: Xe-HPG (Arc Alchemist / DG2) — 128-bit instruction encoding
+# Intel GPU EU -- shared definitions
 #
-# Intel GPU EU ISA Reference:
-#   - Instructions are 128 bits (16 bytes) by default
-#   - Compacted instructions are 64 bits (8 bytes), indicated by bit 29
-#   - Per-instruction predication via flag registers (f0.0, f0.1, f1.0, f1.1)
-#   - Execution size encoded per instruction (SIMD1/2/4/8/16/32)
-#   - 128 GRFs x 32 bytes = 4KB register file per thread
+# Address spaces, register file, and p-code operations.  The per-variant
+# instruction encoding lives in the generated intelgpu_<variant>_isa.sinc
+# files; see scripts/gen_sleigh.py and docs/ENCODING.md.
+#
+# Modelling note: an Intel GPU general register is 32 bytes wide and every
+# operand names a strided *region* over it, executed across the SIMD lanes
+# selected by the execution size and offset.  P-code has no vector type that
+# expresses that, so each GRF is modelled by its first dword.  The printed
+# operand carries the full region and type; the modelled storage does not.
+# Anything whose effect cannot be written honestly at that width is a p-code
+# operation rather than a plausible-looking scalar expression.
 # ============================================================================
 
-# ----------------------------------------------------------------------------
-# Endianness and Alignment
-# ----------------------------------------------------------------------------
 define endian=little;
 define alignment=1;
 
-# ----------------------------------------------------------------------------
-# Address Spaces
-# ----------------------------------------------------------------------------
-define space global    type=ram_space      size=8  default;
-define space slm       type=ram_space      size=4;           # Shared Local Memory
+define space global   type=ram_space  size=8  default;
+define space slm      type=ram_space  size=4;
+define space register type=ram_space  size=4;
 
-define space register  type=ram_space      size=4;
-
-# ----------------------------------------------------------------------------
-# Registers
-# ----------------------------------------------------------------------------
-
-# General Register File (GRF): r0-r127
-# Each GRF is 32 bytes (256 bits) wide.
-# For Sleigh we model the first 4 bytes (DWORD 0) of each GRF as a
-# 32-bit register. Sub-register and wider access is handled via
-# region-based addressing in the instruction encoding.
-
+# General register file, first dword of each 32-byte register.
 define register offset=0x0000 size=4 [
     r0   r1   r2   r3   r4   r5   r6   r7
     r8   r9   r10  r11  r12  r13  r14  r15
@@ -54,394 +41,49 @@ define register offset=0x0000 size=4 [
     r120 r121 r122 r123 r124 r125 r126 r127
 ];
 
-# 64-bit GRF pairs (overlapping, for DF/Q operations)
-define register offset=0x0000 size=8 [
-    r0_64   _r1_64   r2_64   _r3_64   r4_64   _r5_64   r6_64   _r7_64
-    r8_64   _r9_64   r10_64  _r11_64  r12_64  _r13_64  r14_64  _r15_64
-    r16_64  _r17_64  r18_64  _r19_64  r20_64  _r21_64  r22_64  _r23_64
-    r24_64  _r25_64  r26_64  _r27_64  r28_64  _r29_64  r30_64  _r31_64
-    r32_64  _r33_64  r34_64  _r35_64  r36_64  _r37_64  r38_64  _r39_64
-    r40_64  _r41_64  r42_64  _r43_64  r44_64  _r45_64  r46_64  _r47_64
-    r48_64  _r49_64  r50_64  _r51_64  r52_64  _r53_64  r54_64  _r55_64
-    r56_64  _r57_64  r58_64  _r59_64  r60_64  _r61_64  r62_64  _r63_64
-];
-
-# Architecture Registers (ARF)
+# Architecture registers.  These are the storage the p-code refers to; the
+# printed name of an architecture operand comes from the encoding tables and
+# is finer grained than this (acc0..acc15, f0.0..f3.1, a0.0..a15.0, ...).
 define register offset=0x0400 size=4 [
-    null_reg    # Null register (writes discarded)
-    a0          # Address register (indirect addressing)
-    acc0        # Accumulator 0 (lo 32 bits)
-    acc1        # Accumulator 1 (lo 32 bits)
-    f0_0        # Flag register 0, sub-register 0
-    f0_1        # Flag register 0, sub-register 1
-    f1_0        # Flag register 1, sub-register 0
-    f1_1        # Flag register 1, sub-register 1
-    ce0         # Channel enable register
-    sr0         # State register 0 (thread info)
-    cr0         # Control register 0 (rounding mode, denorm control)
-    n0          # Notification register 0
-    tdr0        # Thread dependency register
-    tm0         # Timestamp register
-    dbg0        # Debug register
-    sp_reg      # Stack pointer (internal)
+    null_reg  a0    acc0  acc1  acc2  acc3  acc4  acc5
+    acc6      acc7  f0    f1    f2    f3    ce0   msg0
+    sr0       cr0   n0    tdr0  tm0   fc0   dbg0  mme0
 ];
 
-# 64-bit accumulator pair
-define register offset=0x0408 size=8 [
-    acc0_64
-];
-
-# Instruction pointer (program counter)
 define register offset=0x0500 size=8 [ ip ];
-
-# Stack pointer (for call/ret)
 define register offset=0x0508 size=8 [ SP ];
-
-# Context register (for Sleigh context tracking)
 define register offset=0x0600 size=4 contextreg;
-
-# GPU Thread Identification (read from r0 header by the runtime)
-define register offset=0x0700 size=4 [
-    threadIdx_x
-    threadIdx_y
-    threadIdx_z
-    blockIdx_x
-    blockIdx_y
-    blockIdx_z
-    groupSize_x
-    groupSize_y
-    groupSize_z
-];
 
 define context contextreg
     phase=(0,0) noflow
 ;
 
-# ----------------------------------------------------------------------------
-# Instruction Tokens
-# ----------------------------------------------------------------------------
-#
-# Intel GPU Xe-HPG 128-bit instruction format:
-#
-# The instruction is 16 bytes (128 bits). We define it as four 32-bit tokens
-# since Sleigh tokens are limited to 64 bits max.
-#
-# DWORD 0 (bits [31:0]) — Opcode and control:
-#   [6:0]   = opcode (7 bits)
-#   [7]     = reserved (Xe-HPG) / debug control
-#   [11:8]  = execution size: 0=SIMD1, 1=SIMD2, 2=SIMD4, 3=SIMD8, 4=SIMD16, 5=SIMD32
-#   [12]    = predication inverse (0=normal, 1=inverted)
-#   [15:13] = predication control: 0=none, 1=f0.0, 2=f0.1, 3=f1.0, 4=f1.1, 5=anyv, 6=allv
-#   [19:16] = conditional modifier: 0=none, 1=z, 2=nz, 3=g, 4=ge, 5=l, 6=le
-#   [20]    = access mode (0=align1, 1=align16) [deprecated in Xe]
-#   [23:21] = mask control / dependency control
-#   [24]    = saturate (0=off, 1=clamp to type range)
-#   [28:25] = flag sub-register for conditional modifier
-#   [29]    = compaction control (0=uncompacted 128-bit, 1=compacted 64-bit)
-#   [31:30] = reserved
-#
-# DWORD 1 (bits [63:32]) — Destination:
-#   [39:32] = dst register number (0-127 for GRF, 128+ for ARF)
-#   [40]    = dst register file (0=GRF, 1=ARF)
-#   [44:41] = dst sub-register number
-#   [46:45] = dst horizontal stride
-#   [47]    = dst type bit 0
-#   [52:48] = dst type / data type
-#   [55:53] = reserved
-#   [63:56] = src0 register number
-#
-# DWORD 2 (bits [95:64]) — Source 0 and Source 1:
-#   Src0 fields (region-based addressing)
-#   Src1 fields (region-based addressing)
-#
-# DWORD 3 (bits [127:96]) — Source 1 (continued) / Source 2 (ternary) / immediate
-
-# --- Token 0: DWORD 0 (opcode and control) ---
-define token dword0(32)
-    opcode      = (0,6)
-    dbg_ctrl    = (7,7)
-    exec_size   = (8,11)
-    pred_inv    = (12,12)
-    pred_ctrl   = (13,15)
-    cond_mod    = (16,19)
-    access_mode = (20,20)
-    dep_ctrl    = (21,23)
-    saturate    = (24,24)
-    flag_subreg = (25,28)
-    cmpt_ctrl   = (29,29)
-    dw0_rsvd    = (30,31)
-;
-
-# --- Token 1: DWORD 1 (destination + src0 reg) ---
-define token dword1(32)
-    dw1_full    = (0,31)      # full word (for pattern matching don't-care)
-    dst_reg     = (0,7)
-    dst_rf      = (8,8)
-    dst_subreg  = (9,12)
-    dst_hstride = (13,14)
-    dst_type    = (15,19)
-    dw1_rsvd    = (20,23)
-    src0_reg    = (24,31)
-;
-
-# --- Token 2: DWORD 2 (source operands) ---
-define token dword2(32)
-    dw2_full    = (0,31)      # full word (for pattern matching don't-care)
-    src0_rf     = (0,0)
-    src0_subreg = (1,4)
-    src0_mod    = (5,6)       # 0=none, 1=abs, 2=negate, 3=abs+negate
-    src0_vstride = (7,10)
-    src0_width  = (11,13)
-    src0_hstride = (14,15)
-    src0_type   = (16,20)
-    src1_reg    = (21,28)
-    src1_rf     = (29,29)
-    src1_subreg_lo = (30,31)  # low 2 bits of src1 subreg
-;
-
-# --- Token 3: DWORD 3 (src1 continued / src2 / immediate) ---
-define token dword3(32)
-    dw3_full    = (0,31)      # full word (for pattern matching don't-care)
-    src1_subreg_hi = (0,1)    # high 2 bits of src1 subreg
-    src1_mod    = (2,3)       # 0=none, 1=abs, 2=negate, 3=abs+negate
-    src1_vstride = (4,7)
-    src1_width  = (8,10)
-    src1_hstride = (11,12)
-    src1_type   = (13,17)
-    imm32       = (0,31)      # for instructions with immediate src1
-;
-
-# --- Compacted instruction token (64-bit / 8 bytes) ---
-define token compact_dw0(32)
-    c_opcode     = (0,6)
-    c_dbg_ctrl   = (7,7)
-    c_exec_size  = (8,11)
-    c_pred_inv   = (12,12)
-    c_pred_ctrl  = (13,15)
-    c_cond_mod   = (16,19)
-    c_access_mode = (20,20)
-    c_dep_ctrl   = (21,23)
-    c_saturate   = (24,24)
-    c_flag_subreg = (25,28)
-    c_cmpt_ctrl  = (29,29)    # must be 1 for compacted
-    c_dw0_rsvd   = (30,31)
-;
-
-define token compact_dw1(32)
-    c_dw1_full   = (0,31)    # full word (for pattern matching)
-    c_dst_reg    = (0,7)
-    c_src0_reg   = (8,15)
-    c_src1_reg   = (16,23)
-    c_compact_ctrl = (24,31)  # compaction control bits
-;
-
-# ============================================================================
-# Attach registers to token fields
-# ============================================================================
-
-# Map dst_reg field (0-127) to GRF registers
-attach variables [ dst_reg src0_reg src1_reg c_dst_reg c_src0_reg c_src1_reg ] [
-    r0   r1   r2   r3   r4   r5   r6   r7
-    r8   r9   r10  r11  r12  r13  r14  r15
-    r16  r17  r18  r19  r20  r21  r22  r23
-    r24  r25  r26  r27  r28  r29  r30  r31
-    r32  r33  r34  r35  r36  r37  r38  r39
-    r40  r41  r42  r43  r44  r45  r46  r47
-    r48  r49  r50  r51  r52  r53  r54  r55
-    r56  r57  r58  r59  r60  r61  r62  r63
-    r64  r65  r66  r67  r68  r69  r70  r71
-    r72  r73  r74  r75  r76  r77  r78  r79
-    r80  r81  r82  r83  r84  r85  r86  r87
-    r88  r89  r90  r91  r92  r93  r94  r95
-    r96  r97  r98  r99  r100 r101 r102 r103
-    r104 r105 r106 r107 r108 r109 r110 r111
-    r112 r113 r114 r115 r116 r117 r118 r119
-    r120 r121 r122 r123 r124 r125 r126 r127
-    null_reg a0  acc0 acc1 f0_0 f0_1 f1_0 f1_1
-    ce0  sr0  cr0  n0   tdr0 tm0  dbg0 sp_reg
-    r0   r1   r2   r3   r4   r5   r6   r7
-    r8   r9   r10  r11  r12  r13  r14  r15
-    r16  r17  r18  r19  r20  r21  r22  r23
-    r24  r25  r26  r27  r28  r29  r30  r31
-    r32  r33  r34  r35  r36  r37  r38  r39
-    r40  r41  r42  r43  r44  r45  r46  r47
-    r48  r49  r50  r51  r52  r53  r54  r55
-    r56  r57  r58  r59  r60  r61  r62  r63
-    r64  r65  r66  r67  r68  r69  r70  r71
-    r72  r73  r74  r75  r76  r77  r78  r79
-    r80  r81  r82  r83  r84  r85  r86  r87
-    r88  r89  r90  r91  r92  r93  r94  r95
-    r96  r97  r98  r99  r100 r101 r102 r103
-    r104 r105 r106 r107 r108 r109 r110 r111
+# GPU thread identification, populated by the analyzer from the r0 payload.
+define register offset=0x0700 size=4 [
+    threadIdx_x threadIdx_y threadIdx_z
+    blockIdx_x  blockIdx_y  blockIdx_z
+    groupSize_x groupSize_y groupSize_z
 ];
 
-# ============================================================================
-# Execution Size Display
-# ============================================================================
+# --------------------------------------------------------------------------
+# P-code operations
+# --------------------------------------------------------------------------
+# EuAlu2 stands in for the two-source arithmetic and logic pipe.  The mnemonic
+# is carried by the constructor, but the operands are SIMD regions over 32-byte
+# registers, so a scalar expression here would be a plausible-looking lie about
+# what the instruction does.
+define pcodeop EuAlu2;
+# Reached only for an instruction word this grammar does not render.  It exists
+# so the instruction still has a length and the rest of the section decodes.
+define pcodeop EuUndecoded;
+# Opcode 0, which the hardware traps.
+define pcodeop EuIllegal;
+# Whether a (possibly predicated, possibly divergent) branch transfers control.
+define pcodeop EuBranchTaken;
 
-attach names exec_size [
-    "1" "2" "4" "8" "16" "32" "?" "?"
-    "?" "?" "?" "?" "?" "?" "?" "?"
-];
-
-attach names c_exec_size [
-    "1" "2" "4" "8" "16" "32" "?" "?"
-    "?" "?" "?" "?" "?" "?" "?" "?"
-];
-
-# ============================================================================
-# Operand Subtables
-# ============================================================================
-
-# Predication display
-Pred: ""        is pred_ctrl=0                    { }
-Pred: "(f0.0)"  is pred_ctrl=1 & pred_inv=0       { }
-Pred: "(f0.1)"  is pred_ctrl=2 & pred_inv=0       { }
-Pred: "(f1.0)"  is pred_ctrl=3 & pred_inv=0       { }
-Pred: "(f1.1)"  is pred_ctrl=4 & pred_inv=0       { }
-Pred: "(!f0.0)" is pred_ctrl=1 & pred_inv=1       { }
-Pred: "(!f0.1)" is pred_ctrl=2 & pred_inv=1       { }
-Pred: "(!f1.0)" is pred_ctrl=3 & pred_inv=1       { }
-Pred: "(!f1.1)" is pred_ctrl=4 & pred_inv=1       { }
-Pred: "(anyv)"  is pred_ctrl=5 & pred_inv=0       { }
-Pred: "(allv)"  is pred_ctrl=6 & pred_inv=0       { }
-Pred: "(any)"   is pred_ctrl=7 & pred_inv=0       { }
-Pred: "(!anyv)" is pred_ctrl=5 & pred_inv=1       { }
-Pred: "(!allv)" is pred_ctrl=6 & pred_inv=1       { }
-Pred: "(!any)"  is pred_ctrl=7 & pred_inv=1       { }
-
-# Conditional modifier display
-CondMod: ""     is cond_mod=0                      { }
-CondMod: ".z"   is cond_mod=1                      { }
-CondMod: ".nz"  is cond_mod=2                      { }
-CondMod: ".g"   is cond_mod=3                      { }
-CondMod: ".ge"  is cond_mod=4                      { }
-CondMod: ".l"   is cond_mod=5                      { }
-CondMod: ".le"  is cond_mod=6                      { }
-CondMod: ".r"   is cond_mod=7                      { }
-CondMod: ".ov"  is cond_mod=8                      { }
-CondMod: ".un"  is cond_mod=9                      { }
-CondMod: ".eo"  is cond_mod=10                     { }
-CondMod: ".cm11" is cond_mod=11                    { }
-CondMod: ".cm12" is cond_mod=12                    { }
-CondMod: ".cm13" is cond_mod=13                    { }
-CondMod: ".cm14" is cond_mod=14                    { }
-CondMod: ".cm15" is cond_mod=15                    { }
-
-# Saturate modifier
-Sat: ""         is saturate=0                      { }
-Sat: ".sat"     is saturate=1                      { }
-
-# Source operands
-# Note: src0_reg is in dword1 (token 1), src0_mod is in dword2 (token 2),
-# src1_reg is in dword2 (token 2), src1_mod is in dword3 (token 3).
-# Sleigh subtables cannot span multiple tokens, so we reference src registers
-# directly in parent constructors rather than through subtables.
-
-# ============================================================================
-# Data Type Suffix Display
-# ============================================================================
-# Intel GPU instructions encode data type in dst_type and src_type fields.
-# Type encoding (5 bits):
-#   0=:ub  1=:b  2=:uw  3=:w  4=:ud  5=:d  6=:uq  7=:q
-#   8=:hf  9=:f  10=:df 11=:nf 12=:bf 13=:v 14=:uv 15=:vf
-
-DstType: ":ub"  is dst_type=0   { }
-DstType: ":b"   is dst_type=1   { }
-DstType: ":uw"  is dst_type=2   { }
-DstType: ":w"   is dst_type=3   { }
-DstType: ":ud"  is dst_type=4   { }
-DstType: ":d"   is dst_type=5   { }
-DstType: ":uq"  is dst_type=6   { }
-DstType: ":q"   is dst_type=7   { }
-DstType: ":hf"  is dst_type=8   { }
-DstType: ":f"   is dst_type=9   { }
-DstType: ":df"  is dst_type=10  { }
-DstType: ":nf"  is dst_type=11  { }
-DstType: ":bf"  is dst_type=12  { }
-DstType: ":v"   is dst_type=13  { }
-DstType: ":uv"  is dst_type=14  { }
-DstType: ":vf"  is dst_type=15  { }
-DstType: ""     is dst_type=16  { }
-DstType: ""     is dst_type=17  { }
-DstType: ""     is dst_type=18  { }
-DstType: ""     is dst_type=19  { }
-DstType: ""     is dst_type=20  { }
-DstType: ""     is dst_type=21  { }
-DstType: ""     is dst_type=22  { }
-DstType: ""     is dst_type=23  { }
-DstType: ""     is dst_type=24  { }
-DstType: ""     is dst_type=25  { }
-DstType: ""     is dst_type=26  { }
-DstType: ""     is dst_type=27  { }
-DstType: ""     is dst_type=28  { }
-DstType: ""     is dst_type=29  { }
-DstType: ""     is dst_type=30  { }
-DstType: ""     is dst_type=31  { }
-
-Src0Type: ":ub"  is src0_type=0   { }
-Src0Type: ":b"   is src0_type=1   { }
-Src0Type: ":uw"  is src0_type=2   { }
-Src0Type: ":w"   is src0_type=3   { }
-Src0Type: ":ud"  is src0_type=4   { }
-Src0Type: ":d"   is src0_type=5   { }
-Src0Type: ":uq"  is src0_type=6   { }
-Src0Type: ":q"   is src0_type=7   { }
-Src0Type: ":hf"  is src0_type=8   { }
-Src0Type: ":f"   is src0_type=9   { }
-Src0Type: ":df"  is src0_type=10  { }
-Src0Type: ":nf"  is src0_type=11  { }
-Src0Type: ":bf"  is src0_type=12  { }
-Src0Type: ":v"   is src0_type=13  { }
-Src0Type: ":uv"  is src0_type=14  { }
-Src0Type: ":vf"  is src0_type=15  { }
-Src0Type: ""     is src0_type=16  { }
-Src0Type: ""     is src0_type=17  { }
-Src0Type: ""     is src0_type=18  { }
-Src0Type: ""     is src0_type=19  { }
-Src0Type: ""     is src0_type=20  { }
-
-Src1Type: ":ub"  is src1_type=0   { }
-Src1Type: ":b"   is src1_type=1   { }
-Src1Type: ":uw"  is src1_type=2   { }
-Src1Type: ":w"   is src1_type=3   { }
-Src1Type: ":ud"  is src1_type=4   { }
-Src1Type: ":d"   is src1_type=5   { }
-Src1Type: ":uq"  is src1_type=6   { }
-Src1Type: ":q"   is src1_type=7   { }
-Src1Type: ":hf"  is src1_type=8   { }
-Src1Type: ":f"   is src1_type=9   { }
-Src1Type: ":df"  is src1_type=10  { }
-Src1Type: ":nf"  is src1_type=11  { }
-Src1Type: ":bf"  is src1_type=12  { }
-Src1Type: ":v"   is src1_type=13  { }
-Src1Type: ":uv"  is src1_type=14  { }
-Src1Type: ":vf"  is src1_type=15  { }
-Src1Type: ""     is src1_type=16  { }
-Src1Type: ""     is src1_type=17  { }
-
-# ============================================================================
-# Immediate Operand (32-bit literal in src1 position)
-# ============================================================================
-# When src1 is an immediate value, dword3 contains the 32-bit literal.
-# The Imm32 subtable displays the immediate value.
-
-Imm32Val: "#"^imm32  is imm32  { local tmp:4 = imm32; export tmp; }
-
-# ============================================================================
-# P-code operations for GPU-specific semantics
-# ============================================================================
-
-define pcodeop SendMsg;          # send instruction (memory / sampler / gateway)
-define pcodeop SyncBarrier;      # workgroup barrier
-define pcodeop SyncFence;        # memory fence
-define pcodeop MathOp;           # extended math (inv, log, exp, sqrt, rsq, sin, cos, pow)
-define pcodeop DpasOp;           # dot product accumulate systolic
-define pcodeop RegionRead;       # region-based register access
-define pcodeop RegionWrite;      # region-based register write
-define pcodeop WaitReg;          # wait on notification register
-define pcodeop BitFieldInsert;   # BFI: bit field insert
-define pcodeop BitFieldExtract;  # BFE: bit field extract
-define pcodeop Dp4a;             # DP4A: dot product 4-element accumulate
-define pcodeop PlaneEq;          # PLN: plane equation evaluation
-define pcodeop LineEq;           # LINE: line equation evaluation
+define pcodeop SendMsg;
+define pcodeop SyncBarrier;
+define pcodeop SyncFence;
+define pcodeop MathOp;
+define pcodeop DpasOp;
+define pcodeop WaitReg;

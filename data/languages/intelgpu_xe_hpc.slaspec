@@ -1,15 +1,4 @@
-# ============================================================================
-# Intel GPU Processor Module - Xe-HPC (Ponte Vecchio)
-# Main Sleigh Specification
-#
-# Target: Intel Data Center GPU Max (Ponte Vecchio)
-# Instruction encoding: 128-bit (16 bytes), with 64-bit compacted form
-# Architecture: Xe-HPC (Xe High Performance Compute)
-# ============================================================================
-
+# Intel GPU processor module -- XeHPC variant.
+# The instruction encoding is generated: see scripts/gen_sleigh.py.
 @include "intelgpu_base.sinc"
-@include "intelgpu_alu.sinc"
-@include "intelgpu_flow.sinc"
-@include "intelgpu_memory.sinc"
-@include "intelgpu_misc.sinc"
-@include "intelgpu_xe_hpc_ext.sinc"
+@include "intelgpu_xe_hpc_isa.sinc"

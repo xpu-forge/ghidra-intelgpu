@@ -1,15 +1,4 @@
-# ============================================================================
-# Intel GPU Processor Module - Gen9 (Skylake)
-# Main Sleigh Specification
-#
-# Target: Intel HD Graphics 530, Iris 540/550 (Skylake GT2)
-# Instruction encoding: 128-bit (16 bytes), with 64-bit compacted form
-# Architecture: Gen9
-# ============================================================================
-
+# Intel GPU processor module -- Gen9 variant.
+# The instruction encoding is generated: see scripts/gen_sleigh.py.
 @include "intelgpu_base.sinc"
-@include "intelgpu_alu.sinc"
-@include "intelgpu_flow.sinc"
-@include "intelgpu_memory.sinc"
-@include "intelgpu_misc.sinc"
-@include "intelgpu_gen9_ext.sinc"
+@include "intelgpu_gen9_isa.sinc"
