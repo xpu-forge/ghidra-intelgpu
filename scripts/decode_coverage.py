@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Track decode coverage of instructions in Intel GPU ZE Binary ELF files.
+"""Count how many instruction opcodes in a ZE Binary ELF are in the opcode table.
 
-Walks .text sections of ZE Binary ELF files and checks what percentage of
-instructions have known opcodes (matching docs/opcodes.csv). Reports per-kernel
-and overall decode rates.
+This measures opcode *recognition* and nothing else.  It says nothing about
+whether the operands are decoded correctly, and it cannot: it never looks at
+them.  This module once reported 100% here while agreeing with Intel's own
+disassembler on 0.4% of instructions, because the opcode table it was checked
+against was itself wrong.  For accuracy, diff rendered operands against iga64 --
+see docs/ACCURACY.md and docs/ENCODING.md.
 
 Usage:
     python3 decode_coverage.py [test/kernels/]
@@ -136,7 +139,9 @@ def analyze_file(filepath, opcode_table):
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Track decode coverage of Intel GPU ZE Binary instructions.')
+        description='Count recognised opcodes in Intel GPU ZE Binary '
+                    'instructions. This is not a measure of decoding accuracy; '
+                    'see docs/ACCURACY.md.')
     parser.add_argument('directory', nargs='?', default='test/kernels',
                         help='Directory containing .bin files (default: test/kernels)')
     parser.add_argument('--csv-output', action='store_true',
@@ -184,7 +189,8 @@ def main():
 
     if args.csv_output:
         writer = csv.writer(sys.stdout)
-        writer.writerow(['file', 'total_instructions', 'decoded', 'unknown', 'decode_rate_pct'])
+        writer.writerow(['file', 'total_instructions', 'recognised_opcodes',
+                         'unrecognised_opcodes', 'opcode_recognition_pct'])
         for name, total, decoded, rate, unknown in results:
             writer.writerow([name, total, decoded, total - decoded, f'{rate:.1f}'])
         if grand_total > 0:
@@ -192,8 +198,10 @@ def main():
                              grand_total - grand_decoded,
                              f'{100.0 * grand_decoded / grand_total:.1f}'])
     else:
-        print(f"Decode Coverage Report")
-        print(f"Opcodes table: {len(opcode_table)} known opcodes from {opcodes_path}")
+        print("Opcode recognition report")
+        print("NOTE: this counts opcodes only.  It says nothing about whether")
+        print("      operands are decoded correctly -- see docs/ACCURACY.md.")
+        print(f"Opcode table: {len(opcode_table)} opcodes from {opcodes_path}")
         print(f"{'=' * 72}")
         print(f"{'File':<40s} {'Total':>6s} {'Known':>6s} {'Unk':>5s} {'Rate':>7s}")
         print(f"{'-' * 72}")

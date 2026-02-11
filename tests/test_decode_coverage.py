@@ -117,27 +117,70 @@ class TestInstructionWalking:
         assert instrs[1][2] == 0  # uncompacted
 
 
-class TestSyntheticBinaryCoverage:
-    """Test decode coverage on synthetic test binaries."""
+class TestOpcodeRecognition:
+    """Opcode recognition over the corpus.
+
+    This is *not* a measure of decoding accuracy, and the class is named to say
+    so.  Every one of the 104 compiler-produced kernels below recognises 100%
+    of its opcodes, and did so just as happily when the opcode table said 0x61
+    was `or` rather than `mov`.  Accuracy is measured by diffing rendered
+    operands against iga64; see docs/ACCURACY.md.
+    """
 
     @pytest.fixture
     def opcode_table(self):
         csv_path = os.path.join(PROJECT_DIR, 'docs', 'opcodes.csv')
         return load_opcode_table(csv_path)
 
-    def test_synthetic_binaries_high_coverage(self, opcode_table):
-        """Synthetic test binaries should have >90% known opcodes."""
-        synthetic_files = [
-            'alu_basic_dg2.bin', 'float_alu_dg2.bin', 'control_flow_dg2.bin',
-            'memory_send_dg2.bin', 'compact_mix_dg2.bin',
-        ]
-        for fname in synthetic_files:
+    def _kernels(self, elf_type):
+        """Corpus kernels of a given ELF type: ET_REL (1) are the real ocloc
+        output, ET_EXEC (2) are hand-assembled fixtures."""
+        out = []
+        for fname in sorted(os.listdir(KERNEL_DIR)):
+            if not fname.endswith('.bin'):
+                continue
             path = os.path.join(KERNEL_DIR, fname)
-            if not os.path.exists(path):
-                pytest.skip(f"{fname} not found")
+            with open(path, 'rb') as f:
+                head = f.read(20)
+            if len(head) >= 18 and struct.unpack_from('<H', head, 16)[0] == elf_type:
+                out.append(path)
+        return out
+
+    def test_real_kernels_recognise_every_opcode(self, opcode_table):
+        """Every opcode in the compiler-produced corpus is in the table."""
+        paths = self._kernels(1)
+        assert len(paths) > 50, "expected the ocloc-produced corpus"
+        for path in paths:
             result = analyze_file(path, opcode_table)
-            assert result is not None, f"Failed to analyze {fname}"
-            name, total, decoded, unknown = result
-            assert total > 0, f"{fname} has no instructions"
-            rate = 100.0 * decoded / total
-            assert rate > 90.0, f"{fname} decode rate {rate:.1f}% < 90%"
+            assert result is not None, f"Failed to analyze {path}"
+            _name, total, decoded, unknown = result
+            assert total > 0, f"{path} has no instructions"
+            assert not unknown, (
+                f"{os.path.basename(path)}: opcodes not in docs/opcodes.csv: "
+                + ", ".join(f"0x{o:02x}" for o in sorted(unknown)))
+
+    def test_hand_assembled_fixtures_are_not_valid_machine_code(self,
+                                                                opcode_table):
+        """The ET_EXEC fixtures are not real GPU code and are not measured.
+
+        All thirteen of them were hand-assembled against the module's earlier,
+        incorrect opcode map; iga64 rejects every one of them outright ("invalid
+        register number", "GED error decoding instruction").  They are kept as
+        loader and walker fixtures only, and are excluded from the accuracy
+        measurement.  This test pins that they are recognisably different from
+        the compiler-produced corpus rather than quietly counted with it.
+        """
+        paths = self._kernels(2)
+        assert paths, "expected the hand-assembled fixtures"
+        rates = []
+        for path in paths:
+            result = analyze_file(path, opcode_table)
+            if result is None:
+                continue
+            _name, total, decoded, _unknown = result
+            if total:
+                rates.append(100.0 * decoded / total)
+        assert min(rates) < 90.0, (
+            "the hand-assembled fixtures used to score above 90% against the "
+            "incorrect opcode table; if they now all pass, the table has "
+            "probably regressed")
