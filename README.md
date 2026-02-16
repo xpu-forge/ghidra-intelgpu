@@ -3,32 +3,53 @@
 
 A Ghidra processor module for disassembling and decompiling Intel GPU machine code from ELF compute kernels produced by the Intel oneAPI / Level Zero / OpenCL toolchain.
 
-Supports **5 GPU architecture families** spanning Gen9 through Xe2, with **210 top-level instruction constructors (316 including subtable rows / 112 unique mnemonics)**, an ELF loader, and a test corpus of real `ocloc`-compiled GPU binaries.
+Supports four Xe-generation architecture variants (Gen12/Xe-LP, Xe-HPG, Xe-HPC, Xe2), an ELF loader, and a test corpus of real `ocloc`-compiled GPU binaries. The disassembly syntax deliberately matches `iga64`'s, so it can be diffed against Intel's own disassembler rather than eyeballed.
 
-> **Status / known gaps:** the five variants share a common `.sinc` base but now have **per-variant gating** via `intelgpu_<variant>_ext.sinc` — DPAS / ADD3 / BFN are gated Xe-HPG+, DPASW is Xe-HPC-only, and SRND is Xe-HPC/Xe2-only (pinned by `tests/test_dpas_gating.py`). Remaining ungated suspects — LSC sub-ops and Gen9 8-bit-immediate forms — are tracked in [`TODO_GATING.md`](TODO_GATING.md) item 4. Decode-coverage figures below are measured against this project's own 70-row opcode table, **not** against external `iga64` ground truth. DPAS typed variants (hf/bf/ub/b/u4/s4) have been intentionally collapsed into a single untyped form, and send/sampler `MsgDesc` is currently passed through as an opaque immediate in p-code (decoded only as comments by the Java analyzer). See [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) for the full audit.
+> **Accuracy.** On 26,085 instructions from 104 `ocloc`-produced kernels spanning
+> Gen12/Xe-LP, Xe-HPG, Xe-LPG, Xe-HPC and Xe2, this module renders **84.3%** of
+> instructions **exactly** as Intel's own disassembler (`iga64`) does — operand
+> for operand, including register, sub-register, region, type, immediate,
+> source modifier, saturation, predicate, execution size and offset, and
+> conditional modifier. The other 15.7% it declines to decode and marks
+> `(undecoded.128)` / `(undecoded.64)`: chiefly the three-source form (`mad`,
+> `add3`, `bfn`; 9.1%) and `send` (6.2%), whose encodings have not been derived.
+> **Of the instructions it does decode, none disagrees with `iga64`.** Gen9 is
+> not decoded at all — its encoding is a third family that has not been derived
+> and there is no Gen9 corpus here to check it against. The software-scoreboard
+> annotation `iga64` prints in `{...}` is not rendered and is excluded from that
+> figure. Method, per-platform and per-family breakdown, and the reproduction
+> recipe: [`docs/ACCURACY.md`](docs/ACCURACY.md) and
+> [`scripts/accuracy/README.md`](scripts/accuracy/README.md).
+>
+> This replaces an earlier "100% decode coverage" figure. That number counted
+> opcodes against the module's own opcode table, and that table was wrong: `mov`
+> decoded as `or`, `and` as `shl`, `nop` as `and`. Measured the same way as
+> above, the module agreed with `iga64` on **0.00%** of the corpus while
+> reporting full coverage, because nothing failed to decode. Opcode counts
+> cannot detect that; only a diff against a vendor disassembler can.
 
-| Generation | Sleigh Variant | GPUs | Architecture | Year |
-|------------|---------------|------|--------------|------|
-| Gen9 | Gen9 | HD 530, Iris 540/550, UHD 620/630 | Skylake / Kaby Lake / Coffee Lake | 2015–2018 |
-| Gen12 / Xe-LP | Gen12 | Iris Xe (Tiger Lake), DG1 | Tiger Lake / DG1 | 2020–2021 |
-| Xe-HPG | XeHPG | Arc A770/A750/A580 | DG2 / Alchemist | 2022 |
-| Xe-HPC | XeHPC | Data Center GPU Max 1100/1550 | Ponte Vecchio | 2023 |
-| Xe-LPG | XeHPG | Meteor Lake iGPU | Meteor Lake | 2023 |
-| Xe2 | Xe2 | Arc B580/B570, Lunar Lake iGPU | Battlemage / Lunar Lake | 2024 |
+| Generation | Sleigh Variant | GPUs | Architecture | Year | Measured accuracy |
+|------------|---------------|------|--------------|------|-------------------|
+| Gen9 | Gen9 | HD 530, Iris 540/550, UHD 620/630 | Skylake / Kaby Lake / Coffee Lake | 2015–2018 | **not decoded** |
+| Gen12 / Xe-LP | Gen12 | Iris Xe (Tiger Lake), DG1 | Tiger Lake / DG1 | 2020–2021 | 86.7% |
+| Xe-HPG | XeHPG | Arc A770/A750/A580 | DG2 / Alchemist | 2022 | 83.4% |
+| Xe-LPG | XeHPG | Meteor Lake iGPU | Meteor Lake | 2023 | 83.4% |
+| Xe-HPC | XeHPC | Data Center GPU Max 1100/1550 | Ponte Vecchio | 2023 | 84.0% |
+| Xe2 | Xe2 | Arc B580/B570, Lunar Lake iGPU | Battlemage / Lunar Lake | 2024 | 84.4% |
 
 ## Features
 
 - **ZE Binary ELF loading** — drag-and-drop Intel GPU ELF files (EM_INTELGT / e_machine 0xCD / 205) into Ghidra with automatic architecture detection from ELF flags
-- **210 top-level instruction constructors** (plus 55 subtable rows; 316 constructor headers total, covering 112 unique mnemonics) across 5 Sleigh include files — ALU, float (f/hf/df/bf), integer (d/ud/w/uw/b/ub/q/uq), control flow, memory (send/sync), and miscellaneous (DPAS, PLN, BFI, type conversions). Typed cross-products are factored through `DstType`/`Src0Type`/`Src1Type`/`CondMod`/`Sat` subtables rather than enumerated per-constructor.
+- **Generated from measured encodings.** `scripts/gen_sleigh.py` builds the per-variant `.sinc` files from the tables in `data/encoding/`, whose entries were read back from `iga64` — see [`docs/ENCODING.md`](docs/ENCODING.md). The two Xe encoding families (Gen12/Xe-HPG, and Xe-HPC/Xe2, which move four control fields to make room for a wider software scoreboard) are generated from the same source.
 - **Dual-width instruction decoding** — 128-bit uncompacted and 64-bit compacted encodings, distinguished by bit 29 of DWORD 0
 - **Full register file** — 128 GRFs (r0–r127, 32 bytes each), 64-bit pairs (r0_64–r63_64), flag registers (f0.0/f0.1/f1.0/f1.1), accumulators (acc0/acc1), address register (a0), and architectural registers (cr0, sr0, ip)
 - **Per-instruction predication** — flag register guards modeled with opaque P-code to prevent decompiler branch elimination
-- **Type-suffixed instructions** — `ADD.f`, `MUL.ud`, `MOV.hf`, `DPAS.bf` etc. showing the data type from the instruction encoding
-- **Send message annotation** — SEND/SENDC/SENDS/SENDSC bytes decode, and the `IntelGpuAnalyzer` Java pass annotates SFID (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence) as Ghidra comments. **The 31-bit ExDesc + 32-bit MsgDesc are still passed through as opaque immediates in SLEIGH p-code**, so the decompiler cannot yet reason about memory effects of `send` (see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.4)
-- **XMX matrix operations** — DPAS (Dot Product Accumulate Systolic) decoded in a single untyped form. Typed variants (hf/bf/ub/b/u4/s4) and INT4 systolic p-code are *not* currently modeled; they are intentionally collapsed for now (see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.3)
-- **Structured control flow** — IF/ELSE/ENDIF, WHILE/BREAK/CONT with conditional variants (.z/.nz/.g/.ge/.l/.le), plus unstructured GOTO/JOIN
+- **`iga64`-compatible syntax** — `(W) add (16|M0) r6.0<1>:d r2.0<1;1,0>:d r10.0<0;1,0>:d`: option prefix, execution size and offset, conditional modifier and flag register, and full operands with sub-register, region and type
+- **Send message annotation** — the `IntelGpuAnalyzer` Java pass annotates SFID (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence) as Ghidra comments. The `send` instruction itself is **not decoded** by the grammar: its extended and message descriptors are assembled from fragments scattered across the instruction word, and those positions have not been derived, so `send` renders as `(undecoded.128)` rather than as a guess
+- **Three-source instructions are not decoded** — `mad`, `add3`, `bfn`, `csel`, `dp4a` and DPAS use a distinct field layout with 3-bit types and a shared float/integer selector; that layout has not been derived, so they render as `(undecoded.N)`
+- **Structured control flow** — `if`/`else`/`endif`, `while`/`break`, `goto`/`join`/`jmpi`, with relative targets resolved to addresses (100% agreement with `iga64` on the corpus)
 - **12 analysis scripts** — divergence, cross-lane ops, memory patterns, tensor/matrix ops, parameter inference, and utility scripts
-- **Production test corpus** — 100+ real `ocloc`-compiled ZE Binary ELFs across 5 GPU targets (Gen12, Xe-HPG, Xe-HPC, Xe-LPG, Xe2) plus synthetic validation binaries
+- **Production test corpus** — 104 real `ocloc`-compiled ZE Binary ELFs across 5 GPU targets (Gen12, Xe-HPG, Xe-HPC, Xe-LPG, Xe2), plus 13 hand-assembled fixtures that `iga64` rejects as invalid machine code and which are therefore excluded from the accuracy measurement
 - **Python analysis tools** — opcode frequency analysis, decode coverage tracking, ZE Binary section extraction, and CI test runner
 
 ## Installation
@@ -55,8 +76,13 @@ This produces `dist/ghidra_<version>_ghidra-intelgpu.zip`. Install via **File �
 ### Verify Sleigh compilation
 
 ```bash
-$GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
+python3 scripts/gen_sleigh.py                    # regenerate from data/encoding/
+$GHIDRA_INSTALL_DIR/support/sleigh -l -e data/languages/intelgpu_xe_hpg.slaspec
 ```
+
+`-l` is not optional: without it the compiler accepts constructor patterns that
+overlap and picks a winner arbitrarily. Every variant must reach `exit=0` with
+no "cannot be distinguished" and no errors.
 
 ## Usage
 
@@ -192,23 +218,27 @@ Intel GPU instructions are either **128-bit (16 bytes)** or **64-bit compacted (
 | URB | URB (4) | Fixed-function | Pipeline interface | N/A |
 | Sampler | Sampler (7) | Coordinates | Texture sampling | `tex2D()` |
 
-### Opcode Map (70 instructions)
+### Opcode map (65 opcodes)
 
-See [docs/opcodes.csv](docs/opcodes.csv) for the complete reference. Note: decode-coverage figures reported by `scripts/decode_coverage.py` measure 100% against this 70-opcode table (i.e. self-consistency across the project's own corpus), **not** against external `iga64` ground-truth disassembly — see [`docs/GAP_AUDIT.md`](docs/GAP_AUDIT.md) §2.7. Key categories:
+[docs/opcodes.csv](docs/opcodes.csv) is the complete reference, derived by
+enumerating the 7-bit opcode field against `iga64` on each platform. It is not
+the map this module shipped before: `0x61` is `mov` (it was decoded as `or`),
+`0x65` is `and` (`shl`), `0x60` is `nop` (`and`), `0x70` is `cmp`, `0x01` is
+`sync`. `scripts/decode_coverage.py` counts opcodes against this table and
+reports 100% on the corpus — as it also did against the wrong table, which is
+why that number is not an accuracy figure. Key categories:
 
 | Range | Category | Examples |
 |---|---|---|
-| 0x00 | Control | NOP |
-| 0x01 | ALU | MOV |
-| 0x03–0x0A | Special | MOVI, SMOV |
-| 0x20–0x2F | Flow | JMPI, IF, ELSE, ENDIF, WHILE, BREAK, CALL, RET, HALT |
-| 0x30 | Sync | SYNC.BAR, SYNC.ALLRD, SYNC.ALLWR, SYNC.FENCE |
-| 0x31–0x34 | Memory | SEND, SENDC, SENDS, SENDSC |
-| 0x38 | Math | INV, LOG, EXP, SQRT, RSQ, SIN, COS, POW, FDIV |
-| 0x40–0x50 | Integer ALU | ADD, MUL, AVG, FRC, RND*, MAC, MACH, ADDC, SUBB, LZD, CBIT |
-| 0x51–0x5C | Advanced | BFI, BFE, BFREV, DP4A, ADD3, DPAS, MAD, LRP, CMP, MADM |
-| 0x60–0x6C | Logic/Shift | AND, OR, XOR, NOT, SHR, SHL, ASR, ROR, ROL, DIM, PLN, LINE, SEL |
-| 0x7F | Debug | ILLEGAL |
+| 0x00 | Control | `illegal` (also what the compiler pads sections with) |
+| 0x01 | Sync | `sync` (`.nop`, `.bar`, `.allrd`, `.allwr` — sub-function in the conditional-modifier field) |
+| 0x20–0x2F | Flow | `jmpi`, `brd`, `if`, `brc`, `else`, `endif`, `while`, `break`, `cont`, `halt`, `calla`, `call`, `ret`, `goto`, `join` |
+| 0x31–0x32 | Memory | `send`, `sendc` |
+| 0x38 | Math | `math.inv/log/exp/sqt/rsqt/sin/cos/idiv/iqot/irem/invm/rsqtm` |
+| 0x40–0x4F | Arithmetic | `add`, `mul`, `avg`, `frc`, `rnd*`, `mac`, `mach`, `lzd`, `fbh`, `fbl`, `cbit`, `addc`, `subb` |
+| 0x52–0x5D | Three-source | `add3`, `macl`, `srnd`, `dp4a`, `dpas`, `dpasw`, `mad`, `madm` |
+| 0x60–0x6F | Move / logic / shift | `nop`, `mov`, `sel`, `movi`, `not`, `and`, `or`, `xor`, `shr`, `shl`, `bfn`, `asr`, `ror`, `rol` |
+| 0x70–0x7A | Compare / bitfield | `cmp`, `cmpn`, `csel`, `bfrev`, `bfe`, `bfi1`, `bfi2` |
 
 ## Analysis Scripts
 
@@ -233,7 +263,9 @@ Run via **Script Manager** in the Ghidra GUI or with `-postScript` in headless m
 
 | Script | Description |
 |---|---|
-| `scripts/decode_coverage.py` | Measure % of instructions decoded vs unknown across test binaries |
+| `scripts/gen_sleigh.py` | Generate the per-variant Sleigh files from the derived encoding tables |
+| `scripts/accuracy/` | Diff this module's disassembly against `iga64`, operand by operand |
+| `scripts/decode_coverage.py` | Count recognised opcodes (**not** an accuracy measure — see `docs/ACCURACY.md`) |
 | `scripts/opcode_frequency.py` | Analyze opcode frequency distribution per target |
 | `scripts/extract_ze_kernels.py` | Extract kernel sections from ZE Binary ELFs |
 | `scripts/dump_ze_sections.py` | Dump all sections from a ZE Binary for debugging |
@@ -274,8 +306,8 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 | Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) | [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) |
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
-| Sleigh constructors | **210 top-level / 316 incl. subtables / 112 unique mnemonics** | 288 | ~350 |
-| Architecture variants | **5 `LanguageID`s** (per-variant gating via `_ext.sinc`: DPAS/ADD3/BFN Xe-HPG+, DPASW Xe-HPC, SRND Xe-HPC/Xe2) | 1 (sm_80) | 6 |
+| Measured against vendor disassembler | **84.3% exact vs `iga64`**, 0 disagreements among decoded instructions | 96% vs `nvdisasm` | — |
+| Architecture variants | **5 `LanguageID`s**, four of them decoded (Gen9 is lengths only) | 1 (sm_80) | 6 |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |
 | Test binaries | 100+ (real ocloc) | 68 (cubins) | 82 (code objects) |

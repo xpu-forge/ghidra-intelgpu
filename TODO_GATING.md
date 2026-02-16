@@ -1,67 +1,80 @@
-# Per-variant gating — open questions
+<!-- Copyright 2026 Christopher Wright; SPDX-License-Identifier: AGPL-3.0-or-later -->
+# Known gaps
 
-After the DPAS / ADD3 / BFN / DPASW gating commits, the following items
-still need a human-confirmed answer before they can be moved out of the
-shared `.sinc` set. Each represents an opcode whose current "decodes on
-every variant" behaviour is suspect.
+Measured state: [`docs/ACCURACY.md`](docs/ACCURACY.md). 84.3% of the corpus is
+rendered exactly as `iga64` renders it, and nothing that is decoded disagrees
+with it. What follows is what is *not* decoded, in the order that would most
+improve that figure.
 
-> **Resolved (items 1–3):** DPASW confirmed Xe-HPC-only and
-> already correctly gated; `opcodes.csv` annotation corrected from
-> "Xe-HPC+" to "Xe-HPC only". SRND (typed `.hf`/`.bf` + compacted) moved
-> out of shared `intelgpu_misc.sinc` / `intelgpu_alu.sinc` into
-> `intelgpu_xe_hpc_ext.sinc` + `intelgpu_xe2_ext.sinc` per IGC
-> `hasSrnd()` (IGFX_XE_HPC_CORE + IGFX_XE2_HPG_CORE). Verified at the
-> compiled-`.sla` level and pinned by `tests/test_dpas_gating.py`
-> (`test_variant_srnd_gating`). **Item 4 (LSC sub-ops, Gen9 8-bit
-> immediates) remains open** — needs per-opcode iga64 ground-truthing.
+This file replaces an earlier gating TODO, and `docs/GAP_AUDIT.md` alongside
+it. Both were written against an opcode map that turned out to be wrong — they
+discussed gating DPAS to opcode 0x57, ADD3 to 0x56 and BFN to 0x70, none of
+which is where those instructions live (0x59, 0x52, 0x6B; 0x70 is `cmp`). The
+questions they raised were not answerable as posed.
 
-## 1. DPASW on Xe2 — present or removed?  ✅ RESOLVED (Xe-HPC only)
+## 1. Three-source form — 2,376 instructions, 9.1% of the corpus
 
-- **Symptom:** `docs/opcodes.csv` annotates DPASW (0x72) as "Xe-HPC+",
-  which by the inclusive `+` convention would include Xe2.
-- **Evidence the other way:** Intel IGC
-  `Compiler/CISACodeGen/Platform.hpp` defines `hasDPASW()` against
-  `IGFX_XE_HPC_CORE` only. The Battlemage / Lunar Lake (`Xe2`) ISA
-  reference does not list DPASW; the consensus reading is that DPASW
-  was a PVC-specific instruction (`hf` and `bf` typed variants) and was
-  dropped when XMX was unified on Xe2.
-- **Current state in this repo:** DPASW lives only in
-  `intelgpu_xe_hpc_ext.sinc`. `intelgpu_xe2_ext.sinc` does NOT include
-  it. If the IGC reading is wrong and DPASW is in fact retained on Xe2,
-  the Xe2 ext file needs the same three constructors appended (typed
-  `.hf`, typed `.bf`, compacted).
-- **Action requested:** confirm against an Xe2 (Battlemage) iga64 build,
-  or Mesa `src/intel/compiler/brw_eu_emit.c` Xe2 path. Until then, leave
-  DPASW out of Xe2 and update `docs/opcodes.csv` to say "Xe-HPC only"
-  (rather than "Xe-HPC+").
+`mad`, `add3`, `bfn`, `csel`, `dp4a`, `dpas`, `dpasw`, `madm`. A distinct field
+layout: 3-bit types per operand plus a shared float/integer selector bit, a
+fourth operand, and two-element regions (`<1;0>`). Both the 128-bit and
+compacted forms are affected; the compacted three-source form needs its own
+compaction tables.
 
-## 2. SRND (opcode 0x4D) — which variants actually ship it?  ✅ RESOLVED (Xe-HPC + Xe2)
+Derivable with the same procedure as everything else — see
+[`docs/ENCODING.md`](docs/ENCODING.md). The bit-flip survey of a `mad` has been
+done and is in the commit history; the value tables have not.
 
-- **Current placement:** typed SRND constructors (`.hf`, `.bf`) live in
-  shared `intelgpu_misc.sinc`, so all five variants decode them. The
-  comment in `intelgpu_misc.sinc` annotates SRND as "Xe2+".
-- **Evidence:** IGC `Compiler/CISACodeGen/Platform.hpp` has
-  `hasSrnd()` for both `IGFX_XE_HPC_CORE` (PVC) and `IGFX_XE2_HPG_CORE`
-  (Battlemage). Gen9 / Gen12 / Xe-HPG do not support it.
-- **Action requested:** move SRND out of `intelgpu_misc.sinc` and into
-  `intelgpu_xe_hpc_ext.sinc` + `intelgpu_xe2_ext.sinc` once a human has
-  confirmed whether the "Xe2+" annotation should actually read
-  "Xe-HPC and Xe2" (i.e. include Ponte Vecchio).
+## 2. `send` / `sendc` — 1,623 instructions, 6.2%
 
-## 3. Compacted SRND in `intelgpu_alu.sinc`  ✅ RESOLVED (moved with typed SRND)
+The operand shape is simple (`send.<sfid> (exec) dst src0 src1 exdesc desc`),
+but the extended and message descriptors are assembled from fragments scattered
+across the instruction word. Each fragment's position and weight has to be
+established individually before the descriptor can be printed as one value.
 
-- A compacted `:SRND c_exec_size ...` constructor at
-  `intelgpu_alu.sinc:811` is hit even on Gen9 / Gen12. Same gating
-  question as #2; move together with the typed variants once resolved.
+This is the highest-value gap for anyone using the module for memory-safety
+work: `send` is the only instruction that touches memory.
 
-## 4. Other opcodes the GAP_AUDIT flagged but were not moved
+## 3. Gen9 — not decoded at all
 
-The audit (docs/GAP_AUDIT.md, section 2.2 / 2.3) also mentions:
+A third encoding family: a different opcode map again (`mov` is 0x01 there, not
+0x61), and Align1/Align16 access modes. There is also no compiler-produced Gen9
+corpus in the repository to check a Gen9 grammar against — the one Gen9 fixture
+in `test/kernels` is hand-assembled and `iga64` rejects it.
 
-- Xe-HPC LSC (load/store cache) sub-ops decoded on every variant.
-- Xe2 LSC sub-op changes.
-- 8-bit immediate forms specific to Gen9.
+A corpus can be built: `ocloc` from compute-runtime 23.43 with IGC 1.0.17791
+still supports `-device skl`, and the `.spv` sections of the existing corpus can
+be recompiled for it.
 
-These need a per-variant constructor split similar to DPAS, but require
-opcode-by-opcode ground-truthing first. Not in scope for the DPAS /
-ADD3 / BFN / DPASW commit set.
+## 4. `sync` scoreboard operands — 76 instructions
+
+`sync.allrd` and `sync.allwr` take a scoreboard mask that `iga64` renders as
+`($0)` or `($3,$5)`, and `sync.bar` has a register-operand form on Xe-HPC. The
+mask encoding has not been derived.
+
+## 5. 64-bit immediates — 13 instructions
+
+A `:uq` / `:q` / `:df` literal spans the last two dwords. No token of the
+current three-token tiling covers both, and the low half lands where the
+conditional modifier field is, so decoding it would print a wrong value *and* a
+conditional modifier that is not there. A separate tiling for this form (as the
+branch instructions already use) would fix it.
+
+## 6. Software scoreboard annotation
+
+`iga64` prints 8 bits (Gen12/Xe-HPG) or 10 bits (Xe-HPC/Xe2) of scheduling
+state per instruction in its trailing `{...}` block, along with instruction
+options such as `Compacted`, `Atomic` and `AccWrEn`. None of it is rendered.
+It is excluded from the accuracy figure rather than counted as a mismatch, and
+saying so here is the point of this entry.
+
+## 7. Residual per-operand items
+
+* Type code 8 renders `:???`. It is `bf8` for at least some instructions on
+  Xe-HPC and Xe2 — `iga64` accepts it for `mov` and rejects it for `add` — so
+  the type table is op-dependent in a way the current tables do not capture.
+  It does not occur in the corpus.
+* Indirect addressing (`r[a0.0,64]`) is not rendered; the parent constructors
+  exclude it so it falls to the catch-all. It does not occur in the corpus.
+* No odd-byte sub-register bit was found for source 1 on Xe-HPC/Xe2, where
+  destination and source 0 both have one. No byte-typed source 1 at an odd
+  offset occurs in the corpus.
