@@ -24,8 +24,18 @@ This module is AGPL-3.0-or-later; see LICENSE.
 
 ## Validation status
 
-This module is validated: its decode output is checked against real,
-toolchain-produced binaries in CI. See the README for current coverage.
+The encoding facts in `data/encoding/` were established by asking `iga64`,
+Intel's own disassembler, what a given instruction word means, and recording
+the answer. `docs/ENCODING.md` documents the procedure; `iga64` was used as an
+oracle.
+
+The result is measured, not asserted: `scripts/accuracy/` diffs this module's
+disassembly against `iga64` operand by operand over the whole corpus, and
+`docs/ACCURACY.md` reports the figure. Note what that replaced. This section
+previously pointed at a coverage number that counted opcodes against the
+module's own opcode table — and that table was wrong, so the number read 100%
+while the module agreed with `iga64` on nothing. A validation that can only
+compare a module against itself is not a validation.
 
 ## Contributing
 
