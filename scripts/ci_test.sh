@@ -47,7 +47,7 @@ echo "========================================"
 echo ""
 
 # --- Check Sleigh files ---
-echo "[1/4] Checking Sleigh language files..."
+echo "[1/6] Checking Sleigh language files..."
 EXPECTED_SLASPECS=(
     intelgpu_gen9
     intelgpu_gen12
