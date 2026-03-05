@@ -73,6 +73,11 @@ define register offset=0x0700 size=4 [
 # registers, so a scalar expression here would be a plausible-looking lie about
 # what the instruction does.
 define pcodeop EuAlu2;
+# EuAlu3 is the same for the three-source pipe (mad, add3, bfn, csel).  The
+# boolean function of a bfn is in its mnemonic, not in the p-code: writing it
+# out as bit operations would claim a per-lane semantics the modelled scalar
+# storage does not have.
+define pcodeop EuAlu3;
 # Reached only for an instruction word this grammar does not render.  It exists
 # so the instruction still has a length and the rest of the section decodes.
 define pcodeop EuUndecoded;
