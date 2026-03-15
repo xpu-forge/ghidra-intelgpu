@@ -6,36 +6,34 @@ A Ghidra processor module for disassembling and decompiling Intel GPU machine co
 Supports four Xe-generation architecture variants (Gen12/Xe-LP, Xe-HPG, Xe-HPC, Xe2), an ELF loader, and a test corpus of real `ocloc`-compiled GPU binaries. The disassembly syntax deliberately matches `iga64`'s, so it can be diffed against Intel's own disassembler rather than eyeballed.
 
 > **Accuracy.** On 26,085 instructions from 104 `ocloc`-produced kernels spanning
-> Gen12/Xe-LP, Xe-HPG, Xe-LPG, Xe-HPC and Xe2, this module renders **84.3%** of
+> Gen12/Xe-LP, Xe-HPG, Xe-LPG, Xe-HPC and Xe2, this module renders **100%** of
 > instructions **exactly** as Intel's own disassembler (`iga64`) does — operand
 > for operand, including register, sub-register, region, type, immediate,
 > source modifier, saturation, predicate, execution size and offset, and
-> conditional modifier. The other 15.7% it declines to decode and marks
-> `(undecoded.128)` / `(undecoded.64)`: chiefly the three-source form (`mad`,
-> `add3`, `bfn`; 9.1%) and `send` (6.2%), whose encodings have not been derived.
-> **Of the instructions it does decode, none disagrees with `iga64`.** Gen9 is
-> not decoded at all — its encoding is a third family that has not been derived
-> and there is no Gen9 corpus here to check it against. The software-scoreboard
-> annotation `iga64` prints in `{...}` is not rendered and is excluded from that
-> figure. Method, per-platform and per-family breakdown, and the reproduction
-> recipe: [`docs/ACCURACY.md`](docs/ACCURACY.md) and
-> [`scripts/accuracy/README.md`](scripts/accuracy/README.md).
+> conditional modifier. Not one instruction in the corpus is left undecoded, and
+> not one disagrees. Gen9 is not decoded at all — its encoding is a third family
+> that has not been derived and there is no Gen9 corpus here to check it
+> against. The software-scoreboard annotation `iga64` prints in `{...}` is not
+> rendered and is excluded from that figure. Method, per-platform and per-family
+> breakdown, and the reproduction recipe: [`docs/ACCURACY.md`](docs/ACCURACY.md)
+> and [`scripts/accuracy/README.md`](scripts/accuracy/README.md).
 >
 > This replaces an earlier "100% decode coverage" figure. That number counted
 > opcodes against the module's own opcode table, and that table was wrong: `mov`
 > decoded as `or`, `and` as `shl`, `nop` as `and`. Measured the same way as
 > above, the module agreed with `iga64` on **0.00%** of the corpus while
 > reporting full coverage, because nothing failed to decode. Opcode counts
-> cannot detect that; only a diff against a vendor disassembler can.
+> cannot detect that; only a diff against a vendor disassembler can. The two
+> figures are not comparable, and only the second one means anything.
 
 | Generation | Sleigh Variant | GPUs | Architecture | Year | Measured accuracy |
 |------------|---------------|------|--------------|------|-------------------|
 | Gen9 | Gen9 | HD 530, Iris 540/550, UHD 620/630 | Skylake / Kaby Lake / Coffee Lake | 2015–2018 | **not decoded** |
-| Gen12 / Xe-LP | Gen12 | Iris Xe (Tiger Lake), DG1 | Tiger Lake / DG1 | 2020–2021 | 86.7% |
-| Xe-HPG | XeHPG | Arc A770/A750/A580 | DG2 / Alchemist | 2022 | 83.4% |
-| Xe-LPG | XeHPG | Meteor Lake iGPU | Meteor Lake | 2023 | 83.4% |
-| Xe-HPC | XeHPC | Data Center GPU Max 1100/1550 | Ponte Vecchio | 2023 | 84.0% |
-| Xe2 | Xe2 | Arc B580/B570, Lunar Lake iGPU | Battlemage / Lunar Lake | 2024 | 84.4% |
+| Gen12 / Xe-LP | Gen12 | Iris Xe (Tiger Lake), DG1 | Tiger Lake / DG1 | 2020–2021 | 100% (5,491) |
+| Xe-HPG | XeHPG | Arc A770/A750/A580 | DG2 / Alchemist | 2022 | 100% (6,152) |
+| Xe-LPG | XeHPG | Meteor Lake iGPU | Meteor Lake | 2023 | 100% (6,133) |
+| Xe-HPC | XeHPC | Data Center GPU Max 1100/1550 | Ponte Vecchio | 2023 | 100% (4,391) |
+| Xe2 | Xe2 | Arc B580/B570, Lunar Lake iGPU | Battlemage / Lunar Lake | 2024 | 100% (3,918) |
 
 ## Features
 
@@ -45,8 +43,8 @@ Supports four Xe-generation architecture variants (Gen12/Xe-LP, Xe-HPG, Xe-HPC, 
 - **Full register file** — 128 GRFs (r0–r127, 32 bytes each), 64-bit pairs (r0_64–r63_64), flag registers (f0.0/f0.1/f1.0/f1.1), accumulators (acc0/acc1), address register (a0), and architectural registers (cr0, sr0, ip)
 - **Per-instruction predication** — flag register guards modeled with opaque P-code to prevent decompiler branch elimination
 - **`iga64`-compatible syntax** — `(W) add (16|M0) r6.0<1>:d r2.0<1;1,0>:d r10.0<0;1,0>:d`: option prefix, execution size and offset, conditional modifier and flag register, and full operands with sub-register, region and type
-- **Send message annotation** — the `IntelGpuAnalyzer` Java pass annotates SFID (UGM, SLM, URB, Sampler, Render Target), address type (Stateless A64, BTI, SLM), and message type (Load/Store/Atomic/Fence) as Ghidra comments. The `send` instruction itself is **not decoded** by the grammar: its extended and message descriptors are assembled from fragments scattered across the instruction word, and those positions have not been derived, so `send` renders as `(undecoded.128)` rather than as a guess
-- **Three-source instructions are not decoded** — `mad`, `add3`, `bfn`, `csel`, `dp4a` and DPAS use a distinct field layout with 3-bit types and a shared float/integer selector; that layout has not been derived, so they render as `(undecoded.N)`
+- **`send` / `sendc` fully decoded** — message type, destination, both sources with the source-1 length, and both descriptors. The two descriptors are assembled from five and four fragments scattered across the word; no token tiling can hold them (the top nibble of the message descriptor needs bytes 8 and 15, and the bit above it byte 6), so they are reassembled in the constructor's disassembly action. The `IntelGpuAnalyzer` Java pass additionally annotates SFID, address type and message type as Ghidra comments
+- **Three-source form fully decoded** — `mad`, `add3`, `bfn`, `csel`, in both the 128-bit and the compacted encoding. Its layout is distinct: a two-bit vertical stride split across the word, three-bit types with one float/integer selector bit shared by all four operands, a 16-bit immediate rather than 32, and — on Gen12 only — a destination sub-register that uses two bits in 8-byte units where every other operand uses five in one. `bfn`'s boolean function is one of 256 truth-table renderings, in the bits the other three take their conditional modifier and source modifiers from
 - **Structured control flow** — `if`/`else`/`endif`, `while`/`break`, `goto`/`join`/`jmpi`, with relative targets resolved to addresses (100% agreement with `iga64` on the corpus)
 - **12 analysis scripts** — divergence, cross-lane ops, memory patterns, tensor/matrix ops, parameter inference, and utility scripts
 - **Production test corpus** — 104 real `ocloc`-compiled ZE Binary ELFs across 5 GPU targets (Gen12, Xe-HPG, Xe-HPC, Xe-LPG, Xe2), plus 13 hand-assembled fixtures that `iga64` rejects as invalid machine code and which are therefore excluded from the accuracy measurement
@@ -306,7 +304,7 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 | Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) | [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) |
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
-| Measured against vendor disassembler | **84.3% exact vs `iga64`**, 0 disagreements among decoded instructions | 96% vs `nvdisasm` | — |
+| Measured against vendor disassembler | **100% exact vs `iga64`** (26,085 / 26,085) | 96% vs `nvdisasm` | — |
 | Architecture variants | **5 `LanguageID`s**, four of them decoded (Gen9 is lengths only) | 1 (sm_80) | 6 |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |

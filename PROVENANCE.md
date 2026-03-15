@@ -31,7 +31,10 @@ oracle.
 
 The result is measured, not asserted: `scripts/accuracy/` diffs this module's
 disassembly against `iga64` operand by operand over the whole corpus, and
-`docs/ACCURACY.md` reports the figure. Note what that replaced. This section
+`docs/ACCURACY.md` reports the figure.  A second check,
+`scripts/accuracy/totality.sh`, covers what a corpus cannot: it decodes
+pseudo-random words to confirm that no constructor pattern can match and then
+fail, which in SLEIGH would silently discard the rest of a section. Note what that replaced. This section
 previously pointed at a coverage number that counted opcodes against the
 module's own opcode table — and that table was wrong, so the number read 100%
 while the module agreed with `iga64` on nothing. A validation that can only

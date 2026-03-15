@@ -54,6 +54,23 @@ as a defect.
 Output files are keyed by the content hash of the containing binary, not its
 name.
 
+## The other check: that no pattern head can fail
+
+`totality.sh` is not an accuracy measure and does not look at what anything
+decodes to.  It exists because agreement on a corpus cannot detect a
+constructor whose pattern matches and whose operand sub-table then does not
+resolve: SLEIGH does not backtrack, so such a word halts the decoder and takes
+the rest of the section with it, and a compiler does not emit the words that
+trigger it.
+
+```bash
+GHIDRA_INTEL=/path/to/ghidra ./totality.sh          # 120,000 words per variant
+```
+
+Every word must produce an instruction.  What it decodes to does not matter; a
+word the grammar does not recognise must reach the `(undecoded.N)` catch-all
+rather than fail.
+
 ## What is normalised, and what is not
 
 Reduced to `mnemonic | option-prefix | exec size/offset | conditional modifier |

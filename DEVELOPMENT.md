@@ -6,8 +6,8 @@ Ghidra processor module for Intel GPU (Gen9–Xe2) instruction disassembly and d
 
 **Project stats:** 5 architecture variants (four decoded), 104 real test binaries,
 12 analysis scripts, 4 Java core classes. Measured accuracy against `iga64`:
-84.3% of the corpus rendered exactly, 0 disagreements among decoded
-instructions — see [`docs/ACCURACY.md`](docs/ACCURACY.md).
+100% of the corpus rendered exactly — 26,085 of 26,085 instructions, nothing
+undecoded and nothing disagreeing — see [`docs/ACCURACY.md`](docs/ACCURACY.md).
 
 **The instruction files are generated.** Do not hand-edit
 `data/languages/intelgpu_*_isa.sinc`; edit `scripts/gen_sleigh.py` or the

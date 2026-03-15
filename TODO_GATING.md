@@ -1,10 +1,10 @@
 <!-- Copyright 2026 Christopher Wright; SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Known gaps
 
-Measured state: [`docs/ACCURACY.md`](docs/ACCURACY.md). 84.3% of the corpus is
-rendered exactly as `iga64` renders it, and nothing that is decoded disagrees
-with it. What follows is what is *not* decoded, in the order that would most
-improve that figure.
+Measured state: [`docs/ACCURACY.md`](docs/ACCURACY.md). 100% of the corpus is
+rendered exactly as `iga64` renders it: nothing in it is left undecoded and
+nothing disagrees. What follows is what is still *not* decoded — none of it
+appears in the corpus, which is exactly why none of it can be measured here.
 
 This file replaces an earlier gating TODO, and `docs/GAP_AUDIT.md` alongside
 it. Both were written against an opcode map that turned out to be wrong — they
@@ -12,29 +12,7 @@ discussed gating DPAS to opcode 0x57, ADD3 to 0x56 and BFN to 0x70, none of
 which is where those instructions live (0x59, 0x52, 0x6B; 0x70 is `cmp`). The
 questions they raised were not answerable as posed.
 
-## 1. Three-source form — 2,376 instructions, 9.1% of the corpus
-
-`mad`, `add3`, `bfn`, `csel`, `dp4a`, `dpas`, `dpasw`, `madm`. A distinct field
-layout: 3-bit types per operand plus a shared float/integer selector bit, a
-fourth operand, and two-element regions (`<1;0>`). Both the 128-bit and
-compacted forms are affected; the compacted three-source form needs its own
-compaction tables.
-
-Derivable with the same procedure as everything else — see
-[`docs/ENCODING.md`](docs/ENCODING.md). The bit-flip survey of a `mad` has been
-done and is in the commit history; the value tables have not.
-
-## 2. `send` / `sendc` — 1,623 instructions, 6.2%
-
-The operand shape is simple (`send.<sfid> (exec) dst src0 src1 exdesc desc`),
-but the extended and message descriptors are assembled from fragments scattered
-across the instruction word. Each fragment's position and weight has to be
-established individually before the descriptor can be printed as one value.
-
-This is the highest-value gap for anyone using the module for memory-safety
-work: `send` is the only instruction that touches memory.
-
-## 3. Gen9 — not decoded at all
+## 1. Gen9 — not decoded at all
 
 A third encoding family: a different opcode map again (`mov` is 0x01 there, not
 0x61), and Align1/Align16 access modes. There is also no compiler-produced Gen9
@@ -45,21 +23,7 @@ A corpus can be built: `ocloc` from compute-runtime 23.43 with IGC 1.0.17791
 still supports `-device skl`, and the `.spv` sections of the existing corpus can
 be recompiled for it.
 
-## 4. `sync` scoreboard operands — 76 instructions
-
-`sync.allrd` and `sync.allwr` take a scoreboard mask that `iga64` renders as
-`($0)` or `($3,$5)`, and `sync.bar` has a register-operand form on Xe-HPC. The
-mask encoding has not been derived.
-
-## 5. 64-bit immediates — 13 instructions
-
-A `:uq` / `:q` / `:df` literal spans the last two dwords. No token of the
-current three-token tiling covers both, and the low half lands where the
-conditional modifier field is, so decoding it would print a wrong value *and* a
-conditional modifier that is not there. A separate tiling for this form (as the
-branch instructions already use) would fix it.
-
-## 6. Software scoreboard annotation
+## 2. Software scoreboard annotation
 
 `iga64` prints 8 bits (Gen12/Xe-HPG) or 10 bits (Xe-HPC/Xe2) of scheduling
 state per instruction in its trailing `{...}` block, along with instruction
@@ -67,7 +31,14 @@ options such as `Compacted`, `Atomic` and `AccWrEn`. None of it is rendered.
 It is excluded from the accuracy figure rather than counted as a mismatch, and
 saying so here is the point of this entry.
 
-## 7. Residual per-operand items
+It is also the one remaining gap that cannot be closed without changing the
+measurement: the harness strips the `{...}` block from `iga64`'s side and not
+from this module's, so rendering it would make every instruction mismatch until
+`scripts/accuracy/canon.py` changed too. That would move the headline figure
+for a reason that has nothing to do with the grammar, which is why it has been
+left alone.
+
+## 3. Residual per-operand items
 
 * Type code 8 renders `:???`. It is `bf8` for at least some instructions on
   Xe-HPC and Xe2 — `iga64` accepts it for `mov` and rejects it for `add` — so
@@ -78,3 +49,20 @@ saying so here is the point of this entry.
 * No odd-byte sub-register bit was found for source 1 on Xe-HPC/Xe2, where
   destination and source 0 both have one. No byte-typed source 1 at an odd
   offset occurs in the corpus.
+
+## Not decoded, and not in the corpus either
+
+Each of these renders `(undecoded.N)` with the right length. None appears in any
+of the 104 corpus kernels, so none of them costs anything measurable — which
+also means none of them can be checked by measuring.
+
+* A `:q` (signed 64-bit) immediate. `iga64` prints it in signed decimal; the
+  literal has to be reassembled from the last two dwords in a disassembly
+  action, and a reassembled value carries no signedness to print it with.
+  `:uq` and `:df`, which `iga64` prints in hex, are decoded.
+* Compacted `bfn` and `csel`. `iga64` accepts both; where the boolean function
+  and the conditional modifier live in the compacted word has not been
+  established.
+* Compacted `sync.allrd` / `sync.allwr` on Gen12 and Xe-HPG. The compaction
+  table names the control indices, but `iga64` rejected every compacted word
+  the survey built for them. Decoded on Xe-HPC and Xe2, where it is witnessed.
