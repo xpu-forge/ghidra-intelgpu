@@ -303,12 +303,12 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 
 | Feature | ghidra-intelgpu | [ghidra-cuda](https://github.com/xpu-forge/ghidra-cuda) | [ghidra-amdgpu](https://github.com/xpu-forge/ghidra-amdgpu) |
 |---|---|---|---|
-| ISA | Intel Gen9–Xe2 | NVIDIA SASS (Ampere+) | AMD RDNA/CDNA |
-| Measured against vendor disassembler | **100% exact vs `iga64`** (26,085 / 26,085) | 96% vs `nvdisasm` | — |
-| Architecture variants | **5 `LanguageID`s**, four of them decoded (Gen9 is lengths only) | 1 (sm_80) | 6 |
+| ISA | Intel Gen9–Xe2 | NVIDIA SASS (Pascal–Blackwell) | AMD GCN/RDNA/CDNA |
+| Measured against vendor disassembler | **100% exact vs `iga64`** (26,085 / 26,085) | 99.65% vs `nvdisasm` (26,255 / 26,348) | **100% exact vs `llvm-objdump`** (898,084 / 898,084) |
+| Architecture variants | **5 `LanguageID`s**, four of them decoded (Gen9 is lengths only) | 6 (sm_60 – sm_100/120) | 7 (gfx700 – gfx1100) |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |
-| Test binaries | 100+ (real ocloc) | 68 (cubins) | 82 (code objects) |
+| Test binaries | 100+ (real ocloc) | 171 (cubins) | 126 (code objects) |
 | Matrix ops | DPAS (XMX) | Tensor Core (HMMA) | MFMA (CDNA) |
 
 ## Building the Test Corpus
