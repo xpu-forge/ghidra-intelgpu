@@ -37,16 +37,11 @@ CSV_NAME = {"gen12": "Gen12", "xe_hpg": "XeHPG", "xe_hpc": "XeHPC", "xe2": "Xe2"
 # as an instruction that generation does not have.  mad and csel are on every
 # decoded variant, including Gen12.
 EXPECTED = {
-    "gen9":   {"macl": False, "srnd": False, "add3": False, "mad": False,
-               "csel": False},
-    "gen12":  {"macl": False, "srnd": False, "add3": False, "mad": True,
-               "csel": True},
-    "xe_hpg": {"macl": False, "srnd": False, "add3": True, "mad": True,
-               "csel": True},
-    "xe_hpc": {"macl": True, "srnd": True, "add3": True, "mad": True,
-               "csel": True},
-    "xe2":    {"macl": True, "srnd": True, "add3": True, "mad": True,
-               "csel": True},
+    "gen9": {"macl": False, "srnd": False, "add3": False, "mad": False, "csel": False},
+    "gen12": {"macl": False, "srnd": False, "add3": False, "mad": True, "csel": True},
+    "xe_hpg": {"macl": False, "srnd": False, "add3": True, "mad": True, "csel": True},
+    "xe_hpc": {"macl": True, "srnd": True, "add3": True, "mad": True, "csel": True},
+    "xe2": {"macl": True, "srnd": True, "add3": True, "mad": True, "csel": True},
 }
 
 
@@ -79,15 +74,12 @@ def fresh_sla():
         # -l reports constructor patterns that cannot be told apart; without it
         # the compiler accepts overlapping patterns and picks a winner
         # arbitrarily.
-        proc = subprocess.run([sleigh, "-l", "-e", spec],
-                              capture_output=True, text=True, timeout=900)
+        proc = subprocess.run([sleigh, "-l", "-e", spec], capture_output=True, text=True, timeout=900)
         combined = proc.stdout + proc.stderr
         assert proc.returncode == 0, f"{variant}: sleigh failed\n{combined}"
-        assert "cannot be distinguished" not in combined, \
-            f"{variant}: overlapping constructor patterns\n{combined}"
+        assert "cannot be distinguished" not in combined, f"{variant}: overlapping constructor patterns\n{combined}"
         assert "ERROR" not in combined, f"{variant}: sleigh errors\n{combined}"
-        out[variant] = _decompress_sla(os.path.join(LANG_DIR,
-                                                    f"intelgpu_{variant}.sla"))
+        out[variant] = _decompress_sla(os.path.join(LANG_DIR, f"intelgpu_{variant}.sla"))
     return out
 
 
@@ -107,8 +99,7 @@ def test_variant_gating(fresh_sla, variant):
     """Only Xe-HPC and Xe2 may decode macl and srnd."""
     for mnemonic, expected in EXPECTED[variant].items():
         found = _has_mnemonic(fresh_sla[variant], mnemonic)
-        assert found == expected, (
-            f"{variant}: {mnemonic} present={found}, expected {expected}")
+        assert found == expected, f"{variant}: {mnemonic} present={found}, expected {expected}"
 
 
 @pytest.mark.parametrize("variant", ["gen12", "xe_hpg", "xe_hpc", "xe2"])
@@ -119,12 +110,32 @@ def test_core_mnemonics_present(fresh_sla, variant):
     the opcode map was invented rather than measured.  These are the mnemonics
     every decoded variant must carry.
     """
-    for mnemonic in ("mov", "add", "mul", "and", "or", "xor", "shl", "shr",
-                     "cmp", "sel", "nop", "illegal", "goto", "join", "endif",
-                     "math.inv", "sync.nop", "sync.allrd", "sync.allwr",
-                     "send.", "sendc.", "mad", "csel"):
-        assert _has_mnemonic(fresh_sla[variant], mnemonic), \
-            f"{variant}: missing {mnemonic}"
+    for mnemonic in (
+        "mov",
+        "add",
+        "mul",
+        "and",
+        "or",
+        "xor",
+        "shl",
+        "shr",
+        "cmp",
+        "sel",
+        "nop",
+        "illegal",
+        "goto",
+        "join",
+        "endif",
+        "math.inv",
+        "sync.nop",
+        "sync.allrd",
+        "sync.allwr",
+        "send.",
+        "sendc.",
+        "mad",
+        "csel",
+    ):
+        assert _has_mnemonic(fresh_sla[variant], mnemonic), f"{variant}: missing {mnemonic}"
 
 
 # send message types, from the enumeration of bits [95:92] against iga64.
@@ -144,8 +155,7 @@ def test_send_message_types_present(fresh_sla, variant):
     here rather than as a silently blank mnemonic suffix."""
     payload = fresh_sla[variant]
     for name in SFID_COMMON:
-        assert _has_mnemonic(payload, name), \
-            f"{variant}: send message type {name} missing"
+        assert _has_mnemonic(payload, name), f"{variant}: send message type {name} missing"
 
 
 @pytest.mark.parametrize("variant", ["gen12", "xe_hpg", "xe_hpc", "xe2"])
@@ -156,11 +166,13 @@ def test_send_message_types_gated(fresh_sla, variant):
     message after a memory pipe it does not have."""
     payload = fresh_sla[variant]
     for name in SFID_XE_HPG_ON:
-        assert _has_mnemonic(payload, name) == (variant != "gen12"), \
-            f"{variant}: send message type {name} wrongly gated"
+        assert _has_mnemonic(payload, name) == (
+            variant != "gen12"
+        ), f"{variant}: send message type {name} wrongly gated"
     for name in SFID_GEN12_ONLY:
-        assert _has_mnemonic(payload, name) == (variant == "gen12"), \
-            f"{variant}: send message type {name} wrongly gated"
+        assert _has_mnemonic(payload, name) == (
+            variant == "gen12"
+        ), f"{variant}: send message type {name} wrongly gated"
 
 
 @pytest.mark.parametrize("variant", ["xe_hpg", "xe_hpc", "xe2"])
@@ -173,8 +185,7 @@ def test_bfn_functions_present(fresh_sla, variant):
     """
     payload = fresh_sla[variant]
     for fn in ("(zeros)", "(ones)", "(s0)", "(s0^s1^s2)"):
-        assert bytes([0x80 | len(fn)]) + fn.encode() in payload, \
-            f"{variant}: bfn function {fn} missing"
+        assert bytes([0x80 | len(fn)]) + fn.encode() in payload, f"{variant}: bfn function {fn} missing"
 
 
 def test_gen9_decodes_nothing(fresh_sla):
@@ -187,8 +198,7 @@ def test_gen9_decodes_nothing(fresh_sla):
     assert _has_mnemonic(payload, "(undecoded.128)")
     assert _has_mnemonic(payload, "(undecoded.64)")
     for mnemonic in ("mov", "add", "shl", "cmp"):
-        assert not _has_mnemonic(payload, mnemonic), \
-            f"gen9 should not decode {mnemonic} with an unverified opcode map"
+        assert not _has_mnemonic(payload, mnemonic), f"gen9 should not decode {mnemonic} with an unverified opcode map"
 
 
 def test_opcode_table_matches_grammar():
@@ -198,6 +208,7 @@ def test_opcode_table_matches_grammar():
     without the other, this fails.
     """
     import sys
+
     sys.path.insert(0, os.path.join(PROJECT_DIR, "scripts"))
     import gen_sleigh
 
@@ -206,8 +217,8 @@ def test_opcode_table_matches_grammar():
     for op, (mnemonic, _shape) in gen_sleigh.OPCODES.items():
         assert op in table, f"opcode 0x{op:02x} missing from docs/opcodes.csv"
         assert table[op]["mnemonic"] == mnemonic, (
-            f"0x{op:02x}: grammar says {mnemonic}, "
-            f"docs/opcodes.csv says {table[op]['mnemonic']}")
+            f"0x{op:02x}: grammar says {mnemonic}, " f"docs/opcodes.csv says {table[op]['mnemonic']}"
+        )
     for plat_ops in gen_sleigh.PLATFORM_EXTRA.values():
         for op, (mnemonic, _shape) in plat_ops.items():
             assert op in table, f"opcode 0x{op:02x} missing from docs/opcodes.csv"
@@ -219,15 +230,15 @@ def test_platform_restricted_opcodes(variant):
     """Every opcode the derived table marks unavailable on a platform must be
     absent from that platform's generator opcode map."""
     import sys
+
     sys.path.insert(0, os.path.join(PROJECT_DIR, "scripts"))
     import gen_sleigh
 
-    plat = {"gen12": "12p1", "xe_hpg": "12p71",
-            "xe_hpc": "12p72", "xe2": "2"}[variant]
+    plat = {"gen12": "12p1", "xe_hpg": "12p71", "xe_hpc": "12p72", "xe2": "2"}[variant]
     with open(os.path.join(PROJECT_DIR, "docs", "opcodes.csv"), newline="") as f:
         table = {int(r["opcode_hex"], 16): r for r in csv.DictReader(f)}
     extra = gen_sleigh.PLATFORM_EXTRA.get(plat, {})
     for op in extra:
         assert CSV_NAME[variant] in table[op]["platforms"].split(), (
-            f"0x{op:02x} is emitted for {variant} but the derived table says "
-            f"it is not available there")
+            f"0x{op:02x} is emitted for {variant} but the derived table says " f"it is not available there"
+        )

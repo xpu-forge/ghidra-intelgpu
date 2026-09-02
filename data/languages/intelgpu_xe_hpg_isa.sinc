@@ -6359,4 +6359,3 @@ SbMask: "("^sbm0p^sbm1l^sbm2l^sbm3l^")" is sbm0p & sbm1l & sbm2l & sbm3l { }
 # control-index expansion, so the indices that mean
 # `nop` were enumerated against iga64.
 :"sync.nop" CPfx CSrc0Body is c_opcode=0x01 & c_cmpt=1 & (c_ctrl=0 | c_ctrl=1 | c_ctrl=2 | c_ctrl=3 | c_ctrl=4 | c_ctrl=6 | c_ctrl=8 | c_ctrl=9 | c_ctrl=10 | c_ctrl=15 | c_ctrl=17 | c_ctrl=18 | c_ctrl=19 | c_ctrl=20 | c_ctrl=22 | c_ctrl=23 | c_ctrl=27 | c_ctrl=30 | c_ctrl=31) & (c_dt=5 | c_dt=7 | c_dt=8 | c_dt=11 | c_dt=13 | c_dt=18 | c_dt=19 | c_dt=27 | c_dt=31) & CPfx & CSrc0Body { }
-

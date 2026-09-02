@@ -4869,4 +4869,3 @@ CSbMask: "("^csbm0p^csbm1l^")" is csbm0p & csbm1l { }
 :"sync.allwr" CPfx CSbMask is c_opcode=0x01 & c_cmpt=1 & c_ctrl=19 & CPfx & CSbMask { WaitReg(); }
 :"sync.allwr" CPfx CSbMask is c_opcode=0x01 & c_cmpt=1 & c_ctrl=21 & CPfx & CSbMask { WaitReg(); }
 :"sync.bar" CPfx c_immu is c_opcode=0x01 & c_cmpt=1 & c_ctrl=24 & CPfx & c_immu { local b:4 = c_immu; SyncBarrier(b); }
-

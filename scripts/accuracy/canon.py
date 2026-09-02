@@ -22,20 +22,20 @@ Also normalised out of both sides:
 """
 import re
 
-EXEC = re.compile(r'^\((\d+|ExecSize::\S+)\|(M\d+)\)$')
-COND = re.compile(r'^\(\w+\)(f\d+\.\d+)?$')
-PAREN = re.compile(r'^\([^()]*\)$')
+EXEC = re.compile(r"^\((\d+|ExecSize::\S+)\|(M\d+)\)$")
+COND = re.compile(r"^\(\w+\)(f\d+\.\d+)?$")
+PAREN = re.compile(r"^\([^()]*\)$")
 # iga64 names a branch target with a label whose number is the target's byte
 # offset in the section; Ghidra prints the resolved address.  Rewriting the
 # label to that number makes the two directly comparable -- the target is still
 # compared, not waved through.
-LABEL = re.compile(r'\bL(\d+)\b')
+LABEL = re.compile(r"\bL(\d+)\b")
 
 
 def strip_iga(t):
-    t = t.split('//')[0].strip()
+    t = t.split("//")[0].strip()
     while True:
-        n = re.sub(r'\{[^{}]*\}\s*$', '', t).strip()
+        n = re.sub(r"\{[^{}]*\}\s*$", "", t).strip()
         if n == t:
             return t
         t = n
@@ -43,34 +43,37 @@ def strip_iga(t):
 
 def fields(text, sep_commas):
     """(mnemonic, prefix, exec, cond, [operands]) from a rendered instruction."""
-    text = re.sub(r'\s+', ' ', text.strip())
-    toks = text.split(' ')
-    pfx = ex = cond = ''
+    text = re.sub(r"\s+", " ", text.strip())
+    toks = text.split(" ")
+    pfx = ex = cond = ""
     i = 0
     # iga64 prints the option prefix before the mnemonic; Ghidra cannot, so it
     # prints it just after.  Accept it in either position.
-    if (i < len(toks) and PAREN.match(toks[i]) and not EXEC.match(toks[i])
-            and not toks[i].startswith('(undecoded')):
-        pfx = toks[i]; i += 1
-    mnem = toks[i] if i < len(toks) else ''
+    if i < len(toks) and PAREN.match(toks[i]) and not EXEC.match(toks[i]) and not toks[i].startswith("(undecoded"):
+        pfx = toks[i]
+        i += 1
+    mnem = toks[i] if i < len(toks) else ""
     i += 1
     while i < len(toks):
         t = toks[i]
         if EXEC.match(t):
-            ex = t; i += 1
-        elif not pfx and PAREN.match(t) and re.match(r'^\((w|~?f\d|w&)', t.lower()):
-            pfx = t; i += 1
+            ex = t
+            i += 1
+        elif not pfx and PAREN.match(t) and re.match(r"^\((w|~?f\d|w&)", t.lower()):
+            pfx = t
+            i += 1
         elif COND.match(t) and not PAREN.match(t):
-            cond = t; i += 1
+            cond = t
+            i += 1
         else:
             break
-    rest = ' '.join(toks[i:])
-    ops = ([o.strip() for o in rest.split(',') if o.strip()] if sep_commas
-           else rest.split())
+    rest = " ".join(toks[i:])
+    ops = [o.strip() for o in rest.split(",") if o.strip()] if sep_commas else rest.split()
     return mnem, pfx, ex, cond, ops
 
 
-NUM = re.compile(r'^(-?)(0x[0-9a-fA-F]+|\d+)(?=$|:)')
+NUM = re.compile(r"^(-?)(0x[0-9a-fA-F]+|\d+)(?=$|:)")
+
 
 def numnorm(o):
     """Render a numeric literal in one radix on both sides.
@@ -85,15 +88,15 @@ def numnorm(o):
     if not m:
         return o
     v = int(m.group(2), 0)
-    if m.group(1) == '-':
+    if m.group(1) == "-":
         v = -v
-    return str(v) + o[m.end():]
+    return str(v) + o[m.end() :]
 
 
 def canon(text, sep_commas):
     m, p, e, c, ops = fields(text, sep_commas)
-    ops = [numnorm(LABEL.sub(r'\1', o)) for o in ops]
-    return '|'.join([m, p, e, c, ','.join(ops)]).lower()
+    ops = [numnorm(LABEL.sub(r"\1", o)) for o in ops]
+    return "|".join([m, p, e, c, ",".join(ops)]).lower()
 
 
 def canon_iga(t):

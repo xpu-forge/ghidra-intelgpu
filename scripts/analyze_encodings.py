@@ -16,7 +16,7 @@ Output:
 
 import re
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 
 
 def parse_iga_line(line):
@@ -26,7 +26,7 @@ def parse_iga_line(line):
     Example: [0010] 00800001 20050220  mov (8)  r4.0<1>:ud  r1.0<1;1,0>:ud
     """
     # Match offset + hex bytes + instruction
-    m = re.match(r'\[([0-9a-f]+)\]\s+((?:[0-9a-f]{8}\s*)+)\s+(\S+)\s*(.*)', line, re.I)
+    m = re.match(r"\[([0-9a-f]+)\]\s+((?:[0-9a-f]{8}\s*)+)\s+(\S+)\s*(.*)", line, re.I)
     if not m:
         return None
 
@@ -37,9 +37,9 @@ def parse_iga_line(line):
 
     # Parse hex words
     words = hex_bytes.split()
-    raw_bytes = b''
+    raw_bytes = b""
     for w in words:
-        raw_bytes += int(w, 16).to_bytes(4, 'little')
+        raw_bytes += int(w, 16).to_bytes(4, "little")
 
     # Extract opcode from first byte
     opcode = raw_bytes[0] & 0x7F if raw_bytes else 0
@@ -47,14 +47,14 @@ def parse_iga_line(line):
     exec_size_bits = (raw_bytes[1] & 0x0F) if len(raw_bytes) >= 2 else 0
 
     return {
-        'offset': offset,
-        'mnemonic': mnemonic,
-        'operands': operands,
-        'opcode': opcode,
-        'compact': compact,
-        'exec_size_bits': exec_size_bits,
-        'size': len(raw_bytes),
-        'raw': raw_bytes.hex(),
+        "offset": offset,
+        "mnemonic": mnemonic,
+        "operands": operands,
+        "opcode": opcode,
+        "compact": compact,
+        "exec_size_bits": exec_size_bits,
+        "size": len(raw_bytes),
+        "raw": raw_bytes.hex(),
     }
 
 
@@ -78,9 +78,9 @@ def main():
         sys.exit(1)
 
     # Statistics
-    mnemonic_counts = Counter(i['mnemonic'] for i in instructions)
-    opcode_counts = Counter(i['opcode'] for i in instructions)
-    compact_count = sum(1 for i in instructions if i['compact'])
+    mnemonic_counts = Counter(i["mnemonic"] for i in instructions)
+    opcode_counts = Counter(i["opcode"] for i in instructions)
+    compact_count = sum(1 for i in instructions if i["compact"])
     total = len(instructions)
 
     print(f"Total instructions: {total}")
@@ -98,5 +98,5 @@ def main():
         print(f"  0x{opc:02X} {count:6d} ({100*count/total:.1f}%)")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

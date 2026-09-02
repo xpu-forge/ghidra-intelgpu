@@ -4927,4 +4927,3 @@ CSbMask: "("^csbm0p^csbm1l^")" is csbm0p & csbm1l { }
 :"sync.allrd" CPfx CSbMask is c_opcode=0x01 & c_cmpt=1 & c_ctrl=20 & CPfx & CSbMask { WaitReg(); }
 :"sync.allwr" CPfx CSbMask is c_opcode=0x01 & c_cmpt=1 & c_ctrl=10 & CPfx & CSbMask { WaitReg(); }
 :"sync.allwr" CPfx CSbMask is c_opcode=0x01 & c_cmpt=1 & c_ctrl=14 & CPfx & CSbMask { WaitReg(); }
-
