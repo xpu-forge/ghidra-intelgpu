@@ -41,6 +41,31 @@ def strip_iga(t):
         t = n
 
 
+def split_ops(rest):
+    """Split Ghidra's comma-separated operands, respecting <> and [].
+
+    A region is spelled "<4;4,0>" and an indirect address "r[a0.0,-327]", so a
+    plain split on commas cuts operands in half.  The joined canonical form
+    comes out the same either way -- the pieces are rejoined with the same
+    comma -- which is why this went unnoticed; anything that compares operands
+    one at a time sees two shredded operands instead of one, and cannot say
+    which one differs.
+    """
+    ops, buf, depth = [], [], 0
+    for ch in rest:
+        if ch in "<[":
+            depth += 1
+        elif ch in ">]":
+            depth = max(0, depth - 1)
+        if ch == "," and depth == 0:
+            ops.append("".join(buf).strip())
+            buf = []
+            continue
+        buf.append(ch)
+    ops.append("".join(buf).strip())
+    return [o for o in ops if o]
+
+
 def fields(text, sep_commas):
     """(mnemonic, prefix, exec, cond, [operands]) from a rendered instruction."""
     text = re.sub(r"\s+", " ", text.strip())
@@ -68,7 +93,7 @@ def fields(text, sep_commas):
         else:
             break
     rest = " ".join(toks[i:])
-    ops = [o.strip() for o in rest.split(",") if o.strip()] if sep_commas else rest.split()
+    ops = split_ops(rest) if sep_commas else rest.split()
     return mnem, pfx, ex, cond, ops
 
 
@@ -93,10 +118,22 @@ def numnorm(o):
     return str(v) + o[m.end() :]
 
 
-def canon(text, sep_commas):
+def parts(text, sep_commas):
+    """The canonical form as its five fields, operands still a list.
+
+    canon() is this joined with "|".  Anything that needs to say *which* field
+    differs has to come through here rather than splitting the joined string:
+    the execution field is itself spelled "(16|M0)", so the join is not
+    reversible by splitting on the separator.
+    """
     m, p, e, c, ops = fields(text, sep_commas)
-    ops = [numnorm(LABEL.sub(r"\1", o)) for o in ops]
-    return "|".join([m, p, e, c, ",".join(ops)]).lower()
+    ops = [numnorm(LABEL.sub(r"\1", o)).lower() for o in ops]
+    return m.lower(), p.lower(), e.lower(), c.lower(), ops
+
+
+def canon(text, sep_commas):
+    m, p, e, c, ops = parts(text, sep_commas)
+    return "|".join([m, p, e, c, ",".join(ops)])
 
 
 def canon_iga(t):

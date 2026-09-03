@@ -18,6 +18,20 @@ Supports four Xe-generation architecture variants (Gen12/Xe-LP, Xe-HPG, Xe-HPC, 
 > breakdown, and the reproduction recipe: [`docs/ACCURACY.md`](docs/ACCURACY.md)
 > and [`scripts/accuracy/README.md`](scripts/accuracy/README.md).
 >
+> **And what that figure does not cover.** A corpus is a sample of what one
+> compiler emits, so it can say nothing about a word that compiler never emits,
+> and nothing about a word that is not a valid instruction at all. Measured over
+> **560,000 pseudo-random words** — the opcode field driven over its whole range,
+> the compaction bit set both ways, and branch targets made to land inside the
+> blob — this module agrees with `iga64` on **81.87%**: where `iga64` decodes the
+> word it renders the same text 69.67% of the time, and where `iga64` refuses
+> the word it correctly declines to name an instruction 83.11% of the time. That
+> sweep is what found `~` on the boolean operations, the eleven opcodes that
+> read the source-modifier field as something else, and `movi` being a
+> two-source form; all three are fixed, and none of them is reachable from the
+> corpus. The two figures measure different things and both are real. The 81.87%
+> is the one to quote about the encoding.
+>
 > This replaces an earlier "100% decode coverage" figure. That number counted
 > opcodes against the module's own opcode table, and that table was wrong: `mov`
 > decoded as `or`, `and` as `shl`, `nop` as `and`. Measured the same way as
@@ -305,6 +319,7 @@ Each kernel is compiled for **5 GPU targets**: tgllp (Gen12), dg2 (Xe-HPG), pvc 
 |---|---|---|---|
 | ISA | Intel Gen9–Xe2 | NVIDIA SASS (Pascal–Blackwell) | AMD GCN/RDNA/CDNA |
 | Measured against vendor disassembler | **100% exact vs `iga64`** (26,085 / 26,085) | 99.65% vs `nvdisasm` (26,255 / 26,348) | **100% exact vs `llvm-objdump`** (898,084 / 898,084) |
+| Measured over pseudo-random words | **81.87% vs `iga64`** (560,000 words) | not measured | not measured |
 | Architecture variants | **5 `LanguageID`s**, four of them decoded (Gen9 is lengths only) | 6 (sm_60 – sm_100/120) | 7 (gfx700 – gfx1100) |
 | ELF machine type | EM_INTELGT (205) | EM_CUDA (190) | EM_AMDGPU (224) |
 | Custom loader | Yes (IntelGpuLoader) | No (scripts only) | Yes (AmdgpuLoader) |

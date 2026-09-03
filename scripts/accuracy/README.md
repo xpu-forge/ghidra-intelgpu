@@ -54,22 +54,76 @@ as a defect.
 Output files are keyed by the content hash of the containing binary, not its
 name.
 
-## The other check: that no pattern head can fail
+## The other check: the swept space
 
-`totality.sh` is not an accuracy measure and does not look at what anything
-decodes to.  It exists because agreement on a corpus cannot detect a
-constructor whose pattern matches and whose operand sub-table then does not
-resolve: SLEIGH does not backtrack, so such a word halts the decoder and takes
-the rest of the section with it, and a compiler does not emit the words that
-trigger it.
+A corpus says nothing about a word a compiler does not emit, and there are two
+separate ways such a word can go wrong.  `totality.sh` checks both, over the
+same set of words.
 
 ```bash
-GHIDRA_INTEL=/path/to/ghidra ./totality.sh          # 120,000 words per variant
+GHIDRA_INTEL=/path/to/ghidra ./totality.sh          # 140,000 words per variant
 ```
 
-Every word must produce an instruction.  What it decodes to does not matter; a
-word the grammar does not recognise must reach the `(undecoded.N)` catch-all
-rather than fail.
+**Totality.**  SLEIGH does not backtrack, so a constructor whose pattern
+matches and whose operand sub-table then does not resolve halts the decoder and
+takes the rest of the section with it.  Every swept word must therefore produce
+an instruction; a word the grammar does not recognise must reach the
+`(undecoded.N)` catch-all rather than fail.
+
+**Agreement.**  Totality does not ask whether the answer was right, and the
+catch-all satisfies it by construction — so does a word decoded confidently
+and wrongly, which is the failure this module has actually had.  So every swept
+word is put to `iga64` too, under exactly the normalisations above and no
+others:
+
+* `iga64` decoded it → the grammar must render it character for character
+  the same.  Reaching the catch-all is a gap, not an agreement.
+* `iga64` refused it → the grammar must reach the catch-all and name nothing.
+
+`docs/ACCURACY.md` has the figures.  The pieces:
+
+| | |
+|---|---|
+| `sweep_words.py` | generates the words and lays them out |
+| `sweep_iga.py` | drives `run_iga.sh` over them and gets past `iga64` crashing |
+| `sweep_report.py` | the comparison, on `canon.py` |
+| `probe_modifiers.py` | enumerates a field per opcode when the comparison finds one that disagrees |
+
+### Three things the harness has to work around
+
+**`iga64` refuses to list a file it cannot fully decode**, and a sweep of
+arbitrary words is nearly all such words.  `--output-on-fail` with `-o` lists
+them anyway and names the refused offsets on stderr; `IGA_KEEP_FAILED=1` turns
+it on in `run_iga.sh`.  It is off by default so the corpus measurement stays on
+the invocation that produced it; the two were checked against each other and
+render all 26,085 corpus instructions identically.
+
+**`iga64` dies rendering a handful of words** — 11 in the 560,000 swept here —
+by writing half a line and then emitting no more of the listing, while still
+reporting errors for the rest of the file.  `sweep_iga.py` chunks the input so
+one such word costs one chunk, finds the word that stopped the listing, blanks
+it, and runs that chunk again.  A blanked word is reported and never scored:
+the oracle did not answer for it.
+
+**Ghidra sometimes answers with another word's prototype.**  It caches an
+`InstructionPrototype` per language, and two distinct constructor trees can
+land on the same cache key; the second word to arrive is then rendered with the
+first one's prototype, at the first one's length.  Both words decode correctly
+on their own and only the order decides which is spoilt.  The sweep therefore
+decodes the same list three times — forward, reversed, shuffled — plus a
+fourth pass over any word whose length the two tools disagreed about, decoded
+on its own, and drops any word the passes do not agree on.  It is a detector,
+not a proof: a collision between two constructors of the same length and
+mnemonic would still pass unseen.
+
+### Deliberately not done
+
+No normalisation was added to make the number better.  The figure counts
+against the grammar two kinds of refusal it cannot possibly avoid — `iga64`
+rejecting a branch whose target leaves the blob, which is a property of the
+surrounding bytes, and `iga64` rejecting a value in the software-scoreboard
+field, which this grammar does not render at all.  Both are broken out in the
+report next to the figure; neither is subtracted from it.
 
 ## What is normalised, and what is not
 

@@ -39,7 +39,24 @@ RUN curl -sSLO 'https://github.com/intel/intel-graphics-compiler/releases/downlo
  && dpkg -i ./*.deb && ldconfig
 ```
 
-`iga64` is then at `/usr/local/bin/iga64`.  Platform arguments:
+`iga64` is then at `/usr/local/bin/iga64`.  It takes a raw stream of
+instruction words — no container, no ELF — which is what makes it usable as an
+oracle for pseudo-random words as well as for extracted `.text` sections.  Two
+things are needed to sweep with it:
+
+* `--output-on-fail`, with `-o`.  Without it, one word `iga64` cannot decode
+  suppresses the listing for the whole file, and a sweep of arbitrary words is
+  nearly all such words.  With it, every word appears, and the ones it refused
+  are named on stderr by byte offset.  The two invocations were checked against
+  each other on the corpus: they render all 26,085 instructions identically, so
+  the flag adds words rather than changing any.
+* words packed at their own lengths.  `iga64` walks the stream, so a compacted
+  word must occupy eight bytes and a full one sixteen, or the walk drifts out
+  of step with the offsets the words were written at.  The harness checks that
+  the offsets `iga64` reports are the offsets it wrote, rather than assuming
+  it.
+
+Platform arguments:
 
 | corpus suffix | GPU                          | `-p=`   | Ghidra variant |
 |---------------|------------------------------|---------|----------------|
@@ -85,9 +102,10 @@ five variants would decode two of them wrongly while reporting no failures.
   a head that matches and then cannot resolve an operand halts the decoder just
   as a gap would, and no corpus can prove it does not, because a compiler does
   not emit the words that trigger it.  `scripts/accuracy/totality.sh` decodes
-  120,000 pseudo-random words per variant, with the opcode field swept over its
+  140,000 pseudo-random words per variant, with the opcode field swept over its
   whole range and the compaction bit set both ways, and requires every one to
-  produce an instruction.
+  produce an instruction — and then puts every one of them to `iga64` and
+  requires the two decodes to agree.  `docs/ACCURACY.md` has the figure.
 * Type codes 8, 12, 14 and 15 name no type on any platform measured, and 13 is
   bfloat16 only on Xe-HPC and Xe2.  Unnamed codes render `:???`.  In the
   three-source form the table differs: 13 names no type there even on Xe-HPC,
@@ -97,6 +115,57 @@ five variants would decode two of them wrongly while reporting no failures.
   `{Atomic}`, `{AccWrEn}` — is real encoded state that this grammar does not
   render.  It is excluded from the agreement measurement and reported
   separately rather than quietly forgotten.
+
+## Fields that are not read the same way by every opcode
+
+The source-modifier and conditional-modifier fields were surveyed on one
+instruction and the result applied to all of them.  Sweeping arbitrary words
+past `iga64` showed that is wrong three times over, so both fields were
+re-enumerated per opcode per platform by `scripts/accuracy/probe_modifiers.py`,
+whose output is `data/encoding/opmod.json`.
+
+**Source modifier.**  Three tables, not one:
+
+| value | most opcodes | `and` `or` `xor` `not` | `addc` `bfi1` `bfrev` `cbit` `fbh` `fbl` `illegal` `nop` `rol` `ror` `subb` |
+|---|---|---|---|
+| 0 | | | |
+| 1 | `(abs)` | `(abs)` | |
+| 2 | `-` | `~` | |
+| 3 | `-(abs)` | `-(abs)` | |
+
+The four boolean operations negate bitwise, and `iga64` spells that `~`.  The
+eleven in the third column do not read the field as a modifier at all: `iga64`
+accepts every value of it and prints nothing.  The same holds on all four
+platforms, except that `lzd` is in the third column on Xe2 and the first on the
+other three, which is what was measured and is not smoothed over.
+
+**Conditional modifier.**  Two tables.  `bfi1`, `bfrev`, `cbit`, `fbh`, `fbl`,
+`illegal`, `mach`, `movi` and `nop` print nothing for any of its sixteen
+values; every other opcode uses the table above.  `macl` is in that set on Xe2;
+on Xe-HPC the probe's word would not decode as `macl` at all, so `macl` keeps
+the general table there rather than inheriting Xe2's answer.
+
+**`movi` takes two sources.**  It was recorded as a one-source form.  `iga64`
+renders three operands for it on every platform, on all 871 swept words both
+tools decoded, and never two.  No corpus kernel contains a `movi`.
+
+## Facts the sweep established but that are not in the tables
+
+Recorded here rather than written into `data/encoding/`, because one
+instruction's behaviour is not yet a rule:
+
+* **Destination type 8 is `bf8` in `srnd`, on Xe-HPC and Xe2**, with source
+  type 9 (`hf`).  Enumerating the destination, source-0 and source-1 type
+  fields over all 4,096 combinations at `-p=12p72` and `-p=2`, `iga64` accepts
+  40 of them and every one has `dsttype=8`.  The type table above records 8 as
+  naming no type, which is what the two-source survey measured.  Whether the
+  type table is per-form has not been established.
+* **The architecture-register name table has entries `iga64` will print but not
+  decode.**  Indices 0xE0—0xEF render as the literal `RegName`, and names such
+  as `null12`, `ip8` and `f15.0` come back from the enumeration but are
+  rejected with "invalid register number" or "invalid arf register" when they
+  appear in a word.  They are the largest single source of over-decoding in the
+  sweep.  Which indices are real needs its own enumeration.
 
 ## Re-deriving the tables
 

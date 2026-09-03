@@ -141,7 +141,11 @@ OPCODES = {
     0x60: ("nop", "nullary"),
     0x61: ("mov", "b1"),
     0x62: ("sel", "b2"),
-    0x63: ("movi", "b1"),
+    # movi is two-source, not one: iga64 renders three operands for it on all
+    # four platforms, on every one of the 871 swept words both tools decoded,
+    # and never two.  No corpus kernel contains a movi, which is why the corpus
+    # never contradicted the one-source form.
+    0x63: ("movi", "b2"),
     0x64: ("not", "b1"),
     0x65: ("and", "b2"),
     0x66: ("or", "b2"),
@@ -452,6 +456,58 @@ COMPACT_FB = dict(
 
 
 BFN_TABLE = json.load(open(os.path.join(ENC, "bfn.json")))["mnemonic"]
+
+# Per-opcode source-modifier and conditional-modifier renderings, enumerated
+# against iga64 by scripts/accuracy/probe_modifiers.py.  These fields are not
+# read the same way by every opcode, and rendering one table everywhere put a
+# modifier or a conditional modifier on thousands of swept words where the
+# vendor tool puts none:
+#
+#   * on `and`, `or`, `xor` and `not` the source-modifier value 2 is a bitwise
+#     complement and prints "~", not "-";
+#   * on `addc`, `bfi1`, `bfrev`, `cbit`, `fbh`, `fbl`, `illegal`, `nop`, `rol`,
+#     `ror` and `subb` the source-modifier field is not a modifier at all --
+#     iga64 accepts every value of it and prints nothing;
+#   * on `bfi1`, `bfrev`, `cbit`, `fbh`, `fbl`, `illegal`, `mach`, `macl`,
+#     `movi` and `nop` the same is true of the conditional-modifier field.
+#
+# No corpus kernel contains any of these, which is why the corpus agreed
+# completely with a grammar that got them wrong.
+OPMOD = json.load(open(os.path.join(ENC, "opmod.json")))
+BOOL_MOD = ["", "(abs)", "~", "-(abs)"]
+NO_MOD = ["", "", "", ""]
+
+
+def remod(disp, kind):
+    """One compaction-table modifier rendering, read as the opcode reads it.
+
+    The compaction tables were harvested against an arithmetic opcode, so their
+    modifier column carries the arithmetic spelling.  A compacted word expands
+    to the 128-bit word, and the same per-opcode rule then applies to it.
+    """
+    if kind == "Z":
+        return ""
+    if kind == "B" and disp == "-":
+        return "~"
+    return disp
+
+
+def opmod_kind(plat, field, opcode):
+    """ "B" (boolean), "Z" (not a modifier) or "" (as measured for arithmetic).
+
+    Only a complete enumeration decides: a value the oracle refused says
+    nothing about the field, and concluding "Z" from the one value that
+    happened to decode would invent a rule rather than measure one.
+    """
+    rec = OPMOD.get(plat, {}).get(field, {}).get(str(opcode))
+    if not rec or any(v is None for v in rec["values"]) or rec.get("disputed"):
+        return ""
+    vals = rec["values"]
+    if all(v == "" for v in vals):
+        return "Z"
+    if field != "condmod" and vals[2] == "~":
+        return "B"
+    return ""
 
 
 def dtset(values):
@@ -799,9 +855,13 @@ class Gen:
         self.w('Sat: "" is sat=0 { }')
         self.w('Sat: "(sat)" is sat=1 { }')
         self.w()
+        # Three source-modifier tables, not one: see OPMOD above.  Which one
+        # an opcode uses is measured, not guessed, and an opcode the probe
+        # could not settle keeps the arithmetic table it had.
         for tbl, fldname in (("Src0Mod", "src0mod"), ("Src1Mod", "src1mod")):
-            for k, disp in enumerate(e["srcmod"]):
-                self.w(f'{tbl}: "{disp}" is {fldname}={k} {{ }}' if disp else f'{tbl}: "" is {fldname}={k} {{ }}')
+            for sfx, disps in (("", e["srcmod"]), ("B", BOOL_MOD), ("Z", NO_MOD)):
+                for k, disp in enumerate(disps):
+                    self.w(f'{tbl}{sfx}: "{disp}" is {fldname}={k} {{ }}')
         self.w()
         for tbl, fldname in (("DstType", "dsttype"), ("Src0Type", "src0type"), ("Src1Type", "src1type")):
             for v in range(16):
@@ -898,9 +958,12 @@ class Gen:
             )
         self.w()
         self.w("# Source operands, likewise self-contained.")
-        for which, mod, rgn, typ in (
-            ("src0", "Src0Mod", "Src0Rgn", "Src0Type"),
-            ("src1", "Src1Mod", "Src1Rgn", "Src1Type"),
+        # The modifier is concatenated by the parent rather than held here:
+        # which of the three tables applies depends on the opcode, and these
+        # bodies are shared by every opcode.  Folding it in would triple them.
+        for which, rgn, typ in (
+            ("src0", "Src0Rgn", "Src0Type"),
+            ("src1", "Src1Rgn", "Src1Type"),
         ):
             W = which.capitalize()
             ns = orset(f"{which}reg_hi", ARF_NOSUB)
@@ -909,20 +972,20 @@ class Gen:
                 tc = orset(f"{which}type", SIZE_CLASS[sz])
                 for fld, guard in self.sub_variants(which, sz, odd):
                     self.w(
-                        f"{W}Op: {mod}^{which}reg_grf^{fld}^{rgn}^{typ} is "
-                        f"{mod} & {which}addr=0 & {which}rf=1 & "
+                        f"{W}Op: {which}reg_grf^{fld}^{rgn}^{typ} is "
+                        f"{which}addr=0 & {which}rf=1 & "
                         f"{which}reg_grf & {fld} & {tc}{guard} & {rgn} & "
                         f"{typ} & {which}reg_v {{ export {which}reg_v; }}"
                     )
                     self.w(
-                        f"{W}Op: {mod}^{which}reg_arf^{fld}^{rgn}^{typ} is "
-                        f"{mod} & {which}addr=0 & {which}rf=0 & {ws} & "
+                        f"{W}Op: {which}reg_arf^{fld}^{rgn}^{typ} is "
+                        f"{which}addr=0 & {which}rf=0 & {ws} & "
                         f"{which}reg_arf & {fld} & {tc}{guard} & {rgn} & "
                         f"{typ} & {which}arf_v {{ export {which}arf_v; }}"
                     )
                 self.w(
-                    f"{W}Op: {mod}^{which}reg_arf^{rgn}^{typ} is "
-                    f"{mod} & {which}addr=0 & {which}rf=0 & {ns} & "
+                    f"{W}Op: {which}reg_arf^{rgn}^{typ} is "
+                    f"{which}addr=0 & {which}rf=0 & {ns} & "
                     f"{which}reg_arf & {tc} & {rgn} & {typ} & {which}arf_v "
                     f"{{ export {which}arf_v; }}"
                 )
@@ -1020,9 +1083,11 @@ class Gen:
         self.w()
         # control index -> option prefix, execution size, conditional modifier,
         # destination region
-        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond")):
+        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond"), ("CCondZ", "cond")):
             for i, row in enumerate(c["ctrl"]):
                 v = (row or {}).get(key, "") or ""
+                if name == "CCondZ":
+                    v = ""
                 if name == "CPfx" and v:
                     v = f"({v})"
                 self.w(f'{name}: "{v}" is c_ctrl={i} {{ }}')
@@ -1045,8 +1110,9 @@ class Gen:
             ("CSrc1Rgn", "src1idx", "rgn"),
         ):
             f = "c_src0idx" if "Src0" in name else "c_src1idx"
-            for i, row in enumerate(c[tab]):
-                self.w(f'{name}: "{(row or {}).get(fld, "") or ""}" is {f}={i} {{ }}')
+            for sfx in ("", "B", "Z") if fld == "mod" else ("",):
+                for i, row in enumerate(c[tab]):
+                    self.w(f'{name}{sfx}: "{remod((row or {}).get(fld, "") or "", sfx)}" is {f}={i} {{ }}')
         self.w()
         # operand bodies, grouped by (type size, register file)
         for who, key, regkey in (("dst", "dsttyp", "dstreg"), ("src0", "s0typ", "s0reg"), ("src1", "s1typ", "s1reg")):
@@ -1154,9 +1220,11 @@ class Gen:
         self.w(self.wrap([f'"0x{(v << 20) & 0xFFFFFFFF:08X}"' for v in range(4096)], 6))
         self.w("];")
         self.w()
-        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond"), ("CSat", "dstmod")):
+        for name, key in (("CPfx", "pfx"), ("CExec", "ex"), ("CCond", "cond"), ("CCondZ", "cond"), ("CSat", "dstmod")):
             for i, row in enumerate(c["ctrl"]):
                 v = (row or {}).get(key, "") or ""
+                if name == "CCondZ":
+                    v = ""
                 if name == "CPfx" and v:
                     v = f"({v})"
                 self.w(f'{name}: "{v}" is c_ctrl={i} {{ }}')
@@ -1171,15 +1239,17 @@ class Gen:
                 self.w(f'{name}: "{":" + t if t else ":???"}" is ' f"{dtset([i])} {{ }}")
         self.w()
         for name, fld in (("CSrc0Mod", "mod"), ("CSrc0Rgn", "rgn")):
-            for i, row in enumerate(c["src0idx"]):
-                self.w(f'{name}: "{(row or {}).get(fld, "") or ""}" is ' f"c_src0idx={i} {{ }}")
+            for sfx in ("", "B", "Z") if fld == "mod" else ("",):
+                for i, row in enumerate(c["src0idx"]):
+                    self.w(f'{name}{sfx}: "{remod((row or {}).get(fld, "") or "", sfx)}" is ' f"c_src0idx={i} {{ }}")
         # source-1 modifier and region come from the source-1 index; read them
         # from a data-type index whose source 1 is a register.
         ref = next((d for d in range(32) if c["s1idx"].get("%d,0" % d) and c["s1idx"]["%d,0" % d][2]), 0)
         for name, k, fld in (("CSrc1Mod", 1, "c_s1mod"), ("CSrc1Rgn", 2, "c_s1rgn")):
-            for j in range(16):
-                row = c["s1idx"].get("%d,%d" % (ref, j))
-                self.w(f'{name}: "{(row[k] if row else "") or ""}" is ' f"{fld}={j} {{ }}")
+            for sfx in ("", "B", "Z") if k == 1 else ("",):
+                for j in range(16):
+                    row = c["s1idx"].get("%d,%d" % (ref, j))
+                    self.w(f'{name}{sfx}: "{remod((row[k] if row else "") or "", sfx)}" is ' f"{fld}={j} {{ }}")
         self.w()
         for who, key, regkey, pfx, tbl in (
             ("dst", "dsttyp", "dstreg", "d", "CDstBody"),
@@ -1268,41 +1338,47 @@ class Gen:
         satp = " & CSat" if self.fam == "B" else ""
         self.w("# Compacted constructors.  The conditional modifier and the flag")
         self.w("# register both come out of the control index here, so unlike the")
-        self.w("# 128-bit form there is no second variant per opcode.")
+        self.w("# 128-bit form there is no second variant per opcode.  Which")
+        self.w("# source-modifier and conditional-modifier tables an opcode reads")
+        self.w("# those indices through is per-opcode, exactly as in the 128-bit")
+        self.w("# form -- the compacted word expands to it.")
         for op, mn in self.ops_of("b1"):
+            cc, s0m = self.ccond(op), self.smod(op, "src0", True)
             self.w(
-                f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
-                f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type is "
+                f':"{mn}" CPfx CExec {cc} {sat}CDstBody^CDstRgn^CDstType, '
+                f"{s0m}^CSrc0Body^CSrc0Rgn^CSrc0Type is "
                 f"c_opcode=0x{op:02x} & c_cmpt=1 & {sel(src0regset)}"
-                f" & CPfx & CExec & CCond{satp} & CDstBody & CDstRgn & "
-                f"CDstType & CSrc0Mod & CSrc0Body & CSrc0Rgn & CSrc0Type "
+                f" & CPfx & CExec & {cc}{satp} & CDstBody & CDstRgn & "
+                f"CDstType & {s0m} & CSrc0Body & CSrc0Rgn & CSrc0Type "
                 f"{{ CDstBody = CSrc0Body; }}"
             )
             if imm0set:
                 self.w(
-                    f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
+                    f':"{mn}" CPfx CExec {cc} {sat}CDstBody^CDstRgn^CDstType, '
                     f"CImm0 is c_opcode=0x{op:02x} & c_cmpt=1 & "
                     f"{sel(imm0set)} & CPfx & CExec & "
-                    f"CCond{satp} & CDstBody & CDstRgn & CDstType & CImm0 "
+                    f"{cc}{satp} & CDstBody & CDstRgn & CDstType & CImm0 "
                     f"{{ CDstBody = CImm0; }}"
                 )
         for op, mn in self.ops_of("b2"):
+            cc = self.ccond(op)
+            s0m, s1m = self.smod(op, "src0", True), self.smod(op, "src1", True)
             self.w(
-                f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
-                f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type, "
-                f"CSrc1Mod^CSrc1Body^CSrc1Rgn^CSrc1Type is "
+                f':"{mn}" CPfx CExec {cc} {sat}CDstBody^CDstRgn^CDstType, '
+                f"{s0m}^CSrc0Body^CSrc0Rgn^CSrc0Type, "
+                f"{s1m}^CSrc1Body^CSrc1Rgn^CSrc1Type is "
                 f"c_opcode=0x{op:02x} & c_cmpt=1 & {sel(regset)}"
-                f" & CPfx & CExec & CCond{satp} & CDstBody & CDstRgn & "
-                f"CDstType & CSrc0Mod & CSrc0Body & CSrc0Rgn & CSrc0Type & "
-                f"CSrc1Mod & CSrc1Body & CSrc1Rgn & CSrc1Type "
+                f" & CPfx & CExec & {cc}{satp} & CDstBody & CDstRgn & "
+                f"CDstType & {s0m} & CSrc0Body & CSrc0Rgn & CSrc0Type & "
+                f"{s1m} & CSrc1Body & CSrc1Rgn & CSrc1Type "
                 f"{{ CDstBody = EuAlu2(CSrc0Body, CSrc1Body); }}"
             )
             self.w(
-                f':"{mn}" CPfx CExec CCond {sat}CDstBody^CDstRgn^CDstType, '
-                f"CSrc0Mod^CSrc0Body^CSrc0Rgn^CSrc0Type, CImm is "
+                f':"{mn}" CPfx CExec {cc} {sat}CDstBody^CDstRgn^CDstType, '
+                f"{s0m}^CSrc0Body^CSrc0Rgn^CSrc0Type, CImm is "
                 f"c_opcode=0x{op:02x} & c_cmpt=1 & {sel(immset)} & CPfx & "
-                f"CExec & CCond{satp} & "
-                f"CDstBody & CDstRgn & CDstType & CSrc0Mod & CSrc0Body & "
+                f"CExec & {cc}{satp} & "
+                f"CDstBody & CDstRgn & CDstType & {s0m} & CSrc0Body & "
                 f"CSrc0Rgn & CSrc0Type & CImm "
                 f"{{ CDstBody = EuAlu2(CSrc0Body, CImm); }}"
             )
@@ -1416,6 +1492,21 @@ class Gen:
         lim = os.environ.get("GEN_OPLIMIT")
         return ops[: int(lim)] if lim else ops
 
+    def cond_variants(self, op, cn, cs):
+        """The (condmod constraint, renders a code) variants this opcode needs."""
+        if opmod_kind(self.plat, "condmod", op) == "Z":
+            return ((orset("condmod", list(range(16))), False),)
+        return ((cn, False), (cs, True))
+
+    def ccond(self, op):
+        """The conditional-modifier sub-table this opcode reads that index with."""
+        return "CCondZ" if opmod_kind(self.plat, "condmod", op) == "Z" else "CCond"
+
+    def smod(self, op, which, compact=False):
+        """The source-modifier sub-table this opcode reads that field with."""
+        k = opmod_kind(self.plat, which + "mod", op)
+        return ("C" if compact else "") + which.capitalize() + "Mod" + k
+
     # ---------------------------------------------------------- instructions
     def instructions(self):
         cn, cs = orset("condmod", COND_NONE), orset("condmod", COND_SOME)
@@ -1424,18 +1515,22 @@ class Gen:
             if v in IMM_UNDECODED:
                 continue
             imm_groups.setdefault(alias, []).append(v)
-        self.w("# One- and two-source basic forms.  The only reason there are two")
-        self.w("# constructors per opcode is the conditional modifier: iga64")
-        self.w("# prints the flag register it writes only when one is set, and")
-        self.w("# the flag register and the modifier are encoded in different")
-        self.w("# tokens, so a sub-table cannot decide between them.")
+        self.w("# One- and two-source basic forms.  There are two constructors")
+        self.w("# per opcode because of the conditional modifier: iga64 prints")
+        self.w("# the flag register it writes only when one is set, and the flag")
+        self.w("# register and the modifier are encoded in different tokens, so")
+        self.w("# a sub-table cannot decide between them.  An opcode that reads")
+        self.w("# the field as something other than a conditional modifier --")
+        self.w("# iga64 prints nothing for any of its sixteen values -- gets one")
+        self.w("# constructor covering all of them instead.")
         for op, mn in self.ops_of("b1"):
-            for cmset, cmpat in ((cn, False), (cs, True)):
+            s0m = self.smod(op, "src0")
+            for cmset, cmpat in self.cond_variants(op, cn, cs):
                 cd = " CondCode^FlagSel" if cmpat else ""
                 self.w(
-                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op is '
+                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, {s0m}^Src0Op is '
                     f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0" + (" & FlagSel" if cmpat else "") + " ; "
-                    "DstOp & Src0Op & src0immrf=0 ; "
+                    f"DstOp & {s0m} & Src0Op & src0immrf=0 ; "
                     f"{cmset}"
                     + (" & CondCode" if cmpat else "")
                     + " & t2_any "  # noqa: F541  -- implicitly concatenated with the braces-only f-string below
@@ -1454,15 +1549,14 @@ class Gen:
                         f"{{ local v:4 = immval; DstOp = v; }}"
                     )
         for op, mn in self.ops_of("b2"):
-            for cmset, cmpat in ((cn, False), (cs, True)):
+            s0m, s1m = self.smod(op, "src0"), self.smod(op, "src1")
+            for cmset, cmpat in self.cond_variants(op, cn, cs):
                 cd = " CondCode^FlagSel" if cmpat else ""
                 self.w(
-                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op, Src1Op is '
+                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, {s0m}^Src0Op, {s1m}^Src1Op is '
                     f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0" + (" & FlagSel" if cmpat else "") + " ; "
-                    "DstOp & Src0Op & src0immrf=0 & src1immrf=0 ; "
-                    f"{cmset}"
-                    + (" & CondCode" if cmpat else "")
-                    + " & Src1Op "  # noqa: F541  -- implicitly concatenated with the braces-only f-string below
+                    f"DstOp & {s0m} & Src0Op & src0immrf=0 & src1immrf=0 ; "
+                    f"{cmset}" + (" & CondCode" if cmpat else "") + f" & {s1m} & Src1Op "
                     f"{{ DstOp = EuAlu2(Src0Op, Src1Op); }}"
                 )
                 # The type has to be constrained HERE, not left to Src1Imm.
@@ -1472,9 +1566,9 @@ class Gen:
                 # section.  Fuzzing the shipped grammar with random words hit
                 # this on every two-source opcode.
                 self.w(
-                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, Src0Op, Src1Imm is '
+                    f':"{mn}" PredPfx ExecInfo{cd} DstOp, {s0m}^Src0Op, Src1Imm is '
                     f"opcode=0x{op:02x} & PredPfx & ExecInfo & cmptctrl=0" + (" & FlagSel" if cmpat else "") + " ; "
-                    f"DstOp & Src0Op & src0immrf=0 & src1immrf=1 ; "
+                    f"DstOp & {s0m} & Src0Op & src0immrf=0 & src1immrf=1 ; "
                     f"{cmset}" + (" & CondCode" if cmpat else "") + f" & {orset('src1type', S1IMM_TYPES)} & Src1Imm "
                     f"{{ DstOp = EuAlu2(Src0Op, Src1Imm); }}"
                 )
@@ -1526,21 +1620,22 @@ class Gen:
         self.w()
         self.w("# Extended-math pipe.  Same shape as the basic form, with the")
         self.w("# sub-function in the conditional-modifier field.")
+        m0, m1 = self.smod(0x38, "src0"), self.smod(0x38, "src1")
         for fn, mn in sorted(MATH1.items()):
             for c0 in (1, 2, 4, 8):
                 t0 = orset("src0type", SIZE_CLASS[c0])
                 self.w(
-                    f':"math.{mn}" PredPfx ExecInfo DstOp, Src0Op is '
+                    f':"math.{mn}" PredPfx ExecInfo DstOp, {m0}^Src0Op is '
                     f"opcode=0x38 & PredPfx & ExecInfo & cmptctrl=0 ; "
-                    f"DstOp & Src0Op & src0immrf=0 & {t0} ; "
+                    f"DstOp & {m0} & Src0Op & src0immrf=0 & {t0} ; "
                     f"condmod={fn} & t2_any {{ DstOp = MathOp(Src0Op); }}"
                 )
         for fn, mn in sorted(MATH2.items()):
             self.w(
-                f':"math.{mn}" PredPfx ExecInfo DstOp, Src0Op, Src1Op is '
+                f':"math.{mn}" PredPfx ExecInfo DstOp, {m0}^Src0Op, {m1}^Src1Op is '
                 f"opcode=0x38 & PredPfx & ExecInfo & cmptctrl=0 ; "
-                "DstOp & Src0Op & src0immrf=0 & src1immrf=0 ; "
-                f"condmod={fn} & Src1Op {{ DstOp = MathOp(Src0Op, Src1Op); }}"
+                f"DstOp & {m0} & Src0Op & src0immrf=0 & src1immrf=0 ; "
+                f"condmod={fn} & {m1} & Src1Op {{ DstOp = MathOp(Src0Op, Src1Op); }}"
             )
         self.w()
         self.w("# sync.  iga64 prints no execution size for it, and its single")

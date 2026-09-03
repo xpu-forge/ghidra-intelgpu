@@ -32,9 +32,15 @@ oracle.
 The result is measured, not asserted: `scripts/accuracy/` diffs this module's
 disassembly against `iga64` operand by operand over the whole corpus, and
 `docs/ACCURACY.md` reports the figure.  A second check,
-`scripts/accuracy/totality.sh`, covers what a corpus cannot: it decodes
-pseudo-random words to confirm that no constructor pattern can match and then
-fail, which in SLEIGH would silently discard the rest of a section. Note what that replaced. This section
+`scripts/accuracy/totality.sh`, covers what a corpus cannot. It decodes
+pseudo-random words twice over: once to confirm that no constructor pattern can
+match and then fail, which in SLEIGH would silently discard the rest of a
+section, and once against `iga64`, requiring the grammar to render what the
+vendor tool renders and to name nothing where the vendor tool refuses the word.
+That second check is what the corpus figure cannot give, and it reads lower:
+81.87% over 560,000 words, against 100% over the corpus. Both are in
+`docs/ACCURACY.md`, and the lower one is the honest statement about the
+encoding. Note what that replaced. This section
 previously pointed at a coverage number that counted opcodes against the
 module's own opcode table — and that table was wrong, so the number read 100%
 while the module agreed with `iga64` on nothing. A validation that can only

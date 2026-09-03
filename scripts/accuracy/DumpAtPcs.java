@@ -10,6 +10,15 @@
 // and a halted flow-following sweep would report the rest of the section as
 // "not reached" instead of as a defect.
 //
+// Decoding at one PC can still be perturbed by having decoded at another:
+// Ghidra caches an InstructionPrototype per language and two distinct
+// constructor trees can land on the same cache key, after which the second
+// word is rendered with the first word's prototype -- right mnemonic for the
+// other word, wrong length for this one.  Both words decode correctly on their
+// own, and which one wins depends only on which was decoded first.  Nothing
+// here can prevent that, so the sweep decodes the same list twice in opposite
+// orders and discards any word the two passes disagree about; see totality.sh.
+//
 // Env: PCDIR=<dir of <name>.txt hex offset lists>  OUTDIR=<dir for results>
 //@category Intel GPU
 import ghidra.app.script.GhidraScript;

@@ -86,6 +86,129 @@ derived layouts.
 | `sync.allrd` / `sync.allwr` scoreboard masks, and compacted `sync.bar` | 76 | 0.29% |
 | 64-bit immediates (`:uq`, `:df`) | 13 | 0.05% |
 
+## What the corpus figure does not cover
+
+The 100% above is a statement about 26,085 instructions a compiler emitted. It
+is not a statement about the encoding. Two things it cannot see, and one of
+them was hiding three real defects:
+
+* an instruction form no compiler emits. The corpus contains no `movi`, no `~`
+  source modifier and no indirect operand at all;
+* a word that is not a valid instruction, which the grammar may still decode
+  confidently and wrongly. That is exactly what this module did before the
+  encoding was measured, and nothing in a corpus figure would show it.
+
+`scripts/accuracy/totality.sh` now measures both, by putting every swept word
+to `iga64` as well and requiring the two to agree word for word. **Where
+`iga64` decodes, the grammar must render the same text under the same
+normalisations; where `iga64` refuses, the grammar must reach the
+`(undecoded.N)` catch-all and name nothing.**
+
+### The swept space
+
+700,000 words: per variant, 120,000 with the opcode field driven over its whole
+range and the compaction bit set both ways, plus 20,000 whose branch-target
+dwords point at an instruction start in the blob. Gen9 is swept for totality
+only — its opcode map was never derived and there is no Gen9 ground truth
+here — which leaves 560,000 words with an oracle.
+
+| | words | agree |
+|---|---:|---:|
+| **all swept words with an oracle** | 559,987 | **81.87%** |
+| — `iga64` decoded the word | 51,450 | **69.67%** rendered identically |
+| — `iga64` refused the word | 508,537 | **83.11%** reached the catch-all as required |
+
+| variant | words | agree |
+|---|---:|---:|
+| Gen12 / Xe-LP | 139,999 | 82.60% |
+| Xe-HPG | 139,996 | 82.01% |
+| Xe-HPC | 139,999 | 81.35% |
+| Xe2 | 139,993 | 81.53% |
+
+13 words are counted and not scored: 11 that `iga64`'s own formatter died
+rendering, and 2 whose Ghidra decode depends on what was decoded before them.
+Neither tool gave an answer for those, and neither is allowed to flatter or to
+penalise the figure. `scripts/accuracy/README.md` has the detail.
+
+**So the corpus 100% does not describe the module over the swept space, and was
+never going to.** Both figures are real and they measure different things: the
+grammar renders every instruction a compiler emits exactly as Intel's own
+disassembler does, and agrees with it on about four words in five when the
+input is arbitrary. The second number is the one to quote about the encoding.
+
+### Where the remaining disagreement is
+
+Of the 51,450 words `iga64` decoded, 8,907 (17.3%) reach the catch-all: forms
+this grammar does not implement at all — `bfe`, `bfi2`, `dp4a`, `dpas`,
+`madm`, `brd`, `brc`, `calla`, compacted `csel` and compacted `bfn`. Those are
+gaps, not wrong answers.
+
+6,697 (13.0%) are decoded by both and rendered differently. By cause:
+
+| cause | words |
+|---|---:|
+| indirect operand (`r[a0.3,-241]`) rendered as a direct register | 4,199 |
+| `sync`'s operand, and the register form of a branch target | 2,028 |
+| saturation not rendered in the compacted form | 829 |
+| predicate prefix | 328 |
+| `macl`'s conditional modifier on Xe-HPC | 49 |
+| operand count | 37 |
+
+85,900 words (16.9% of the 508,537 `iga64` refused) are decoded by the grammar
+anyway. What `iga64` objected to, in order: a register number that does not
+exist (32,138), a branch target outside the blob (7,000), a compacted word with
+no valid expansion (4,996), an invalid source register file (4,469), a reserved
+data-type or execution-size code, and the software-scoreboard field, which this
+grammar does not render at all. The branch-target and scoreboard objections are
+not about the encoding of the word and a SLEIGH grammar cannot make them; they
+are still counted against the figure rather than subtracted from it.
+
+### What the sweep found, and what was fixed
+
+Three defects, each established by enumerating the field against `iga64` per
+opcode per platform (`scripts/accuracy/probe_modifiers.py`) rather than
+inferred from the disagreement that pointed at it:
+
+* **`and`, `or`, `xor` and `not` spell source-modifier value 2 as `~`**, a
+  bitwise complement, not `-`. Every other opcode that reads the field as a
+  modifier spells it `-`.
+* **Eleven opcodes do not read the source-modifier field as a modifier at all**
+  — `addc`, `bfi1`, `bfrev`, `cbit`, `fbh`, `fbl`, `illegal`, `nop`, `rol`,
+  `ror`, `subb` — and nine do not read the conditional-modifier field as one:
+  `bfi1`, `bfrev`, `cbit`, `fbh`, `fbl`, `illegal`, `mach`, `movi`, `nop`.
+  `iga64` accepts every value of those fields there and prints nothing.
+* **`movi` takes two sources, not one.** `iga64` renders three operands for it
+  on all four platforms, on every one of the 871 swept words both tools
+  decoded, and never two.
+
+Together those accounted for 7,565 of the 13,906 rendering disagreements the
+first sweep found: the swept-space figure went from 79.51% to 81.87% and the
+"`iga64` decoded" figure from 55.02% to 69.67%, with the corpus unchanged at
+26,085 / 26,085. The grammar got slightly *smaller*, because the nine opcodes
+with no conditional modifier now need one constructor each instead of two.
+
+### Open, and deliberately not guessed at
+
+* The indirect addressing mode in the compacted encoding: 4,199 words where
+  `iga64` renders `r[a0.N,offset]` and the grammar renders a direct register.
+  Where the addressing mode sits in the compacted source index has not been
+  established.
+* The register form of a branch target. Every branch word in the sweep that
+  `iga64` accepts is that form — it refuses the immediate form on
+  target-range grounds — and the grammar implements only the immediate form.
+* `macl`'s conditional-modifier field on Xe-HPC. It is measured on Xe2, and
+  the probe's word would not decode as `macl` at `-p=12p72`; the Xe2 result is
+  **not** extrapolated to it.
+* The 256-entry architecture-register name table contains 16 `RegName`
+  placeholders and names such as `null12`, `ip8` and `f15.0` that `iga64`
+  prints when asked but refuses to decode. They are the largest single source
+  of over-decoding. Establishing which indices are real needs its own
+  enumeration.
+* Destination type 8 is `bf8` in `srnd`, on Xe-HPC and Xe2. The type table
+  records 8 as naming no type, which is what was measured for the two-source
+  form. Whether the type table is per-form has not been established, and it is
+  not being changed on one instruction's evidence.
+
 ## A grammar can be 100% right and still lose a section
 
 SLEIGH does not backtrack. A constructor whose pattern matches but whose
@@ -95,18 +218,35 @@ the section with it while `UNKNOWN` stays at zero. Agreement on every
 instruction a compiler emits says nothing about a word the compiler happens not
 to emit.
 
-`scripts/accuracy/totality.sh` checks that separately: 120,000 pseudo-random
-words per variant, with the opcode field swept over its whole range and the
-compaction bit set both ways, decoded through `PseudoDisassembler`. Every one
-must produce an instruction — it does not matter what, but a word the grammar
-does not recognise must reach the `(undecoded.N)` catch-all rather than fail.
+`scripts/accuracy/totality.sh` checks that separately, and before it checks
+anything about correctness: 140,000 pseudo-random words per variant decoded
+through `PseudoDisassembler`. Every one must produce an instruction — it does
+not matter what, but a word the grammar does not recognise must reach the
+`(undecoded.N)` catch-all rather than fail. All 700,000 do.
 
 Run against the grammar as it stood at the 84.33% measurement, that check found
 1,047 words across the four decoded variants that halted the decoder: the
 two-source immediate form did not constrain the immediate's type to the ones
 its operand table renders, and the compacted immediate forms' data-type index
 sets included indices with no immediate constructor. Both are fixed, and all
-600,000 words now decode on all five variants.
+700,000 words now decode on all five variants.
+
+### Mnemonic coverage
+
+All 52 base mnemonics the grammar defines are reached by the sweep. 43 are also
+confirmed exactly against `iga64` by it; the other nine are `break`, `else`,
+`endif`, `goto`, `if`, `jmpi`, `join`, `while` and `srnd`.
+
+The eight branch mnemonics are confirmed by the corpus instead, which holds 928
+control-flow instructions, all exact. The sweep cannot confirm them: `iga64`
+refuses any branch whose target leaves the kernel, and of the branch words it
+does accept — the branch-target supplement exists to produce them — every
+one is the register-target form, which this grammar does not implement.
+
+`srnd` is confirmed by neither. It needs destination type 8 and source type 9,
+a combination `iga64` accepts in 40 of 4,096 enumerated type triples and that
+no swept word produced; the corpus contains no `srnd` either. It is the one
+mnemonic in the grammar with no confirmation from any source.
 
 ## What is still not decoded
 

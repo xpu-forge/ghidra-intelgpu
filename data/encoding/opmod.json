@@ -1,0 +1,7567 @@
+{
+ "12p1": {
+  "condmod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null
+    ]
+   },
+   "56": {
+    "mnemonic": "math.inv",
+    "values": [
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null,
+     null,
+     "",
+     "",
+     "",
+     "(eo)f0.0",
+     "(eo)f0.0"
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  "src0mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  },
+  "src1mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  }
+ },
+ "12p71": {
+  "condmod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "56": {
+    "mnemonic": "math.inv",
+    "values": [
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "(eo)f0.0",
+     "(eo)f0.0"
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  "src0mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  },
+  "src1mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  }
+ },
+ "12p72": {
+  "condmod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "56": {
+    "mnemonic": "math.inv",
+    "values": [
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "(eo)f0.0",
+     "(eo)f0.0"
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  "src0mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  },
+  "src1mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  }
+ },
+ "2": {
+  "condmod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "107": {
+    "mnemonic": "bfn.(zeros)",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "32": {
+    "mnemonic": "jmpi",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "56": {
+    "mnemonic": "math.inv",
+    "values": [
+     null,
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "(eo)f0.0",
+     "(eo)f0.0"
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "82": {
+    "mnemonic": "add3",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "83": {
+    "mnemonic": "macl",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "93": {
+    "mnemonic": "madm",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(eq)f0.0",
+     "(ne)f0.0",
+     "(gt)f0.0",
+     "(ge)f0.0",
+     "(lt)f0.0",
+     "(le)f0.0",
+     null,
+     "(ov)f0.0",
+     "(un)f0.0",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   }
+  },
+  "src0mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "107": {
+    "mnemonic": "bfn.(zeros)",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "32": {
+    "mnemonic": "jmpi",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "82": {
+    "mnemonic": "add3",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "83": {
+    "mnemonic": "macl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "93": {
+    "mnemonic": "madm",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  },
+  "src1mod": {
+   "0": {
+    "mnemonic": "illegal",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "100": {
+    "mnemonic": "not",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "101": {
+    "mnemonic": "and",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "102": {
+    "mnemonic": "or",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "103": {
+    "mnemonic": "xor",
+    "values": [
+     "",
+     "(abs)",
+     "~",
+     "-(abs)"
+    ]
+   },
+   "104": {
+    "mnemonic": "shr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "105": {
+    "mnemonic": "shl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "107": {
+    "mnemonic": "bfn.(zeros)",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "108": {
+    "mnemonic": "asr",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "110": {
+    "mnemonic": "ror",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "111": {
+    "mnemonic": "rol",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "112": {
+    "mnemonic": "cmp",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "113": {
+    "mnemonic": "cmpn",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "114": {
+    "mnemonic": "csel",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "119": {
+    "mnemonic": "bfrev",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "120": {
+    "mnemonic": "bfe",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "121": {
+    "mnemonic": "bfi1",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "122": {
+    "mnemonic": "bfi2",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "32": {
+    "mnemonic": "jmpi",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "33": {
+    "mnemonic": "brd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "35": {
+    "mnemonic": "brc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "37": {
+    "mnemonic": "endif",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "39": {
+    "mnemonic": "while",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "43": {
+    "mnemonic": "calla",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "44": {
+    "mnemonic": "call",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "45": {
+    "mnemonic": "ret",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "47": {
+    "mnemonic": "join",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "49": {
+    "mnemonic": "send.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "50": {
+    "mnemonic": "sendc.null",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "64": {
+    "mnemonic": "add",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "65": {
+    "mnemonic": "mul",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "66": {
+    "mnemonic": "avg",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "67": {
+    "mnemonic": "frc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "68": {
+    "mnemonic": "rndu",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "69": {
+    "mnemonic": "rndd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "70": {
+    "mnemonic": "rnde",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "71": {
+    "mnemonic": "rndz",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "72": {
+    "mnemonic": "mac",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "73": {
+    "mnemonic": "mach",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "74": {
+    "mnemonic": "lzd",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "75": {
+    "mnemonic": "fbh",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "76": {
+    "mnemonic": "fbl",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "77": {
+    "mnemonic": "cbit",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "78": {
+    "mnemonic": "addc",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "79": {
+    "mnemonic": "subb",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "82": {
+    "mnemonic": "add3",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "83": {
+    "mnemonic": "macl",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "88": {
+    "mnemonic": "dp4a",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "91": {
+    "mnemonic": "mad",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "93": {
+    "mnemonic": "madm",
+    "values": [
+     "",
+     null,
+     null,
+     null
+    ]
+   },
+   "96": {
+    "mnemonic": "nop",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "97": {
+    "mnemonic": "mov",
+    "values": [
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   "98": {
+    "mnemonic": "sel",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   },
+   "99": {
+    "mnemonic": "movi",
+    "values": [
+     "",
+     "(abs)",
+     "-",
+     "-(abs)"
+    ]
+   }
+  }
+ }
+}
