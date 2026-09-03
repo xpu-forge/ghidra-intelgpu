@@ -271,13 +271,17 @@ def run(sections, chunkdir, igadir, ghdir, pcdir, langdir, outfile, show=False, 
     dec_n = tot["EXACT"] + tot["GAP"] + tot["OPERANDS"] + tot["MNEMONIC"]
     rej_n = tot["REJECT_OK"] + tot["OVERDECODE"]
     agree = tot["EXACT"] + tot["REJECT_OK"]
-    print(f"SWEPT: {n + unscored} words over {len(secman) - len(skipped)} variants "
-          f"(no oracle: {', '.join(skipped) or '-'})")
+    print(
+        f"SWEPT: {n + unscored} words over {len(secman) - len(skipped)} variants "
+        f"(no oracle: {', '.join(skipped) or '-'})"
+    )
     print("OVERALL %s" % dict(tot))
     if unscored:
-        print("  UNSCORED       n=%-7d   %d the vendor tool's formatter died on, "
-              "%d whose Ghidra decode depends on what was decoded first"
-              % (unscored, tot["IGA_CRASH"], tot["GHIDRA_UNSTABLE"]))
+        print(
+            "  UNSCORED       n=%-7d   %d the vendor tool's formatter died on, "
+            "%d whose Ghidra decode depends on what was decoded first"
+            % (unscored, tot["IGA_CRASH"], tot["GHIDRA_UNSTABLE"])
+        )
     if dec_n:
         print(
             "  iga64 DECODED  n=%-7d agree=%7.3f%%   exact %d | gap %d | operands %d | mnemonic %d"
@@ -366,8 +370,6 @@ if __name__ == "__main__":
     ap.add_argument("--recheck", help="comma-separated Ghidra dumps of the same words in other orders")
     ap.add_argument("--suspect-out", help="write the offsets that need decoding on their own here")
     a = ap.parse_args()
-    t = run(
-        a.sections, a.chunks, a.iga, a.ghidra, a.pcs, a.languages, a.out, a.examples, a.recheck, a.suspect_out
-    )
+    t = run(a.sections, a.chunks, a.iga, a.ghidra, a.pcs, a.languages, a.out, a.examples, a.recheck, a.suspect_out)
     scored_bad = sum(v for k, v in t.items() if k not in ("EXACT", "REJECT_OK", "IGA_CRASH", "GHIDRA_UNSTABLE"))
     sys.exit(1 if scored_bad else 0)

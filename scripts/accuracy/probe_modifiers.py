@@ -104,7 +104,16 @@ def run(sections, igadir, image):
             fh.write(f"{plat} {plat}\n")
     subprocess.run(
         [
-            "docker", "run", "--rm", "-v", f"{work}:/s:ro", "-v", f"{work}:/o", image, "bash", "-c",
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            f"{work}:/s:ro",
+            "-v",
+            f"{work}:/o",
+            image,
+            "bash",
+            "-c",
             "while read k p; do iga64 -d -p=$p -Xprint-pc -Xprint-bits -Xprint-hex-floats "
             "--output-on-fail -o /o/$k.asm /s/$k.krn 2>/o/$k.err || true; done < /o/jobs.txt",
         ],
