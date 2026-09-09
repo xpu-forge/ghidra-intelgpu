@@ -24,12 +24,45 @@ jobs:
 
       - name: Download Ghidra
         run: |
-          wget -q "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.0.4_build/ghidra_12.0.4_PUBLIC_20260303.zip" -O ghidra.zip
-          unzip -q ghidra.zip
-          echo "GHIDRA_INSTALL_DIR=$(pwd)/ghidra_12.0.4_PUBLIC" >> $GITHUB_ENV
+          set -euo pipefail
+          # Unpack OUTSIDE the checkout. Ghidra's buildExtension zips the module
+          # directory, so an install sitting in the repo root is swept into the
+          # extension. This unpacked into $(pwd) -- the checkout -- which would
+          # have produced a release asset of about 1.1 GB, almost all of it
+          # Ghidra, redistributed inside an AGPL zip by accident. The same
+          # mistake shipped once from ghidra-applegpu before it was caught.
+          URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.0.4_build/ghidra_12.0.4_PUBLIC_20260303.zip"
+          wget -q "$URL" -O "$RUNNER_TEMP/ghidra.zip"
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
+          echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_12.0.4_PUBLIC" >> $GITHUB_ENV
 
       - name: Build extension
         run: gradle buildExtension
+
+      # Size is the only symptom of the failure above: the zip still builds, is
+      # still valid, and still installs. Nothing else notices.
+      - name: Distributable is the expected size and contents
+        run: |
+          set -euo pipefail
+          Z=$(ls dist/*.zip)
+          BYTES=$(stat -c%s "$Z")
+          FILES=$(unzip -l "$Z" | tail -1 | awk '{print $2}')
+          echo "$Z: $BYTES bytes, $FILES files"
+          # The extension is a grammar, a small jar and some docs. The sibling
+          # grammars land between 0.2 MB (apple) and 5.8 MB (amdgpu); 25 MB
+          # leaves generous headroom while still being ~44x below a Ghidra
+          # install. The content check below is the exact one -- this is the
+          # backstop for whatever it does not name.
+          if [ "$BYTES" -gt 25000000 ]; then
+            echo "::error::extension zip is $BYTES bytes, over the 25 MB ceiling"
+            unzip -l "$Z" | sort -k1 -n -r | head -20
+            exit 1
+          fi
+          # Nothing private, no Ghidra install, no test corpus.
+          if unzip -l "$Z" | grep -Ei 'CLAUDE\.md|/\.claude/|ghidra_.*_PUBLIC/|\.pytest_cache'; then
+            echo "::error::extension zip contains files that must not ship"
+            exit 1
+          fi
 
       - name: Generate SHA256 checksums
         run: |
@@ -40,16 +73,38 @@ jobs:
       - name: Generate SBOM (CycloneDX)
         run: python3 scripts/generate_sbom.py > dist/sbom.json
 
-      - name: Attest build provenance
+      # Build provenance is not available for a PRIVATE repository; the API
+      # refuses it. Left in and made non-blocking rather than deleted, so it
+      # starts working by itself if the repo goes public.
+      #
+      # It must not gate the release. Failing here skips "Create release"
+      # entirely -- the artifacts build cleanly and nothing is published, which
+      # is exactly what happened on ghidra-applegpu's first tag.
+      - name: Attest build provenance (best effort)
+        id: attest
+        continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: 'dist/*.zip'
 
-      - name: Attest SBOM
+      - name: Attest SBOM (best effort)
+        id: attest_sbom
+        continue-on-error: true
         uses: actions/attest-sbom@v2
         with:
           subject-path: 'dist/*.zip'
           sbom-path: 'dist/sbom.json'
+
+      # Say which it is, rather than letting a release that advertises
+      # attestation quietly ship without it.
+      - name: Record whether the artifacts are attested
+        id: attestation_status
+        run: |
+          if [ "${{ steps.attest.outcome }}" = "success" ]; then
+            echo "note=Artifacts carry a GitHub build-provenance attestation." >> $GITHUB_OUTPUT
+          else
+            echo "note=Artifacts are NOT attested (build provenance is unavailable for this repository). Verify with SHA256SUMS." >> $GITHUB_OUTPUT
+          fi
 
       - name: Create release
         uses: softprops/action-gh-release@v2
@@ -59,3 +114,5 @@ jobs:
             dist/SHA256SUMS
             dist/sbom.json
           generate_release_notes: true
+          body: |
+            ${{ steps.attestation_status.outputs.note }}
