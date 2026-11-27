@@ -36,6 +36,12 @@ jobs:
           unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
           echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_12.0.4_PUBLIC" >> $GITHUB_ENV
 
+      # Compile every grammar before packaging, so the extension ships its .sla
+      # files and Ghidra does not have to compile them on first use (which
+      # needs a writable install directory).
+      - name: Compile Sleigh
+        run: $GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
+
       - name: Build extension
         run: gradle buildExtension
 
@@ -63,15 +69,32 @@ jobs:
             echo "::error::extension zip contains files that must not ship"
             exit 1
           fi
+          # Only what an installed extension needs, at the top level.
+          EXTRA=$(unzip -Z1 "$Z" | awk -F/ 'NF>1 && $2!="" {print $2}' | sort -u \
+            | grep -vxE 'data|lib|extension\.properties|Module\.manifest|LICENSE|README\.md|PROVENANCE\.md' || true)
+          if [ -n "$EXTRA" ]; then
+            echo "::error::extension zip contains unexpected top-level entries: $EXTRA"
+            exit 1
+          fi
+          # Every language the .ldefs declares must ship its compiled .sla.
+          LIST=$(unzip -Z1 "$Z")
+          MISSING=0
+          for SLA in $(grep -o 'slafile="[^"]*"' data/languages/*.ldefs | sed 's/.*slafile="//; s/"$//'); do
+            if ! grep -qx "[^/]*/data/languages/$SLA" <<< "$LIST"; then
+              echo "::error::$SLA is declared in the .ldefs but missing from the zip"
+              MISSING=1
+            fi
+          done
+          [ "$MISSING" -eq 0 ]
+
+      - name: Generate SBOM (CycloneDX)
+        run: python3 scripts/generate_sbom.py > dist/sbom.json
 
       - name: Generate SHA256 checksums
         run: |
           cd dist
-          sha256sum *.zip > SHA256SUMS
+          sha256sum *.zip sbom.json > SHA256SUMS
           cat SHA256SUMS
-
-      - name: Generate SBOM (CycloneDX)
-        run: python3 scripts/generate_sbom.py > dist/sbom.json
 
       # Build provenance is not available for a PRIVATE repository; the API
       # refuses it. Left in and made non-blocking rather than deleted, so it

@@ -29,17 +29,20 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      # Unpack outside the checkout: buildExtension zips the module directory,
+      # so an install inside it would be swept into the extension.
       - name: Download Ghidra
         run: |
-          wget -q "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_${{ matrix.ghidra-version }}_build/ghidra_${{ matrix.ghidra-version }}_PUBLIC_20260303.zip" -O ghidra.zip
-          unzip -q ghidra.zip
-          echo "GHIDRA_INSTALL_DIR=$(pwd)/ghidra_${{ matrix.ghidra-version }}_PUBLIC" >> $GITHUB_ENV
-
-      - name: Build extension
-        run: gradle buildExtension
+          set -euo pipefail
+          wget -q "https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_${{ matrix.ghidra-version }}_build/ghidra_${{ matrix.ghidra-version }}_PUBLIC_20260303.zip" -O "$RUNNER_TEMP/ghidra.zip"
+          unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
+          echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_${{ matrix.ghidra-version }}_PUBLIC" >> $GITHUB_ENV
 
       - name: Compile Sleigh
         run: $GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
+
+      - name: Build extension
+        run: gradle buildExtension
 
       - name: Upload artifact
         continue-on-error: true   # an artifact upload failure must not fail a good build
@@ -59,14 +62,14 @@ jobs:
       - name: Install test dependencies
         run: pip install pytest
       - name: Run tests
-        run: python3 -m pytest tests/ -v || true
+        run: python3 -m pytest tests/ -v
 
   security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
         with:
           scan-type: fs
           scan-ref: .

@@ -6,8 +6,8 @@ rendered exactly as `iga64` renders it: nothing in it is left undecoded and
 nothing disagrees. What follows is what is still *not* decoded — none of it
 appears in the corpus, which is exactly why none of it can be measured here.
 
-This file replaces an earlier gating TODO, and `docs/GAP_AUDIT.md` alongside
-it. Both were written against an opcode map that turned out to be wrong — they
+This file replaces an earlier gating TODO and an earlier gap-audit document
+(both since removed). Both were written against an opcode map that turned out to be wrong — they
 discussed gating DPAS to opcode 0x57, ADD3 to 0x56 and BFN to 0x70, none of
 which is where those instructions live (0x59, 0x52, 0x6B; 0x70 is `cmp`). The
 questions they raised were not answerable as posed.

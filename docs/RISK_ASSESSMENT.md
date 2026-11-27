@@ -19,7 +19,7 @@ disassembly and decompilation support. It processes untrusted binary input
 ### Supply Chain (Low Risk)
 - **No external dependencies**: Build depends only on Ghidra SDK.
 - **No network access**: The module operates entirely offline.
-- **Reproducible builds**: CI builds from source with pinned Ghidra version.
+- **Builds from source**: CI builds from source against a pinned Ghidra version.
 - **SBOM provided**: CycloneDX SBOM and SHA256SUMS in release artifacts.
 
 ### Information Disclosure (Low Risk)

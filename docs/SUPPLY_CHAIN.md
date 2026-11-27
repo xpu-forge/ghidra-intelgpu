@@ -2,18 +2,21 @@
 
 ## Dependencies
 
-| Component | Version | Source | Verification |
-|-----------|---------|--------|-------------|
-| Ghidra SDK | 12.0.4 | NSA GitHub releases | SHA256 checksum |
-| Java | 21+ | Eclipse Temurin | GPG signed |
-| Gradle | 8.5+ | gradle.org | SHA256 checksum |
+| Component | Version | Source |
+|-----------|---------|--------|
+| Ghidra SDK | 12.0.4 | NSA GitHub releases, downloaded over HTTPS by CI (the archive's checksum is not verified) |
+| Java | 21+ | Eclipse Temurin, via `actions/setup-java` |
+| Gradle | 8.5+ | the version preinstalled on the GitHub Actions runner |
 
 ## Build Process
 
-1. Source code is hosted on GitHub with branch protection
-2. CI builds use GitHub Actions with pinned action versions
-3. Release artifacts include SHA256SUMS and CycloneDX SBOM
-4. No external Maven/Gradle dependencies beyond the Ghidra framework
+1. Source code is hosted on GitHub
+2. CI builds use GitHub Actions, referenced by released version tags (not commit SHAs)
+3. The release workflow compiles every `.slaspec` and fails if any language
+   declared in `intelgpu.ldefs` is missing its `.sla` from the zip
+4. Release artifacts include a CycloneDX SBOM (`sbom.json`) and `SHA256SUMS`
+   covering the extension zips and the SBOM
+5. No external Maven/Gradle dependencies beyond the Ghidra framework
 
 ## Verification
 
@@ -27,14 +30,16 @@ sha256sum -c SHA256SUMS
 cat sbom.json | python3 -m json.tool
 ```
 
-## Reproducibility
+## Building from source
 
-Builds can be reproduced from source:
+The release zip can be rebuilt from the tagged source. Byte-for-byte
+reproducibility has not been verified.
 
 ```bash
 git clone https://github.com/xpu-forge/ghidra-intelgpu.git
 cd ghidra-intelgpu
 export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.0.4_PUBLIC
+$GHIDRA_INSTALL_DIR/support/sleigh -a data/languages
 gradle buildExtension
 sha256sum dist/*.zip
 ```

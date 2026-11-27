@@ -28,7 +28,7 @@ disassembler — and the two renderings were compared operand by operand.
 | — of which the mnemonic itself was wrong | 80.39% (20,969) | 0 | 0 |
 | not decoded, rendered `(undecoded.N)` | 0.00% (0) | 15.67% (4,088) | **0.00%** (0) |
 
-The "before" column is the state at commit `9789544`, measured with the same
+The "before" column is the state before the opcode map was replaced, measured with the same
 harness and the same normalisation rules. It decoded every instruction in the
 corpus and got none of them right — `mov` came out as `or`, `and` as `shl`,
 `nop` as `and` — because the opcode map had been written rather than measured.
@@ -36,7 +36,7 @@ Nothing failed to decode, so nothing looked wrong: the module's own coverage
 metric counted opcodes against a table that was itself the error, and reported
 100%.
 
-The "first pass" column is the state at commit `94531f5`, which replaced the
+The "first pass" column is the state after the change that replaced the
 invented map with a measured one and left four families deliberately undecoded
 rather than guessed. Those four have since been derived, by the same procedure
 and against the same oracle. **The measurement itself has not changed**: the

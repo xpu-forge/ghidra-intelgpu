@@ -22,3 +22,47 @@ jar {
         )
     }
 }
+
+// What ships. Ghidra's stock buildExtension zips the whole module directory
+// apart from build output, src/ and IDE files, so everything else in the
+// working tree would otherwise go into the distributable. An installed
+// extension needs only data/ (with the compiled .sla files), lib/,
+// extension.properties, Module.manifest, LICENSE, README.md and PROVENANCE.md.
+// The release workflow checks the zip against that list.
+buildExtension {
+    // Local and personal. Never distribute.
+    exclude 'CLAUDE.md'
+    exclude '.claude/**'
+
+    // Development tooling, the test corpus and CI configuration. None of it
+    // is read at runtime. The Java scripts under scripts/ are run from a
+    // checkout with -scriptPath; Ghidra does not load them from an
+    // installed extension's scripts/ directory.
+    exclude 'tests/**'
+    exclude 'test/**'
+    exclude 'scripts/**'
+    exclude 'docs/**'
+    exclude '.github/**'
+    exclude 'Dockerfile'
+    exclude '.dockerignore'
+    exclude '.pre-commit-config.yaml'
+    exclude '.mailmap'
+    exclude '.gitignore'
+    exclude '.gitattributes'
+    exclude 'pyproject.toml'
+    exclude 'conftest.py'
+    exclude 'CONTRIBUTING.md'
+    exclude 'DEVELOPMENT.md'
+    exclude 'SECURITY.md'
+    exclude 'TODO_GATING.md'
+
+    // Caches, which are machine state rather than content.
+    exclude '.pytest_cache/**'
+    exclude '.ruff_cache/**'
+    exclude '**/__pycache__/**'
+    exclude '**/*.pyc'
+
+    // A Ghidra installation, or any archive, sitting in the working directory.
+    exclude 'ghidra_*_PUBLIC/**'
+    exclude '**/*.zip'
+}
