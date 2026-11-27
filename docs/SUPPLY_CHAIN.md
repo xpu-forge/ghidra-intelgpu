@@ -4,8 +4,8 @@
 
 | Component | Version | Source |
 |-----------|---------|--------|
-| Ghidra SDK | 12.0.4 | NSA GitHub releases, downloaded over HTTPS by CI (the archive's checksum is not verified) |
-| Java | 21+ | Eclipse Temurin, via `actions/setup-java` |
+| Ghidra SDK | 12.0.4 and 12.2 (the release workflow builds a zip for each) | NSA GitHub releases, downloaded over HTTPS by CI (the release workflow verifies the 12.2 archive's published SHA-256; the 12.0.4 archive's checksum is not verified) |
+| Java | 21+ (25 for Ghidra 12.2) | Eclipse Temurin, via `actions/setup-java` |
 | Gradle | 8.5+ | the version preinstalled on the GitHub Actions runner |
 
 ## Build Process
@@ -15,8 +15,9 @@
    trivy-action, which is pinned by commit SHA
 3. The release workflow compiles every `.slaspec` and fails if any language
    declared in `intelgpu.ldefs` is missing its `.sla` from the zip
-4. Release artifacts include a CycloneDX SBOM (`sbom.json`) and `SHA256SUMS`
-   covering the extension zips and the SBOM
+4. Release artifacts include one extension zip per Ghidra version, a CycloneDX
+   SBOM for each (`sbom-ghidra-<version>.json`) and `SHA256SUMS` covering the
+   extension zips and the SBOMs
 5. No external Maven/Gradle dependencies beyond the Ghidra framework
 
 ## Verification
@@ -28,7 +29,7 @@ To verify a release:
 sha256sum -c SHA256SUMS
 
 # Verify SBOM
-cat sbom.json | python3 -m json.tool
+cat sbom-ghidra-12.2.json | python3 -m json.tool
 ```
 
 ## Building from source

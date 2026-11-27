@@ -6,23 +6,44 @@ on:
       - 'v*'
 
 jobs:
+  # One extension zip per Ghidra version: Ghidra only loads an extension
+  # built for its own version. buildExtension names each zip after the
+  # Ghidra it was built against (ghidra_<ver>_PUBLIC_<date>_ghidra-intelgpu.zip),
+  # and each build writes its own sbom-ghidra-<ver>.json, so nothing collides.
+  # The release job below gathers both and is the only job that writes
+  # SHA256SUMS and the release.
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - ghidra: '12.0.4'
+            ghidra-build: '20260303'
+            java: '21'
+            sha256: ''
+          # Ghidra 12.2 needs JDK 25. SHA-256 as published on the
+          # Ghidra_12.2_build release page.
+          - ghidra: '12.2'
+            ghidra-build: '20261016'
+            java: '25'
+            sha256: '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: ${{ matrix.java }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Download Ghidra
+      - name: Download Ghidra ${{ matrix.ghidra }}
+        env:
+          GHIDRA_VER: ${{ matrix.ghidra }}
+          GHIDRA_BUILD: ${{ matrix.ghidra-build }}
+          GHIDRA_SHA256: ${{ matrix.sha256 }}
         run: |
           set -euo pipefail
           # Unpack OUTSIDE the checkout. Ghidra's buildExtension zips the module
@@ -31,10 +52,13 @@ jobs:
           # have produced a release asset of about 1.1 GB, almost all of it
           # Ghidra, redistributed inside an AGPL zip by accident. The same
           # mistake shipped once from ghidra-applegpu before it was caught.
-          URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.0.4_build/ghidra_12.0.4_PUBLIC_20260303.zip"
+          URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_${GHIDRA_VER}_build/ghidra_${GHIDRA_VER}_PUBLIC_${GHIDRA_BUILD}.zip"
           wget -q "$URL" -O "$RUNNER_TEMP/ghidra.zip"
+          if [ -n "$GHIDRA_SHA256" ]; then
+            echo "$GHIDRA_SHA256  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
+          fi
           unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
-          echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_12.0.4_PUBLIC" >> $GITHUB_ENV
+          echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_${GHIDRA_VER}_PUBLIC" >> $GITHUB_ENV
 
       # Compile every grammar before packaging, so the extension ships its .sla
       # files and Ghidra does not have to compile them on first use (which
@@ -87,13 +111,43 @@ jobs:
           done
           [ "$MISSING" -eq 0 ]
 
+      # Here rather than in the release job: the SBOM names the Ghidra
+      # version read from $GHIDRA_INSTALL_DIR, so there is one per zip.
       - name: Generate SBOM (CycloneDX)
-        run: python3 scripts/generate_sbom.py > dist/sbom.json
+        run: python3 scripts/generate_sbom.py > "dist/sbom-ghidra-${{ matrix.ghidra }}.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-ghidra-${{ matrix.ghidra }}
+          path: |
+            dist/*.zip
+            dist/sbom-ghidra-*.json
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: extension-ghidra-*
+          path: dist
+          merge-multiple: true
+
+      - name: Expect one zip and one SBOM per Ghidra version
+        run: |
+          ls -l dist
+          [ "$(ls dist/*.zip | wc -l)" -eq 2 ]
+          [ "$(ls dist/sbom-ghidra-*.json | wc -l)" -eq 2 ]
 
       - name: Generate SHA256 checksums
         run: |
           cd dist
-          sha256sum *.zip sbom.json > SHA256SUMS
+          sha256sum *.zip sbom-ghidra-*.json > SHA256SUMS
           cat SHA256SUMS
 
       # Build provenance is not available for a PRIVATE repository; the API
@@ -110,13 +164,23 @@ jobs:
         with:
           subject-path: 'dist/*.zip'
 
-      - name: Attest SBOM (best effort)
+      # One SBOM attestation per zip; keep the versions in step with the
+      # build matrix.
+      - name: Attest SBOM, Ghidra 12.0.4 (best effort)
         id: attest_sbom
         continue-on-error: true
         uses: actions/attest-sbom@v2
         with:
-          subject-path: 'dist/*.zip'
-          sbom-path: 'dist/sbom.json'
+          subject-path: 'dist/ghidra_12.0.4_PUBLIC_*.zip'
+          sbom-path: 'dist/sbom-ghidra-12.0.4.json'
+
+      - name: Attest SBOM, Ghidra 12.2 (best effort)
+        id: attest_sbom_122
+        continue-on-error: true
+        uses: actions/attest-sbom@v2
+        with:
+          subject-path: 'dist/ghidra_12.2_PUBLIC_*.zip'
+          sbom-path: 'dist/sbom-ghidra-12.2.json'
 
       # Say which it is, rather than letting a release that advertises
       # attestation quietly ship without it.
@@ -135,7 +199,7 @@ jobs:
           files: |
             dist/*.zip
             dist/SHA256SUMS
-            dist/sbom.json
+            dist/sbom-ghidra-*.json
           generate_release_notes: true
           body: |
             ${{ steps.attestation_status.outputs.note }}
