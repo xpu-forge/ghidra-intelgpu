@@ -26,9 +26,10 @@ jar {
 // What ships. Ghidra's stock buildExtension zips the whole module directory
 // apart from build output, src/ and IDE files, so everything else in the
 // working tree would otherwise go into the distributable. An installed
-// extension needs only data/ (with the compiled .sla files), lib/,
-// extension.properties, Module.manifest, LICENSE, README.md and PROVENANCE.md.
-// The release workflow checks the zip against that list.
+// extension needs only data/languages/ (with the compiled .sla files),
+// data/ExtensionPoint.manifest, lib/, extension.properties, Module.manifest,
+// LICENSE, README.md and PROVENANCE.md. The release workflow checks the zip
+// against that list.
 buildExtension {
     // Local and personal. Never distribute.
     exclude 'CLAUDE.md'
@@ -39,6 +40,9 @@ buildExtension {
     // checkout with -scriptPath; Ghidra does not load them from an
     // installed extension's scripts/ directory.
     exclude 'tests/**'
+    // Generator inputs for scripts/gen_sleigh.py; the module reads the
+    // generated .sinc/.sla files, not these.
+    exclude 'data/encoding/**'
     exclude 'test/**'
     exclude 'scripts/**'
     exclude 'docs/**'
