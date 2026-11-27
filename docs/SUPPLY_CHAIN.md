@@ -11,7 +11,8 @@
 ## Build Process
 
 1. Source code is hosted on GitHub
-2. CI builds use GitHub Actions, referenced by released version tags (not commit SHAs)
+2. CI builds use GitHub Actions referenced by released version tags, except
+   trivy-action, which is pinned by commit SHA
 3. The release workflow compiles every `.slaspec` and fails if any language
    declared in `intelgpu.ldefs` is missing its `.sla` from the zip
 4. Release artifacts include a CycloneDX SBOM (`sbom.json`) and `SHA256SUMS`
