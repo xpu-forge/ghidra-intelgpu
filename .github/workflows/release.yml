@@ -22,7 +22,8 @@ jobs:
           - ghidra: '12.0.4'
             ghidra-build: '20260303'
             java: '21'
-            sha256: ''
+            # SHA-256 as published on the Ghidra_12.0.4_build release page.
+            sha256: 'c3b458661d69e26e203d739c0c82d143cc8a4a29d9e571f099c2cf4bda62a120'
           # Ghidra 12.2 needs JDK 25. SHA-256 as published on the
           # Ghidra_12.2_build release page.
           - ghidra: '12.2'
@@ -54,9 +55,7 @@ jobs:
           # mistake shipped once from ghidra-applegpu before it was caught.
           URL="https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_${GHIDRA_VER}_build/ghidra_${GHIDRA_VER}_PUBLIC_${GHIDRA_BUILD}.zip"
           wget -q "$URL" -O "$RUNNER_TEMP/ghidra.zip"
-          if [ -n "$GHIDRA_SHA256" ]; then
-            echo "$GHIDRA_SHA256  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
-          fi
+          echo "$GHIDRA_SHA256  $RUNNER_TEMP/ghidra.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/ghidra.zip" -d "$RUNNER_TEMP"
           echo "GHIDRA_INSTALL_DIR=$RUNNER_TEMP/ghidra_${GHIDRA_VER}_PUBLIC" >> $GITHUB_ENV
 

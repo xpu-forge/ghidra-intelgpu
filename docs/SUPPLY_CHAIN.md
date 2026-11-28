@@ -4,7 +4,7 @@
 
 | Component | Version | Source |
 |-----------|---------|--------|
-| Ghidra SDK | 12.0.4 and 12.2 (the release workflow builds a zip for each) | NSA GitHub releases, downloaded over HTTPS by CI (the release workflow verifies the 12.2 archive's published SHA-256; the 12.0.4 archive's checksum is not verified) |
+| Ghidra SDK | 12.0.4 and 12.2 (the release workflow builds a zip for each) | NSA GitHub releases, downloaded over HTTPS; the CI and release workflows check each archive against its published SHA-256 |
 | Java | 21+ (25 for Ghidra 12.2) | Eclipse Temurin, via `actions/setup-java` |
 | Gradle | 8.5+ | the version preinstalled on the GitHub Actions runner |
 
